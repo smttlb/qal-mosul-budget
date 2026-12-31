@@ -28,6 +28,10 @@ public class QalWidgetProvider extends AppWidgetProvider {
                 R.id.widget_btn_open,
                 createActionPendingIntent(context, "open", 103)
             );
+            views.setOnClickPendingIntent(
+                R.id.widget_btn_receipt,
+                createActionPendingIntent(context, "receipt", 104)
+            );
 
             appWidgetManager.updateAppWidget(appWidgetId, views);
         }

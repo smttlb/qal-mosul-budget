@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">قال</string>
-    <string name="widget_name">قال — وصول سريع</string>
-    <string name="widget_desc">سجّل مصروفك بالمصلاوي بالصوت أو بلمسة من الشاشة الرئيسية</string>
+    <string name="app_name">جيبي</string>
+    <string name="widget_name">جيبي — وصول سريع</string>
+    <string name="widget_desc">سجّل مصروفك بالصوت أو النص أو صوّر فاتورتك مباشرة من الشاشة الرئيسية</string>
 </resources>

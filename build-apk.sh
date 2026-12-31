@@ -33,6 +33,7 @@ javac --release 11 \
   -cp "$PLATFORM_JAR" \
   -d "$BUILD_DIR/classes" \
   "$BUILD_DIR/gen/com/qal/mosulbudget/R.java" \
+  "$ANDROID_DIR/src/com/qal/mosulbudget/QalFileProvider.java" \
   "$ANDROID_DIR/src/com/qal/mosulbudget/QalWidgetProvider.java" \
   "$ANDROID_DIR/src/com/qal/mosulbudget/MainActivity.java"
 
@@ -54,10 +55,10 @@ if [ ! -f "$KEYSTORE" ]; then
     -alias qal_key \
     -keyalg RSA -keysize 2048 -validity 10000 \
     -storepass qalmosul2026 -keypass qalmosul2026 \
-    -dname "CN=Qal Mosul Budget, OU=Mobile, O=Qal, L=Mosul, S=Nineveh, C=IQ" >/dev/null 2>&1
+    -dname "CN=Jaibi Mosul Budget, OU=Mobile, O=Jaibi, L=Mosul, S=Nineveh, C=IQ" >/dev/null 2>&1
 fi
 
-OUT_APK="$BUILD_DIR/out/Qal-Mosul-Budget-v2.0.apk"
+OUT_APK="$BUILD_DIR/out/Jaibi-v3.0.apk"
 "$APKSIGNER" sign \
   --ks "$KEYSTORE" \
   --ks-key-alias qal_key \
