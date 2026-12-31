@@ -573,23 +573,25 @@
                 </div>
               </div>
 
-              <div class="flex items-center justify-between text-xs mb-3">
-                <button onclick="openSalarySheet()" class="px-2.5 py-1 rounded-xl bg-white/15 text-white font-bold border-0 cursor-pointer">✎ تعديل الراتب</button>
-                <span id="heroMonthBadge" class="px-2.5 py-1 rounded-xl bg-black/20 font-bold">باقي 12 يوم</span>
+              <div class="flex items-center justify-between gap-2 text-xs mb-3">
+                <button onclick="openAddIncomeQuick()" class="px-3 py-1.5 rounded-xl bg-white/20 text-white font-black border-0 cursor-pointer flex items-center gap-1">
+                  <span>💼</span><span>+ إضافة راتب / إيراد</span>
+                </button>
+                <span id="heroMonthBadge" class="px-2.5 py-1.5 rounded-xl bg-black/20 font-bold">باقي 12 يوم</span>
               </div>
 
               <div class="grid grid-cols-3 gap-2 text-center">
-                <div class="rounded-2xl bg-black/20 p-2">
-                  <div class="text-[11px] text-white/75">الراتب + الدخل</div>
-                  <div id="heroTotalIncome" class="text-xs font-black tabular-nums mt-0.5">1.6 مليون</div>
-                </div>
-                <div class="rounded-2xl bg-black/20 p-2">
-                  <div class="text-[11px] text-white/75">المصروف</div>
-                  <div id="heroTotalSpent" class="text-xs font-black tabular-nums mt-0.5 text-amber-200">215 ألف</div>
-                </div>
+                <button onclick="openAddIncomeQuick()" class="rounded-2xl bg-black/20 p-2 border-0 cursor-pointer text-center text-white">
+                  <div class="text-[11px] text-emerald-200 font-bold">+ الإيرادات</div>
+                  <div id="heroTotalIncome" class="text-xs font-black tabular-nums mt-0.5">0 د.ع</div>
+                </button>
+                <button onclick="setHomeTypeFilter('expense')" class="rounded-2xl bg-black/20 p-2 border-0 cursor-pointer text-center text-white">
+                  <div class="text-[11px] text-amber-200 font-bold">- المصروفات</div>
+                  <div id="heroTotalSpent" class="text-xs font-black tabular-nums mt-0.5 text-amber-200">0 د.ع</div>
+                </button>
                 <div class="rounded-2xl bg-white/20 p-2">
                   <div class="text-[11px] text-white/90 font-bold">مصروفك اليومي</div>
-                  <div id="heroDailySafe" class="text-xs font-black tabular-nums mt-0.5">115 ألف</div>
+                  <div id="heroDailySafe" class="text-xs font-black tabular-nums mt-0.5">0 د.ع</div>
                 </div>
               </div>
             </div>
@@ -599,7 +601,7 @@
               <div class="flex items-center justify-between mb-3">
                 <div>
                   <div class="text-xs text-white/80">نبض صرفك آخر 7 أيام</div>
-                  <div id="weeklyTotalText" class="text-xl font-black tabular-nums mt-0.5">215,000 د.ع</div>
+                  <div id="weeklyTotalText" class="text-xl font-black tabular-nums mt-0.5">0 د.ع</div>
                 </div>
                 <span class="px-2.5 py-1 rounded-xl bg-white/15 text-xs font-bold">اضغط عاليوم</span>
               </div>
@@ -630,11 +632,15 @@
           </div>
         </div>
 
-        <!-- Filter Strip -->
+        <!-- Home Type Switcher (All | Expenses | Income) + Category Filter Strip -->
         <div class="px-4 mt-1 mb-3">
           <div class="flex items-center justify-between mb-2">
             <h2 class="text-sm font-black">آخر الحركات</h2>
-            <span class="text-[11px]" style="color: var(--text-faint);">اسحب الكرت يمين/يسار للتعديل أو الحذف</span>
+            <div class="flex items-center gap-1 p-1 rounded-xl" style="background:var(--bg-surface);">
+              <button id="homeTypeBtn-all" onclick="setHomeTypeFilter('all')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold border-0 cursor-pointer bg-sky-500 text-white">الكل</button>
+              <button id="homeTypeBtn-expense" onclick="setHomeTypeFilter('expense')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold border-0 cursor-pointer bg-transparent" style="color:var(--text-muted);">مصروفات</button>
+              <button id="homeTypeBtn-income" onclick="setHomeTypeFilter('income')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold border-0 cursor-pointer bg-transparent" style="color:var(--text-muted);">إيرادات</button>
+            </div>
           </div>
           <div id="homeCatFilterStrip" class="flex gap-2 overflow-x-auto pb-1" style="scrollbar-width: none;"></div>
         </div>
@@ -643,23 +649,29 @@
         <div id="transactionsList" class="px-4"></div>
       </section>
 
-      <!-- ==================== TAB 2: CATEGORIES ==================== -->
+      <!-- ==================== TAB 2: CATEGORIES (EXPENSES & INCOME!) ==================== -->
       <section id="view-categories" class="view-panel px-4 pt-3">
         <div class="flex items-center justify-between mb-3">
           <div>
             <h2 class="text-base font-black">الأقسام والميزانية الذكية</h2>
-            <p class="text-xs" style="color: var(--text-muted);">بديل الصناديق — راتبك واحد وكل قسم إلو عدّاده</p>
+            <p class="text-xs" style="color: var(--text-muted);">مصروفاتك وإيراداتك بأيقونات وألوان على ذوقك</p>
           </div>
-          <button onclick="openAddCategorySheet()" class="px-3 py-2 rounded-2xl bg-sky-500 text-white text-xs font-extrabold border-0 cursor-pointer">+ قسم جديد</button>
+          <button onclick="openCategoryStudio(null, activeCatTab)" class="px-3 py-2 rounded-2xl bg-sky-500 text-white text-xs font-extrabold border-0 cursor-pointer">+ قسم جديد</button>
         </div>
 
-        <div class="surface-card p-4 mb-4">
+        <!-- Expenses vs Income Category Tabs -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl mb-4" style="background:var(--bg-surface);">
+          <button id="catTabBtn-expense" onclick="setActiveCatTab('expense')" class="py-2.5 rounded-xl text-xs font-black border-0 cursor-pointer bg-rose-500 text-white">➖ أقسام المصروفات</button>
+          <button id="catTabBtn-income" onclick="setActiveCatTab('income')" class="py-2.5 rounded-xl text-xs font-black border-0 cursor-pointer bg-transparent" style="color:var(--text-muted);">➕ أقسام الإيرادات والراتب</button>
+        </div>
+
+        <div id="recurringCardBox" class="surface-card p-4 mb-4">
           <div class="flex items-center justify-between mb-3">
             <div class="flex items-center gap-2">
               <span id="recurringHeaderIcon" class="w-8 h-8 rounded-xl flex items-center justify-center"></span>
               <div>
                 <h3 class="text-sm font-extrabold">الثوابت والمتكررة الشهريّة</h3>
-                <p class="text-xs" style="color: var(--text-muted);">المولدة، الإنترنت، الرصيد — تنزل بلمسة</p>
+                <p class="text-xs" style="color: var(--text-muted);">الراتب، المولدة، الإنترنت — تنزل بلمسة</p>
               </div>
             </div>
             <button onclick="openRecurringSheet()" class="px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-400 text-xs font-bold border-0 cursor-pointer">إدارة</button>
@@ -924,18 +936,15 @@
   <div id="quickBubbleOverlay" class="bubble-backdrop" onclick="if(event.target===this) closeQuickBubblePop()">
     <div class="bubble-pop-card">
       <div class="flex items-center justify-between gap-2 mb-2.5">
-        <div class="flex items-center gap-2">
-          <span class="w-7 h-7 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-black text-base">+</span>
-          <div>
-            <div class="text-sm font-black">كتابة سريعة ذكية</div>
-            <div class="text-[11px]" style="color:var(--text-muted);">اكتب النص والسعر و«جيبي» يحوّله لقسمه فوراً</div>
-          </div>
+        <div class="grid grid-cols-2 gap-1 p-1 rounded-xl flex-1" style="background:var(--bg-surface-2);">
+          <button id="bubbleTypeBtn-expense" onclick="setBubbleType('expense')" class="py-1.5 rounded-lg text-xs font-black border-0 cursor-pointer bg-rose-500 text-white">➖ مصروف</button>
+          <button id="bubbleTypeBtn-income" onclick="setBubbleType('income')" class="py-1.5 rounded-lg text-xs font-black border-0 cursor-pointer bg-transparent" style="color:var(--text-muted);">➕ إيراد / راتب</button>
         </div>
-        <button onclick="closeQuickBubblePop(); openManualSheet();" class="px-2.5 py-1 rounded-xl bg-sky-500/15 text-sky-400 text-[11px] font-extrabold border-0 cursor-pointer">نموذج تفصيلي</button>
+        <button onclick="closeQuickBubblePop(); openManualSheet(bubbleModeType);" class="px-2.5 py-2 rounded-xl bg-sky-500/15 text-sky-400 text-[11px] font-extrabold border-0 cursor-pointer shrink-0">نموذج تفصيلي</button>
       </div>
 
       <div class="flex items-center gap-2 mb-2.5">
-        <input id="bubbleSmartInput" type="text" class="qal-input text-sm font-bold" placeholder="مثلاً: صغفت 12 ألف أكل وشغب، أو شاحن 25 دولار..." oninput="previewBubbleSmartParse()" onkeydown="if(event.key==='Enter') commitBubbleSmartParse()" />
+        <input id="bubbleSmartInput" type="text" class="qal-input text-sm font-bold" placeholder="مثلاً: أكل وشغب 12 ألف — أو: راتب مليون ونص..." oninput="previewBubbleSmartParse()" onkeydown="if(event.key==='Enter') commitBubbleSmartParse()" />
         <button onclick="commitBubbleSmartParse()" class="px-4 py-3 rounded-2xl text-white text-xs font-black border-0 cursor-pointer shrink-0" style="background:linear-gradient(135deg,#10b981,#0284c7);">حفظ ✓</button>
       </div>
 
@@ -1067,6 +1076,7 @@
       <div id="voiceParsePreview" class="hidden mb-3 space-y-2"></div>
 
       <div class="flex flex-wrap gap-1.5 mb-3">
+        <button onclick="fillMoslawiDemo('نزل راتبي مليون ونص')" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border cursor-pointer text-emerald-400" style="background:rgba(16,185,129,0.12);border-color:rgba(16,185,129,0.3);">💼 نزل راتبي مليون ونص</button>
         <button onclick="fillMoslawiDemo('صغفت خمستالاف أكل وشغب')" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border cursor-pointer" style="background:var(--bg-surface);border-color:var(--border-soft);color:var(--text-main);">صغفت خمستالاف أكل وشغب</button>
         <button onclick="fillMoslawiDemo('اخذت تايت وزاهي بـ 8 آلاف')" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border cursor-pointer" style="background:var(--bg-surface);border-color:var(--border-soft);color:var(--text-main);">تايت وزاهي 8 آلاف</button>
         <button onclick="fillMoslawiDemo('شتغيت شاحن وسماعة بـ 25 دولار')" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border cursor-pointer" style="background:var(--bg-surface);border-color:var(--border-soft);color:var(--text-main);">شاحن 25 دولار</button>
@@ -1167,18 +1177,66 @@
     </div>
   </div>
 
-  <!-- Add Category Sheet -->
+  <!-- ==================== CATEGORY & ANDROID ICON STUDIO SHEET ==================== -->
   <div id="catSheet" class="sheet-backdrop" onclick="if(event.target===this) closeSheet('catSheet')">
     <div class="sheet-panel">
-      <div class="w-10 h-1.5 rounded-full mx-auto mb-4" style="background: var(--border-strong);"></div>
-      <h3 class="text-base font-black mb-3">إضافة قسم ولوگو جديد</h3>
-      <div class="space-y-3 mb-4">
-        <input id="newCatName" type="text" class="qal-input" placeholder="اسم القسم (مثلاً: رياضة، هدايا...)" />
-        <input id="newCatKeywords" type="text" class="qal-input" placeholder="كلمات مفتاحية مفصولة بفاصلة" />
-        <input id="newCatLimit" type="number" class="qal-input tabular-nums" value="100000" placeholder="السقف الشهري بالدينار" />
-        <div><label class="block text-xs font-bold mb-2" style="color: var(--text-muted);">اختر اللوگو</label><div id="iconChoiceGrid" class="grid grid-cols-5 gap-2"></div></div>
+      <div class="w-10 h-1.5 rounded-full mx-auto mb-3" style="background: var(--border-strong);"></div>
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="catStudioTitle" class="text-base font-black">استوديو الأقسام والأيقونات</h3>
+        <button onclick="closeSheet('catSheet')" class="w-8 h-8 rounded-full flex items-center justify-center border-0 cursor-pointer" style="background:var(--bg-surface-2);color:var(--text-muted);">✕</button>
       </div>
-      <button onclick="saveNewCategory()" class="w-full py-3.5 rounded-2xl bg-sky-500 text-white font-black text-sm border-0 cursor-pointer">إضافة القسم</button>
+
+      <input type="hidden" id="editCatId" value="" />
+
+      <!-- Live Preview Banner -->
+      <div class="surface-card p-3 mb-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="catStudioLiveBadge"></div>
+          <div class="min-w-0">
+            <div id="catStudioLiveName" class="text-sm font-black truncate">اسم القسم</div>
+            <div id="catStudioLiveType" class="text-[11px] font-bold text-rose-400">قسم مصروفات</div>
+          </div>
+        </div>
+        <!-- Direct Android Keyboard Emoji Input -->
+        <div class="shrink-0 text-center">
+          <input id="customEmojiInput" type="text" maxlength="12" class="qal-input text-center p-1" style="width:52px;height:44px;font-size:22px;border-radius:14px;" placeholder="✨" oninput="onCustomAndroidEmojiInput()" title="اختر أي أيقونة من كيبورد جهازك" />
+          <div class="text-[10px] mt-0.5" style="color:var(--text-faint);">من الكيبورد</div>
+        </div>
+      </div>
+
+      <!-- Expense vs Income Category Type Toggle -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl mb-3" style="background:var(--bg-surface);">
+        <button id="catStudioType-expense" onclick="setCatStudioType('expense')" class="py-2 rounded-xl text-xs font-black border-0 cursor-pointer bg-rose-500 text-white">➖ قسم مصروفات</button>
+        <button id="catStudioType-income" onclick="setCatStudioType('income')" class="py-2 rounded-xl text-xs font-black border-0 cursor-pointer bg-transparent" style="color:var(--text-muted);">➕ قسم إيرادات / راتب</button>
+      </div>
+
+      <div class="space-y-2.5 mb-3">
+        <input id="newCatName" type="text" class="qal-input font-bold" placeholder="اسم القسم (مثلاً: الراتب، جيم، قهوة، سفر...)" oninput="updateCatStudioPreview()" />
+        <div class="grid grid-cols-2 gap-2">
+          <input id="newCatKeywords" type="text" class="qal-input text-xs" placeholder="كلمات الصوت (مفصولة بفاصلة)" />
+          <input id="newCatLimit" type="number" class="qal-input text-xs tabular-nums" value="0" placeholder="سقف شهري اختياري (0=مفتوح)" />
+        </div>
+      </div>
+
+      <!-- 12 Gradient Color Swatches -->
+      <div class="mb-3">
+        <label class="block text-xs font-bold mb-1.5" style="color: var(--text-muted);">لون الخلفية المتدرّج</label>
+        <div id="catColorGrid" class="flex gap-2 overflow-x-auto pb-1" style="scrollbar-width:none;"></div>
+      </div>
+
+      <!-- 120+ Categorized Native Android Color Icons -->
+      <div class="mb-4">
+        <div class="flex items-center justify-between mb-1.5">
+          <label class="text-xs font-bold" style="color: var(--text-muted);">أيقونات أندرويد (120+ أيقونة + أي إيموجي من كيبوردك)</label>
+        </div>
+        <div id="iconGroupTabs" class="flex gap-1.5 overflow-x-auto pb-2" style="scrollbar-width:none;"></div>
+        <div id="iconChoiceGrid" class="grid grid-cols-5 gap-2" style="max-height:190px;overflow-y:auto;padding:2px;"></div>
+      </div>
+
+      <div class="flex gap-2">
+        <button id="deleteCatBtn" onclick="deleteEditingCategory()" class="hidden px-4 py-3.5 rounded-2xl bg-rose-500/15 text-rose-400 font-black text-sm border-0 cursor-pointer shrink-0">حذف</button>
+        <button onclick="saveCategoryStudio()" class="flex-1 py-3.5 rounded-2xl text-white font-black text-sm border-0 cursor-pointer" style="background:linear-gradient(135deg,#0ea5e9,#10b981);">حفظ القسم ✓</button>
+      </div>
     </div>
   </div>
 
@@ -1231,30 +1289,67 @@
 
   <script>
     const APP_NAME = 'جيبي';
-    const APP_VERSION = 'v3.0';
+    const APP_VERSION = 'v3.1';
     const APP_AUTHOR = 'تصميم وإعداد سيف محي الدين';
 
-    // ==================== RICH HANDCRAFTED SVG LOGOS / ICONS ====================
-    const ICONS = {
-      food: { bg: 'linear-gradient(135deg, #f97316, #ef4444)', color: '#f97316', svg: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 11h16a1 1 0 0 1 1 1c0 4.4-3.6 8-8 8h-2c-4.4 0-8-3.6-8-8a1 1 0 0 1 1-1Z" fill="#fff" fill-opacity=".95"/><path d="M8 7c0-1.5 1-2.5 1-3.5M12 7c0-1.5 1-2.5 1-3.5M16 7c0-1.5 1-2.5 1-3.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>` },
-      cleaning: { bg: 'linear-gradient(135deg, #06b6d4, #0284c7)', color: '#06b6d4', svg: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3Z" fill="#fff"/><circle cx="18" cy="17" r="2.2" fill="#fff" fill-opacity=".9"/><circle cx="7" cy="17.5" r="1.5" fill="#fff" fill-opacity=".8"/></svg>` },
-      electronics: { bg: 'linear-gradient(135deg, #0ea5e9, #2563eb)', color: '#38bdf8', svg: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="#fff" fill-opacity=".22"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>` },
-      bills: { bg: 'linear-gradient(135deg, #f59e0b, #d97706)', color: '#f59e0b', svg: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8Z" fill="#fff"/></svg>` },
-      transport: { bg: 'linear-gradient(135deg, #10b981, #059669)', color: '#10b981', svg: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M5 11l2-5h10l2 5" fill="#fff" fill-opacity=".2"/><rect x="3" y="11" width="18" height="6" rx="2" fill="#fff" fill-opacity=".25"/><circle cx="7" cy="17.5" r="1.7" fill="#fff"/><circle cx="17" cy="17.5" r="1.7" fill="#fff"/></svg>` },
-      health: { bg: 'linear-gradient(135deg, #f43f5e, #e11d48)', color: '#f43f5e', svg: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 21s-7-4.5-9-9.2C1.6 8.3 4 5 7.5 5c2 0 3.5 1 4.5 2.4C13 6 14.5 5 16.5 5 20 5 22.4 8.3 21 11.8 19 16.5 12 21 12 21Z" fill="#fff" fill-opacity=".92"/><path d="M12 9v5M9.5 11.5h5" stroke="#e11d48" stroke-width="2" stroke-linecap="round"/></svg>` },
-      shopping: { bg: 'linear-gradient(135deg, #ec4899, #db2777)', color: '#ec4899', svg: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M6 8h12l-1 12H7L6 8Z" fill="#fff" fill-opacity=".25"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>` },
-      home: { bg: 'linear-gradient(135deg, #14b8a6, #0d9488)', color: '#14b8a6', svg: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5Z" fill="#fff" fill-opacity=".92"/></svg>` },
-      income: { bg: 'linear-gradient(135deg, #22c55e, #047857)', color: '#22c55e', svg: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><rect x="2" y="6" width="20" height="12" rx="3" fill="#fff" fill-opacity=".2"/><circle cx="12" cy="12" r="2.8" fill="#fff"/></svg>` },
-      gift: { bg: 'linear-gradient(135deg, #fb7185, #f59e0b)', color: '#fb7185', svg: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="8" width="18" height="4" rx="1" fill="#fff" fill-opacity=".25"/><path d="M12 8v13M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>` },
-      other: { bg: 'linear-gradient(135deg, #64748b, #475569)', color: '#94a3b8', svg: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="6" cy="12" r="2.2" fill="#fff"/><circle cx="12" cy="12" r="2.2" fill="#fff"/><circle cx="18" cy="12" r="2.2" fill="#fff"/></svg>` }
+    // ==================== 12 VIBRANT GRADIENT COLOR PALETTES ====================
+    const COLOR_PALETTES = [
+      { id: 'emerald', bg: 'linear-gradient(135deg, #10b981, #047857)', color: '#10b981' },
+      { id: 'sky',     bg: 'linear-gradient(135deg, #38bdf8, #0284c7)', color: '#38bdf8' },
+      { id: 'orange',  bg: 'linear-gradient(135deg, #fb923c, #ea580c)', color: '#f97316' },
+      { id: 'cyan',    bg: 'linear-gradient(135deg, #22d3ee, #0891b2)', color: '#06b6d4' },
+      { id: 'amber',   bg: 'linear-gradient(135deg, #fbbf24, #d97706)', color: '#f59e0b' },
+      { id: 'rose',    bg: 'linear-gradient(135deg, #fb7185, #e11d48)', color: '#f43f5e' },
+      { id: 'pink',    bg: 'linear-gradient(135deg, #f472b6, #db2777)', color: '#ec4899' },
+      { id: 'blue',    bg: 'linear-gradient(135deg, #60a5fa, #2563eb)', color: '#3b82f6' },
+      { id: 'teal',    bg: 'linear-gradient(135deg, #2dd4bf, #0f766e)', color: '#14b8a6' },
+      { id: 'lime',    bg: 'linear-gradient(135deg, #84cc16, #16a34a)', color: '#22c55e' },
+      { id: 'coral',   bg: 'linear-gradient(135deg, #f97316, #e11d48)', color: '#fb7185' },
+      { id: 'slate',   bg: 'linear-gradient(135deg, #64748b, #334155)', color: '#94a3b8' }
+    ];
+
+    // ==================== 128 NATIVE ANDROID COLOR ICONS (8 CATEGORIES) ====================
+    const ANDROID_ICON_GROUPS = [
+      { id: 'money', label: '💰 مال وراتب', icons: ['💼','💵','💰','💳','🪙','🏦','💎','📈','🧾','🏷️','🤑','🏧','⚖️','🤝','💹','💸'] },
+      { id: 'food',  label: '🍔 أكل ومطاعم', icons: ['🍔','🥙','🍕','🍗','🍖','🥘','🍟','🥗','🍜','☕','🍵','🧃','🥤','🍰','🍫','🛒','🥖','🍎','🥩','🥛'] },
+      { id: 'home',  label: '🧼 بيت ومنظفات', icons: ['🧴','🧼','🧽','🧹','🧺','🧻','🫧','🚿','🛁','🏠','🛋️','🛏️','🪴','🔑','💡','⚡','🔌','🧯'] },
+      { id: 'tech',  label: '📱 تقنية', icons: ['📱','💻','🎧','🔌','🔋','🖥️','⌨️','🖱️','⌚','📷','📺','🎮','📡','💾','🖨️','🛠️'] },
+      { id: 'move',  label: '🚗 نقل وسفر', icons: ['🚗','🚕','⛽','🚌','✈️','🚲','🛵','🛞','🔧','🅿️','🛣️','🚂','🚢','🗺️','🧳','🏖️'] },
+      { id: 'health',label: '💊 صحة ورياضة', icons: ['💊','🩺','🏥','🦷','💉','🩹','👓','💈','✂️','💄','🏋️','⚽','🏊','🧘','🧴','❤️'] },
+      { id: 'shop',  label: '🛍️ تسوّق وهدايا', icons: ['🛍️','👕','👖','👟','👗','👜','🕶️','🎁','🎀','💐','💍','🧸','🎈','🎉','📦','✨'] },
+      { id: 'work',  label: '📚 عمل وعائلة', icons: ['🎓','📚','✏️','📝','🏢','👨‍👩‍👧‍👦','👶','🍼','🕌','🤲','⭐','🔥','🎯','🏆','📅','🔔'] }
+    ];
+
+    // Backward-compatible map for legacy v1/v2 icon keys
+    const LEGACY_ICON_TO_ANDROID = {
+      food:        { emoji: '🍔', colorId: 'orange' },
+      cleaning:    { emoji: '🧴', colorId: 'cyan' },
+      electronics: { emoji: '📱', colorId: 'blue' },
+      bills:       { emoji: '⚡', colorId: 'amber' },
+      transport:   { emoji: '🚗', colorId: 'emerald' },
+      health:      { emoji: '💊', colorId: 'rose' },
+      shopping:    { emoji: '🛍️', colorId: 'pink' },
+      home:        { emoji: '🏠', colorId: 'teal' },
+      income:      { emoji: '💼', colorId: 'emerald' },
+      gift:        { emoji: '🎁', colorId: 'coral' },
+      other:       { emoji: '📦', colorId: 'slate' }
     };
 
-    const STORAGE_KEY = 'qal_mosul_budget_v1'; // Preserved so v3.0 keeps all user data on upgrade!
+    const DEFAULT_INCOME_CATEGORIES = [
+      { id: 'inc_salary',    type: 'income', name: 'الراتب الشهري', icon: '💼', colorId: 'emerald', limitIQD: 0, keywords: ['راتب', 'راتبي', 'الراتب', 'معاش', 'راتب شهري', 'نزل الراتب', 'نزلت'] },
+      { id: 'inc_freelance', type: 'income', name: 'شغل إضافي',    icon: '💻', colorId: 'sky',     limitIQD: 0, keywords: ['شغل', 'عمل حر', 'مشروع', 'تصميم', 'برمجة', 'اضافي', 'إضافي', 'اوفر تايم', 'شغل خارجي'] },
+      { id: 'inc_sales',     type: 'income', name: 'تجارة ومبيعات', icon: '🏪', colorId: 'teal',    limitIQD: 0, keywords: ['بعت', 'بيع', 'مبيعات', 'تجارة', 'زبون', 'ربح', 'ارباح', 'أرباح'] },
+      { id: 'inc_bonus',     type: 'income', name: 'مكافأة وهدية',  icon: '🎁', colorId: 'amber',   limitIQD: 0, keywords: ['مكافاة', 'مكافأة', 'مكافاه', 'حافز', 'هدية', 'عيدية', 'علاوة'] },
+      { id: 'inc_refund',    type: 'income', name: 'تحويل واسترجاع',icon: '🏦', colorId: 'blue',    limitIQD: 0, keywords: ['تحويل', 'حولولي', 'رجعولي', 'غجعولي', 'استرجاع', 'قبضت', 'استلمت', 'اجاني'] },
+      { id: 'inc_other',     type: 'income', name: 'إيراد آخر',     icon: '💰', colorId: 'lime',    limitIQD: 0, keywords: ['ايراد', 'إيراد', 'دخل', 'فلوس'] }
+    ];
+
+    const STORAGE_KEY = 'qal_mosul_budget_v1'; // Preserved so v3.1 keeps all user data seamlessly!
     function todayISO(offset = 0) { const d = new Date(); d.setDate(d.getDate() + offset); return d.toISOString().slice(0, 10); }
 
     const DEFAULT_STATE = {
       userName: 'سيف',
-      salary: 1600000,
+      salary: 0,
       salaryCurrency: 'IQD',
       salaryDay: 1,
       displayCurrency: 'IQD',
@@ -1268,19 +1363,21 @@
       geminiApiKey: '',
       lastBackupAt: null,
       categories: [
-        { id: 'food', name: 'أكل وشرب', icon: 'food', limitIQD: 350000, keywords: ['اكل', 'أكل', 'شرب', 'شغب', 'شعب', 'شغاب', 'شاورما', 'فلافل', 'صمون', 'خبز', 'جبن', 'مسواك', 'مسواق', 'مخضر', 'مخضغ', 'لحم', 'قصاب', 'دجاج', 'كبة', 'كبه', 'قوزي', 'غدا', 'غداء', 'عشا', 'عشاء', 'ريوك', 'فطور', 'مطعم', 'قهوة', 'قهوه', 'شاي', 'جاي', 'عصير', 'مي', 'ماي', 'سوبرماركت', 'بقال', 'بقّال', 'فواكه', 'خضروات', 'حلويات', 'كعك', 'لبن', 'حليب', 'بيض', 'بيبسي', 'ماء', 'طعام', 'مشروب', 'جبس', 'كاكو', 'بسكت', 'بسكويت', 'بركر', 'حمص', 'بطاطا', 'صلصة', 'زيت', 'جلي', 'اندومي'] },
-        { id: 'cleaning', name: 'منظفات', icon: 'cleaning', limitIQD: 120000, keywords: ['منظفات', 'منظف', 'تايت', 'تايد', 'تيت', 'زاهي', 'قاصر', 'كلور', 'ديتول', 'صابون', 'شامبو', 'معجون', 'فرشة', 'كلينكس', 'كلينس', 'ورق', 'محارم', 'غسيل', 'مسحوق', 'معطر', 'ممسحة', 'تنظيف', 'حفاضات', 'سحبة'] },
-        { id: 'electronics', name: 'إلكترونيات', icon: 'electronics', limitIQD: 250000, keywords: ['الكترونيات', 'إلكترونيات', 'شاحن', 'شاحنة', 'سماعة', 'سماعه', 'كابل', 'كيبل', 'موبايل', 'تلفون', 'جهاز', 'لابتوب', 'حاسبة', 'كمبيوتر', 'فلاش', 'ماوس', 'كيبورد', 'شاشة', 'راوتر', 'بطارية', 'باوربانك', 'كفر', 'لاصق', 'صيانة', 'سمارت', 'ساعة', 'تابلت', 'ايباد', 'ايفون', 'هاتف'] },
-        { id: 'bills', name: 'فواتير وثوابت', icon: 'bills', limitIQD: 220000, keywords: ['مولدة', 'مولده', 'امبيرات', 'أمبيرات', 'كهرباء', 'كهغباء', 'انترنت', 'نت', 'اشتراك', 'إيجار', 'ايجار', 'فاتورة', 'رصيد', 'غصيد', 'كارت', 'زين', 'اسيا', 'آسيا', 'كورك', 'قسط', 'أقساط', 'وطنية'] },
-        { id: 'transport', name: 'نقل ومواصلات', icon: 'transport', limitIQD: 150000, keywords: ['كروة', 'كغوة', 'كغوه', 'كوة', 'كوه', 'كروه', 'تكسي', 'تاكسي', 'كريم', 'بلي', 'بنزين', 'بانزين', 'دهن', 'سيارة', 'سياغة', 'توصيل', 'فيتر', 'بنشر', 'غسل سيارة', 'كراج', 'نقل'] },
-        { id: 'health', name: 'صحة وعلاج', icon: 'health', limitIQD: 150000, keywords: ['صيدلية', 'علاج', 'دوا', 'دواء', 'دكتور', 'طبيب', 'عيادة', 'تحليل', 'اشعة', 'مستشفى', 'اسنان', 'أسنان', 'فيتامين', 'حبوب'] },
-        { id: 'shopping', name: 'شخصي وملابس', icon: 'shopping', limitIQD: 200000, keywords: ['ملابس', 'قميص', 'بنطلون', 'حذاء', 'تكرم', 'حلاق', 'حلاقة', 'عطر', 'سوق', 'هدية', 'هدايا', 'سفرة', 'طلعة', 'تيشيرت', 'جاكيت'] },
-        { id: 'other', name: 'متنوع', icon: 'other', limitIQD: 100000, keywords: ['متنوع', 'اخرى', 'أخرى', 'غراض', 'أغراض'] }
+        { id: 'food',        type: 'expense', name: 'أكل وشرب',      icon: '🍔', colorId: 'orange',  limitIQD: 350000, keywords: ['اكل', 'أكل', 'شرب', 'شغب', 'شعب', 'شغاب', 'شاورما', 'فلافل', 'صمون', 'خبز', 'جبن', 'مسواك', 'مسواق', 'مخضر', 'مخضغ', 'لحم', 'قصاب', 'دجاج', 'كبة', 'كبه', 'قوزي', 'غدا', 'غداء', 'عشا', 'عشاء', 'ريوك', 'فطور', 'مطعم', 'قهوة', 'قهوه', 'شاي', 'جاي', 'عصير', 'مي', 'ماي', 'سوبرماركت', 'بقال', 'بقّال', 'فواكه', 'خضروات', 'حلويات', 'كعك', 'لبن', 'حليب', 'بيض', 'بيبسي', 'ماء', 'طعام', 'مشروب', 'جبس', 'كاكو', 'بسكت', 'بسكويت', 'بركر', 'حمص', 'بطاطا', 'صلصة', 'زيت', 'جلي', 'اندومي'] },
+        { id: 'cleaning',    type: 'expense', name: 'منظفات',        icon: '🧴', colorId: 'cyan',    limitIQD: 120000, keywords: ['منظفات', 'منظف', 'تايت', 'تايد', 'تيت', 'زاهي', 'قاصر', 'كلور', 'ديتول', 'صابون', 'شامبو', 'معجون', 'فرشة', 'كلينكس', 'كلينس', 'ورق', 'محارم', 'غسيل', 'مسحوق', 'معطر', 'ممسحة', 'تنظيف', 'حفاضات', 'سحبة'] },
+        { id: 'electronics', type: 'expense', name: 'إلكترونيات',    icon: '📱', colorId: 'blue',    limitIQD: 250000, keywords: ['الكترونيات', 'إلكترونيات', 'شاحن', 'شاحنة', 'سماعة', 'سماعه', 'كابل', 'كيبل', 'موبايل', 'تلفون', 'جهاز', 'لابتوب', 'حاسبة', 'كمبيوتر', 'فلاش', 'ماوس', 'كيبورد', 'شاشة', 'راوتر', 'بطارية', 'باوربانك', 'كفر', 'لاصق', 'صيانة', 'سمارت', 'ساعة', 'تابلت', 'ايباد', 'ايفون', 'هاتف'] },
+        { id: 'bills',       type: 'expense', name: 'فواتير وثوابت', icon: '⚡', colorId: 'amber',   limitIQD: 220000, keywords: ['مولدة', 'مولده', 'امبيرات', 'أمبيرات', 'كهرباء', 'كهغباء', 'انترنت', 'نت', 'اشتراك', 'إيجار', 'ايجار', 'فاتورة', 'رصيد', 'غصيد', 'كارت', 'زين', 'اسيا', 'آسيا', 'كورك', 'قسط', 'أقساط', 'وطنية'] },
+        { id: 'transport',   type: 'expense', name: 'نقل ومواصلات',  icon: '🚗', colorId: 'emerald', limitIQD: 150000, keywords: ['كروة', 'كغوة', 'كغوه', 'كوة', 'كوه', 'كروه', 'تكسي', 'تاكسي', 'كريم', 'بلي', 'بنزين', 'بانزين', 'دهن', 'سيارة', 'سياغة', 'توصيل', 'فيتر', 'بنشر', 'غسل سيارة', 'كراج', 'نقل'] },
+        { id: 'health',      type: 'expense', name: 'صحة وعلاج',     icon: '💊', colorId: 'rose',    limitIQD: 150000, keywords: ['صيدلية', 'علاج', 'دوا', 'دواء', 'دكتور', 'طبيب', 'عيادة', 'تحليل', 'اشعة', 'مستشفى', 'اسنان', 'أسنان', 'فيتامين', 'حبوب'] },
+        { id: 'shopping',    type: 'expense', name: 'شخصي وملابس',   icon: '🛍️', colorId: 'pink',    limitIQD: 200000, keywords: ['ملابس', 'قميص', 'بنطلون', 'حذاء', 'تكرم', 'حلاق', 'حلاقة', 'عطر', 'سوق', 'هدية', 'هدايا', 'سفرة', 'طلعة', 'تيشيرت', 'جاكيت'] },
+        { id: 'other',       type: 'expense', name: 'متنوع',         icon: '📦', colorId: 'slate',   limitIQD: 100000, keywords: ['متنوع', 'اخرى', 'أخرى', 'غراض', 'أغراض'] },
+        ...DEFAULT_INCOME_CATEGORIES
       ],
       recurring: [
-        { id: 'rec1', name: 'أبو المولدة (أمبيرات)', amount: 45000, currency: 'IQD', categoryId: 'bills' },
-        { id: 'rec2', name: 'اشتراك الإنترنت الشهري', amount: 35000, currency: 'IQD', categoryId: 'bills' },
-        { id: 'rec3', name: 'رصيد موبايل', amount: 15000, currency: 'IQD', categoryId: 'bills' }
+        { id: 'rec_sal', type: 'income',  name: 'نزول الراتب الشهري',     amount: 1500000, currency: 'IQD', categoryId: 'inc_salary' },
+        { id: 'rec1',    type: 'expense', name: 'أبو المولدة (أمبيرات)',  amount: 45000,   currency: 'IQD', categoryId: 'bills' },
+        { id: 'rec2',    type: 'expense', name: 'اشتراك الإنترنت الشهري', amount: 35000,   currency: 'IQD', categoryId: 'bills' },
+        { id: 'rec3',    type: 'expense', name: 'رصيد موبايل',            amount: 15000,   currency: 'IQD', categoryId: 'bills' }
       ],
       transactions: [],
       debts: [],
@@ -1289,12 +1386,14 @@
 
     let state = loadState();
     let activeTab = 'home';
+    let homeTypeFilter = 'all'; // all | expense | income
     let homeCatFilter = 'all';
+    let activeCatTab = 'expense'; // expense | income
     let debtFilter = 'all';
     let manualType = 'expense';
     let manualSelectedCat = 'food';
+    let bubbleModeType = 'expense'; // expense | income
     let debtSelectedDir = 'to_me';
-    let selectedNewCatIcon = 'gift';
     let lastUndoAction = null;
     let parsedVoiceDrafts = [];
     let bubbleDrafts = [];
@@ -1306,26 +1405,62 @@
     let pinBuffer = '';
     let selectedVoiceEngineTemp = state.voiceEngine || 'builtin';
 
+    // Category & Android Icon Studio State
+    let studioCatType = 'expense';
+    let studioIcon = '🎯';
+    let studioColorId = 'sky';
+    let studioIconGroup = 'money';
+
     // Center Orb Morphing State ('voice' | 'quick')
     let orbMode = 'voice';
     let orbPressTimer = null;
     let orbLongPressFired = false;
 
     // Receipt Scanner State
-    let receiptData = null; // { store, date, currency, grandTotal, items: [{name, amount, categoryId, checked}] }
-    let receiptSaveMode = 'grouped'; // 'grouped' | 'items'
+    let receiptData = null;
+    let receiptSaveMode = 'grouped';
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return structuredClone(DEFAULT_STATE);
-        return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+        const st = { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+
+        // Upgrade legacy categories from v1/v2/v3 cleanly (add type, migrate SVG key -> Android color icon + gradient)
+        st.categories = (st.categories || []).map(c => {
+          const leg = LEGACY_ICON_TO_ANDROID[c.icon];
+          return {
+            ...c,
+            type: c.type || (c.id && c.id.startsWith('inc_') ? 'income' : 'expense'),
+            icon: leg ? leg.emoji : (c.icon || '📦'),
+            colorId: c.colorId || (leg ? leg.colorId : 'sky')
+          };
+        });
+
+        // Ensure Income Categories exist after upgrading from v2/v3!
+        const hasIncomeCat = st.categories.some(c => c.type === 'income');
+        if (!hasIncomeCat) {
+          st.categories = [...st.categories, ...structuredClone(DEFAULT_INCOME_CATEGORIES)];
+        }
+
+        // Normalize legacy income transactions that used categoryId='income' -> 'inc_salary'
+        st.transactions = (st.transactions || []).map(tx => {
+          if (tx.type === 'income' && (!tx.categoryId || tx.categoryId === 'income')) {
+            return { ...tx, categoryId: 'inc_salary' };
+          }
+          return tx;
+        });
+
+        // Migrate legacy recurring items to have type
+        st.recurring = (st.recurring || []).map(r => ({ ...r, type: r.type || 'expense' }));
+
+        return st;
       } catch { return structuredClone(DEFAULT_STATE); }
     }
     function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
     function haptic(ms = 16) { try { window.QalAndroid && window.QalAndroid.haptic && window.QalAndroid.haptic(ms); } catch {} }
 
-    // ==================== CENTER MORPHING ORB GESTURE (TAP = SWITCH, LONG PRESS = ACTION!) ====================
+    // ==================== CENTER MORPHING ORB GESTURE ====================
     (function setupMorphingOrb() {
       const orb = document.getElementById('centerActionOrb');
       const startPress = (e) => {
@@ -1337,24 +1472,16 @@
           orbLongPressFired = true;
           orb.classList.remove('pressing');
           haptic(32);
-          if (orbMode === 'voice') {
-            openVoiceSheet(true);
-          } else {
-            openQuickBubblePop();
-          }
+          if (orbMode === 'voice') openVoiceSheet(true);
+          else openQuickBubblePop();
         }, 260);
       };
       const endPress = () => {
         clearTimeout(orbPressTimer);
         orb.classList.remove('pressing');
-        if (!orbLongPressFired) {
-          toggleCenterOrbMode();
-        }
+        if (!orbLongPressFired) toggleCenterOrbMode();
       };
-      const cancelPress = () => {
-        clearTimeout(orbPressTimer);
-        orb.classList.remove('pressing');
-      };
+      const cancelPress = () => { clearTimeout(orbPressTimer); orb.classList.remove('pressing'); };
 
       orb.addEventListener('pointerdown', startPress);
       orb.addEventListener('pointerup', endPress);
@@ -1370,7 +1497,7 @@
       const hintEl = document.getElementById('orbModeHint');
 
       orb.classList.remove('morph-spin');
-      void orb.offsetWidth; // trigger reflow for animation
+      void orb.offsetWidth;
       orb.classList.add('morph-spin');
 
       if (orbMode === 'quick') {
@@ -1387,9 +1514,9 @@
     }
 
     // ==================== ELASTIC BUBBLE POP ("بوووووق!") QUICK INPUT ====================
-    window.openQuickBubblePop = function() {
-      const ov = document.getElementById('quickBubbleOverlay');
-      ov.classList.add('open');
+    window.openQuickBubblePop = function(defaultType = 'expense') {
+      setBubbleType(defaultType);
+      document.getElementById('quickBubbleOverlay').classList.add('open');
       const inp = document.getElementById('bubbleSmartInput');
       inp.value = '';
       bubbleDrafts = [];
@@ -1397,13 +1524,28 @@
       setTimeout(() => inp.focus(), 140);
     };
 
-    function closeQuickBubblePop() {
-      document.getElementById('quickBubbleOverlay').classList.remove('open');
+    function setBubbleType(t) {
+      bubbleModeType = t;
+      const bExp = document.getElementById('bubbleTypeBtn-expense');
+      const bInc = document.getElementById('bubbleTypeBtn-income');
+      const inp = document.getElementById('bubbleSmartInput');
+      if (t === 'income') {
+        bInc.className = 'py-1.5 rounded-lg text-xs font-black border-0 cursor-pointer bg-emerald-500 text-white';
+        bExp.className = 'py-1.5 rounded-lg text-xs font-black border-0 cursor-pointer bg-transparent'; bExp.style.color = 'var(--text-muted)';
+        inp.placeholder = 'مثلاً: راتبي مليون ونص، أو شغل إضافي 100 دولار...';
+      } else {
+        bExp.className = 'py-1.5 rounded-lg text-xs font-black border-0 cursor-pointer bg-rose-500 text-white';
+        bInc.className = 'py-1.5 rounded-lg text-xs font-black border-0 cursor-pointer bg-transparent'; bInc.style.color = 'var(--text-muted)';
+        inp.placeholder = 'مثلاً: أكل وشغب 12 ألف، أو شاحن 25 دولار...';
+      }
+      if (inp.value.trim()) previewBubbleSmartParse();
     }
+
+    function closeQuickBubblePop() { document.getElementById('quickBubbleOverlay').classList.remove('open'); }
 
     function previewBubbleSmartParse() {
       const txt = document.getElementById('bubbleSmartInput').value;
-      bubbleDrafts = parseMoslawiUtterance(txt);
+      bubbleDrafts = parseMoslawiUtterance(txt, bubbleModeType);
       const box = document.getElementById('bubbleLivePreview');
       if (!bubbleDrafts.length) { box.classList.add('hidden'); return; }
       box.classList.remove('hidden');
@@ -1416,7 +1558,7 @@
         }
         const cat = getCategory(item.categoryId);
         return `<div class="rounded-2xl p-2.5 flex items-center justify-between gap-2" style="background:var(--bg-surface-2);">
-          <div class="flex items-center gap-2 min-w-0">${renderIconBadge(cat.icon, 30)}<div class="min-w-0"><div class="text-xs font-extrabold truncate">${escapeHtml(item.desc)}</div><div class="text-[11px] text-sky-400 font-bold">${cat.name}</div></div></div>
+          <div class="flex items-center gap-2 min-w-0">${renderIconBadge(cat, 32)}<div class="min-w-0"><div class="text-xs font-extrabold truncate">${escapeHtml(item.desc)}</div><div class="text-[11px] font-bold ${item.type === 'income' ? 'text-emerald-400' : 'text-sky-400'}">${item.type === 'income' ? 'إيراد: ' : 'مصروف: '}${cat.name}</div></div></div>
           <div class="text-xs font-black tabular-nums ${item.type === 'income' ? 'text-emerald-400' : 'text-rose-400'}">${item.type === 'income' ? '+' : '-'}${formatMoney(item.amount, item.currency)}</div>
         </div>`;
       }).join('');
@@ -1424,9 +1566,9 @@
 
     function commitBubbleSmartParse() {
       const txt = document.getElementById('bubbleSmartInput').value.trim();
-      if (!bubbleDrafts.length && txt) bubbleDrafts = parseMoslawiUtterance(txt);
+      if (!bubbleDrafts.length && txt) bubbleDrafts = parseMoslawiUtterance(txt, bubbleModeType);
       if (!bubbleDrafts.length) {
-        showToast('اكتب الغرض والسعر (مثلاً: أكل وشغب 8 آلاف)', false);
+        showToast(bubbleModeType === 'income' ? 'اكتب الإيراد والمبلغ (مثلاً: راتبي مليون ونص)' : 'اكتب الغرض والسعر (مثلاً: أكل وشغب 8 آلاف)', false);
         return;
       }
       const addedTxIds = [], addedDebtIds = [];
@@ -1437,14 +1579,11 @@
           addedDebtIds.push(id);
         } else {
           const id = 'tx_' + Date.now() + Math.random().toString(36).slice(2, 5);
-          state.transactions.unshift({ id, type: item.type || 'expense', amount: Number(item.amount), currency: item.currency || 'IQD', categoryId: item.categoryId || 'other', desc: item.desc || txt, date: todayISO(0), source: 'manual' });
+          state.transactions.unshift({ id, type: item.type || bubbleModeType, amount: Number(item.amount), currency: item.currency || 'IQD', categoryId: item.categoryId, desc: item.desc || txt, date: todayISO(0), source: 'manual' });
           addedTxIds.push(id);
         }
       }
-      haptic(28);
-      saveState();
-      renderAll();
-      closeQuickBubblePop();
+      haptic(28); saveState(); renderAll(); closeQuickBubblePop();
       showToast(addedDebtIds.length ? 'انحفظ الدين ✓' : `انحفظت بقسم «${getCategory(bubbleDrafts[0].categoryId).name}» ✓`, true, () => {
         state.transactions = state.transactions.filter(t => !addedTxIds.includes(t.id));
         state.debts = state.debts.filter(d => !addedDebtIds.includes(d.id));
@@ -1548,11 +1687,13 @@
       return { amount: 0, currency };
     }
 
-    function detectCategorySmart(text) {
+    function detectCategorySmart(text, targetType = 'expense') {
       const rawNorm = normalizeArabic(text);
       const norm = rawNorm.replace(/غ/g, 'ر');
-      let bestCat = 'other', bestScore = 0;
-      for (const cat of state.categories) {
+      const pool = state.categories.filter(c => (c.type || 'expense') === targetType);
+      let bestCat = targetType === 'income' ? 'inc_salary' : 'other';
+      let bestScore = 0;
+      for (const cat of pool) {
         let score = 0;
         const cn = normalizeArabic(cat.name);
         if (rawNorm.includes(cn) || norm.includes(cn)) score += 10;
@@ -1574,7 +1715,7 @@
       return d || segment.trim();
     }
 
-    function parseMoslawiUtterance(fullText) {
+    function parseMoslawiUtterance(fullText, forceType = null) {
       const clean = String(fullText || '').trim();
       if (!clean) return [];
       const normAll = normalizeArabic(clean);
@@ -1609,10 +1750,12 @@
 
       return mergedParts.map(seg => {
         const segNorm = normalizeArabic(seg);
-        const isIncome = /(راتب|استلمت|قبضت|اجاني|دخل|مكافاه|حافز|بعت)/.test(segNorm);
+        const detectedIncome = /(راتب|راتبي|معاش|استلمت|قبضت|اجاني|دخل|ايراد|إيراد|مكافاه|مكافاة|حافز|بعت|ربح|حولولي)/.test(segNorm);
+        const txType = (forceType === 'income' || detectedIncome) ? 'income' : 'expense';
         const { amount, currency } = parseMoslawiAmountAndCurrency(seg);
-        const categoryId = isIncome ? 'income' : detectCategorySmart(seg);
-        return { kind: 'transaction', type: isIncome ? 'income' : 'expense', amount, currency, categoryId, desc: cleanDescription(seg) };
+        const categoryId = detectCategorySmart(seg, txType);
+        const desc = cleanDescription(seg) || getCategory(categoryId).name;
+        return { kind: 'transaction', type: txType, amount, currency, categoryId, desc };
       }).filter(item => item.amount > 0);
     }
 
@@ -1709,7 +1852,8 @@
       document.getElementById('receiptScanningBox').classList.remove('hidden');
       document.getElementById('receiptResultWrap').classList.add('hidden');
 
-      const catsList = state.categories.map(c => `${c.id}: ${c.name}`).join('\n');
+      const expCats = state.categories.filter(c => (c.type || 'expense') === 'expense');
+      const catsList = expCats.map(c => `${c.id}: ${c.name}`).join('\n');
       const prompt = `أنت محلّل فواتير عراقي/موصلي خبير جداً (مثل فواتير تودي مول Today Mall، جمانة للتسوق العائلي، مطاعم مثل Spicy House، سوبرماركتات وصيدليات ومحلات إلكترونيات).
 اقرأ صورة الفاتورة بدقة عالية واستخرج:
 1. اسم المتجر أو المطعم (store).
@@ -1755,16 +1899,16 @@ ${catsList}
         const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
         const parsed = JSON.parse(txt);
 
-        const validCatIds = new Set(state.categories.map(c => c.id));
+        const validCatIds = new Set(expCats.map(c => c.id));
         const items = (parsed.items || []).filter(i => Number(i.amount) > 0).map(i => ({
           name: i.name || 'مادة',
           amount: Math.round(Number(i.amount)),
-          categoryId: validCatIds.has(i.categoryId) ? i.categoryId : detectCategorySmart(i.name || ''),
+          categoryId: validCatIds.has(i.categoryId) ? i.categoryId : detectCategorySmart(i.name || '', 'expense'),
           checked: true
         }));
 
         if (!items.length && Number(parsed.grandTotal) > 0) {
-          items.push({ name: parsed.store || 'فاتورة مشتريات', amount: Math.round(Number(parsed.grandTotal)), categoryId: detectCategorySmart(parsed.store || ''), checked: true });
+          items.push({ name: parsed.store || 'فاتورة مشتريات', amount: Math.round(Number(parsed.grandTotal)), categoryId: detectCategorySmart(parsed.store || '', 'expense'), checked: true });
         }
 
         receiptData = {
@@ -1853,6 +1997,7 @@ ${catsList}
       const activeSum = receiptData.items.filter(i => i.checked).reduce((a, b) => a + b.amount, 0);
       document.getElementById('receiptGrandTotal').textContent = formatMoney(activeSum, receiptData.currency);
 
+      const expCats = state.categories.filter(c => (c.type || 'expense') === 'expense');
       const listEl = document.getElementById('receiptBreakdownList');
       if (receiptSaveMode === 'grouped') {
         // Group by category so a mixed supermarket receipt cleanly splits Food -> food, Shampoo/Kleenex -> cleaning!
@@ -1867,7 +2012,7 @@ ${catsList}
           const cat = getCategory(cid);
           return `<div class="surface-card p-3 flex items-center justify-between gap-2.5">
             <div class="flex items-center gap-2.5 min-w-0">
-              ${renderIconBadge(cat.icon, 38)}
+              ${renderIconBadge(cat, 38)}
               <div class="min-w-0">
                 <div class="text-xs font-black text-sky-400">قسم: ${cat.name}</div>
                 <div class="text-[11px] truncate" style="color:var(--text-muted);">${escapeHtml(g.names.join('، '))}</div>
@@ -1882,11 +2027,11 @@ ${catsList}
           return `<div class="surface-card p-2.5 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
               <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="receiptData.items[${idx}].checked=this.checked; renderReceiptResults();" />
-              ${renderIconBadge(cat.icon, 30)}
+              ${renderIconBadge(cat, 30)}
               <div class="min-w-0">
                 <div class="text-xs font-bold truncate">${escapeHtml(item.name)}</div>
                 <select onchange="receiptData.items[${idx}].categoryId=this.value; renderReceiptResults();" class="text-[11px] bg-transparent border-0 text-sky-400 font-bold p-0">
-                  ${state.categories.map(c => `<option value="${c.id}" ${c.id === item.categoryId ? 'selected' : ''} style="color:#000;">${c.name}</option>`).join('')}
+                  ${expCats.map(c => `<option value="${c.id}" ${c.id === item.categoryId ? 'selected' : ''} style="color:#000;">${c.name}</option>`).join('')}
                 </select>
               </div>
             </div>
@@ -1951,12 +2096,16 @@ ${catsList}
       if (!apiKey) { setVoiceUiState('idle', 'أضف مفتاح Gemini المجاني من الإعدادات أولاً'); return; }
       setVoiceUiState('processing', 'الذكاء الاصطناعي يسمع ويفهم لهجتك المصلاوية...');
 
-      const catsList = state.categories.map(c => `${c.id}: ${c.name}`).join('\n');
+      const expCatsList = state.categories.filter(c => (c.type || 'expense') === 'expense').map(c => `${c.id}: ${c.name}`).join('\n');
+      const incCatsList = state.categories.filter(c => c.type === 'income').map(c => `${c.id}: ${c.name}`).join('\n');
       const systemPrompt = `أنت مساعد مالي خبير باللهجة المصلاوية القح (لهجة أهل الموصل: قال وقلت، إبدال الراء غين مثل صغفت=صرفت، شغب=شرب، اغبعة=أربعة، عشغة=عشرة، كغوة=كروة، مخضغ=مخضر، مسواك، تايت وزاهي، حمرة=25000 دينار، ورقة=100 دولار، نص ورقة=50 دولار، ربع=250 دينار، نص=500 دينار).
-استمع إلى التسجيل الصوتي بدقة واستخرج كل معاملة مالية أو دين ذكره المستخدم.
-الأقسام المتاحة (استخدم الـ id الدقيق فقط):
-${catsList}
-income: دخل / راتب
+استمع إلى التسجيل الصوتي بدقة واستخرج كل معاملة مالية (مصروف أو إيراد/راتب) أو دين ذكره المستخدم.
+
+أقسام المصروفات (اجعل type="expense"):
+${expCatsList}
+
+أقسام الإيرادات والراتب (اجعل type="income"):
+${incCatsList}
 
 أرجع JSON فقط:
 { "transcript": "النص المسموع", "items": [{ "kind": "transaction", "type": "expense", "amount": 5000, "currency": "IQD", "categoryId": "food", "desc": "وصف مختصر" }] }
@@ -2111,9 +2260,10 @@ income: دخل / راتب
           </div>`;
         }
         const cat = getCategory(item.categoryId);
+        const isInc = item.type === 'income';
         return `<div class="surface-card p-3 flex items-center justify-between gap-2 stagger-item" style="--i:${idx};">
-          <div class="flex items-center gap-2.5">${renderIconBadge(cat.icon, 36)}<div><div class="text-xs font-extrabold">${escapeHtml(item.desc)}</div><div class="text-[11px] text-sky-400 font-bold">القسم المختار: ${cat.name}</div></div></div>
-          <div class="text-sm font-black tabular-nums ${item.type === 'income' ? 'text-emerald-400' : 'text-rose-400'}">${item.type === 'income' ? '+' : '-'}${formatMoney(item.amount, item.currency)}</div>
+          <div class="flex items-center gap-2.5">${renderIconBadge(cat, 36)}<div><div class="text-xs font-extrabold">${escapeHtml(item.desc)}</div><div class="text-[11px] font-bold ${isInc ? 'text-emerald-400' : 'text-sky-400'}">${isInc ? 'إيراد: ' : 'مصروف: '}${cat.name}</div></div></div>
+          <div class="text-sm font-black tabular-nums ${isInc ? 'text-emerald-400' : 'text-rose-400'}">${isInc ? '+' : '-'}${formatMoney(item.amount, item.currency)}</div>
         </div>`;
       }).join('');
     }
@@ -2121,7 +2271,7 @@ income: دخل / راتب
     function commitVoiceParsed() {
       const txt = document.getElementById('voiceTranscriptInput').value.trim();
       if (!parsedVoiceDrafts.length && txt) parsedVoiceDrafts = parseMoslawiUtterance(txt);
-      if (!parsedVoiceDrafts.length) { showToast('اذكر المبلغ والغرض (مثلاً: صغفت 5 آلاف أكل)', false); return; }
+      if (!parsedVoiceDrafts.length) { showToast('اذكر المبلغ والغرض (مثلاً: صغفت 5 آلاف أكل أو نزل راتبي مليون)', false); return; }
       const addedTxIds = [], addedDebtIds = [];
       for (const item of parsedVoiceDrafts) {
         if (item.kind === 'debt') {
@@ -2129,8 +2279,10 @@ income: دخل / راتب
           state.debts.unshift({ id, dir: item.dir, person: item.person, amount: item.amount, currency: item.currency, paid: 0, note: item.note || txt, dueDate: '' });
           addedDebtIds.push(id);
         } else {
+          const txType = item.type === 'income' ? 'income' : 'expense';
+          const fallbackCat = txType === 'income' ? 'inc_salary' : 'other';
           const id = 'tx_' + Date.now() + Math.random().toString(36).slice(2, 5);
-          state.transactions.unshift({ id, type: item.type || 'expense', amount: Number(item.amount), currency: item.currency || 'IQD', categoryId: item.categoryId || 'other', desc: item.desc || txt, date: todayISO(0), source: 'voice' });
+          state.transactions.unshift({ id, type: txType, amount: Number(item.amount), currency: item.currency || 'IQD', categoryId: item.categoryId || fallbackCat, desc: item.desc || txt, date: todayISO(0), source: 'voice' });
           addedTxIds.push(id);
         }
       }
@@ -2174,14 +2326,37 @@ income: دخل / راتب
       if (sub) sub.textContent = isGemini ? 'المُفعّل: ✨ Gemini 2.5 Flash (صوت + فواتير)' : 'المُفعّل: المحرك المدمج (أضف مفتاح Gemini للفواتير)';
     }
 
-    // ==================== RENDER ENGINE ====================
-    function getCategory(id) {
-      if (id === 'income') return { id: 'income', name: 'دخل / راتب', icon: 'income', limitIQD: 0 };
-      return state.categories.find(c => c.id === id) || state.categories[state.categories.length - 1];
+    // ==================== RENDER ENGINE (NATIVE ANDROID COLOR ICONS + INCOME/EXPENSES) ====================
+    function getPalette(colorId) {
+      return COLOR_PALETTES.find(p => p.id === colorId) || COLOR_PALETTES[1];
     }
-    function renderIconBadge(iconKey, size = 40) {
-      const ico = ICONS[iconKey] || ICONS.other;
-      return `<div style="width:${size}px;height:${size}px;border-radius:${Math.round(size*0.32)}px;background:${ico.bg};display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 8px 18px rgba(0,0,0,0.24);">${ico.svg}</div>`;
+
+    function getCategory(id) {
+      if (id === 'income') {
+        return state.categories.find(c => c.id === 'inc_salary') || DEFAULT_INCOME_CATEGORIES[0];
+      }
+      const found = state.categories.find(c => c.id === id);
+      if (found) return found;
+      if (id && String(id).startsWith('inc_')) {
+        return state.categories.find(c => c.type === 'income') || DEFAULT_INCOME_CATEGORIES[0];
+      }
+      return state.categories.find(c => c.id === 'other') || state.categories[0];
+    }
+
+    function renderIconBadge(catOrIcon, size = 40, customColorId = null) {
+      let emoji = '📦', colorId = customColorId || 'sky';
+      if (catOrIcon && typeof catOrIcon === 'object') {
+        const leg = LEGACY_ICON_TO_ANDROID[catOrIcon.icon];
+        emoji = leg ? leg.emoji : (catOrIcon.icon || '📦');
+        colorId = customColorId || catOrIcon.colorId || (leg ? leg.colorId : 'sky');
+      } else if (typeof catOrIcon === 'string') {
+        const leg = LEGACY_ICON_TO_ANDROID[catOrIcon];
+        if (leg) { emoji = leg.emoji; colorId = customColorId || leg.colorId; }
+        else { emoji = catOrIcon || '📦'; colorId = customColorId || 'sky'; }
+      }
+      const pal = getPalette(colorId);
+      const fontSize = Math.round(size * 0.56);
+      return `<div style="width:${size}px;height:${size}px;border-radius:${Math.round(size * 0.32)}px;background:${pal.bg};display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 8px 18px rgba(0,0,0,0.24);font-size:${fontSize}px;line-height:1;user-select:none;">${escapeHtml(emoji)}</div>`;
     }
 
     function renderAll() {
@@ -2205,18 +2380,25 @@ income: دخل / راتب
 
     function computeFinancials() {
       const baseSalaryIQD = toIQD(state.salary, state.salaryCurrency);
-      let extraIncomeIQD = 0, totalSpentIQD = 0; const byCat = {};
+      let extraIncomeIQD = 0, totalSpentIQD = 0;
+      const byCat = {}, byIncomeCat = {};
       for (const tx of state.transactions) {
         const iqd = toIQD(tx.amount, tx.currency);
-        if (tx.type === 'income') extraIncomeIQD += iqd;
-        else { totalSpentIQD += iqd; byCat[tx.categoryId] = (byCat[tx.categoryId] || 0) + iqd; }
+        if (tx.type === 'income') {
+          extraIncomeIQD += iqd;
+          const incId = tx.categoryId && tx.categoryId !== 'income' ? tx.categoryId : 'inc_salary';
+          byIncomeCat[incId] = (byIncomeCat[incId] || 0) + iqd;
+        } else {
+          totalSpentIQD += iqd;
+          byCat[tx.categoryId] = (byCat[tx.categoryId] || 0) + iqd;
+        }
       }
       const totalIncomeIQD = baseSalaryIQD + extraIncomeIQD;
       const remainingIQD = totalIncomeIQD - totalSpentIQD;
       const now = new Date(), daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate(), curDay = now.getDate();
       let daysLeft = state.salaryDay > 1 ? (curDay < state.salaryDay ? state.salaryDay - curDay : daysInMonth - curDay + state.salaryDay) : (daysInMonth - curDay + 1);
       daysLeft = Math.max(1, daysLeft);
-      return { totalIncomeIQD, totalSpentIQD, remainingIQD, daysLeft, dailySafeIQD: Math.max(0, remainingIQD / daysLeft), byCat };
+      return { totalIncomeIQD, totalSpentIQD, remainingIQD, daysLeft, dailySafeIQD: Math.max(0, remainingIQD / daysLeft), byCat, byIncomeCat };
     }
 
     function renderHome() {
@@ -2265,16 +2447,39 @@ income: دخل / راتب
         return `<div class="flex items-center justify-between gap-2 text-xs font-bold"><div class="flex items-center gap-1.5 min-w-0"><span style="width:9px;height:9px;border-radius:50%;background:${donutColors[idx]};flex-shrink:0;"></span><span class="truncate">${cat.name}</span></div><span class="tabular-nums shrink-0">${toDisplayDigits(pct)}%</span></div>`;
       }).join('') : `<p class="text-xs text-white/80">سجّل أول حركة بالمايك أو الفاتورة!</p>`;
 
-      const filterItems = [{ id: 'all', name: 'الكل' }, ...state.categories];
+      // Update Home Type Filter buttons (All | Expense | Income)
+      ['all', 'expense', 'income'].forEach(k => {
+        const btn = document.getElementById('homeTypeBtn-' + k);
+        if (!btn) return;
+        if (k === homeTypeFilter) {
+          const activeBg = k === 'income' ? 'bg-emerald-500' : k === 'expense' ? 'bg-rose-500' : 'bg-sky-500';
+          btn.className = `px-2.5 py-1 rounded-lg text-[11px] font-extrabold border-0 cursor-pointer ${activeBg} text-white`;
+          btn.style.color = '';
+        } else {
+          btn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold border-0 cursor-pointer bg-transparent';
+          btn.style.color = 'var(--text-muted)';
+        }
+      });
+
+      const visibleCats = state.categories.filter(c => homeTypeFilter === 'all' || (c.type || 'expense') === homeTypeFilter);
+      const filterItems = [{ id: 'all', name: 'الكل', icon: '' }, ...visibleCats];
       document.getElementById('homeCatFilterStrip').innerHTML = filterItems.map(c => {
         const active = homeCatFilter === c.id;
-        return `<button onclick="haptic(10); setHomeCatFilter('${c.id}')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap border cursor-pointer" style="${active ? 'background:#0ea5e9;color:#fff;border-color:#0ea5e9;' : 'background:var(--bg-surface);border-color:var(--border-soft);color:var(--text-muted);'}">${c.name}</button>`;
+        return `<button onclick="haptic(10); setHomeCatFilter('${c.id}')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap border cursor-pointer" style="${active ? 'background:#0ea5e9;color:#fff;border-color:#0ea5e9;' : 'background:var(--bg-surface);border-color:var(--border-soft);color:var(--text-muted);'}">${c.icon ? c.icon + ' ' : ''}${c.name}</button>`;
       }).join('');
 
-      const list = state.transactions.filter(t => homeCatFilter === 'all' || t.categoryId === homeCatFilter).sort((a, b) => b.date.localeCompare(a.date));
+      const list = state.transactions.filter(t => {
+        if (homeTypeFilter !== 'all' && t.type !== homeTypeFilter) return false;
+        if (homeCatFilter !== 'all' && t.categoryId !== homeCatFilter) return false;
+        return true;
+      }).sort((a, b) => b.date.localeCompare(a.date));
+
       const txContainer = document.getElementById('transactionsList');
       if (!list.length) {
-        txContainer.innerHTML = `<div class="surface-card p-6 text-center"><p class="text-sm font-black mb-1">ماكو حركات بعد</p><p class="text-xs leading-relaxed" style="color:var(--text-muted);">اضغط مطوّل على الدائرة بالوسط للصوت، أو المسها لمسة للتبديل إلى (+) والكتابة السريعة، أو اضغط «فاتورة» بالأعلى 🧾</p></div>`;
+        const emptyHint = homeTypeFilter === 'income'
+          ? 'اضغط زر «+ إضافة راتب / إيراد» بالأعلى أو كول بالمايك «نزل راتبي مليون ونص» 💼'
+          : 'اضغط مطوّل على الدائرة بالوسط للصوت، أو المسها لمسة للتبديل إلى (+) والكتابة السريعة، أو اضغط «فاتورة» 🧾';
+        txContainer.innerHTML = `<div class="surface-card p-6 text-center"><p class="text-sm font-black mb-1">ماكو حركات هنا بعد</p><p class="text-xs leading-relaxed" style="color:var(--text-muted);">${emptyHint}</p></div>`;
         return;
       }
 
@@ -2288,7 +2493,7 @@ income: دخل / راتب
             <button onclick="deleteTransaction('${tx.id}', this)" class="text-white text-xs font-black bg-transparent border-0 cursor-pointer px-2">حذف 🗑</button>
           </div>
           <div class="tx-card-inner" data-tx-id="${tx.id}">
-            ${renderIconBadge(cat.icon, 42)}
+            ${renderIconBadge(cat, 42)}
             <div class="flex-1 min-w-0">
               <div class="flex items-center gap-1.5"><span class="text-sm font-extrabold truncate">${escapeHtml(tx.desc)}</span>${badge}</div>
               <div class="text-xs flex items-center gap-1.5 mt-0.5" style="color:var(--text-muted);"><span>${cat.name}</span><span>•</span><span class="tabular-nums">${toDisplayDigits(tx.date)}</span></div>
@@ -2335,20 +2540,59 @@ income: دخل / راتب
       });
     }
 
+    function setActiveCatTab(t) {
+      haptic(10);
+      activeCatTab = t;
+      renderCategoriesTab();
+    }
+
     function renderCategoriesTab() {
       const f = computeFinancials(), cur = state.displayCurrency;
-      document.getElementById('recurringHeaderIcon').innerHTML = renderIconBadge('bills', 36);
-      document.getElementById('recurringChipsList').innerHTML = state.recurring.map(r => `
-        <button onclick="haptic(15); applyRecurring('${r.id}')" class="px-3 py-2 rounded-xl text-xs font-extrabold border cursor-pointer flex items-center gap-1.5" style="background:var(--bg-surface-2);border-color:var(--border-soft);color:var(--text-main);">
-          <span class="text-emerald-400">+</span><span>${escapeHtml(r.name)}</span>
-          <span class="tabular-nums text-sky-400">(${formatCompactIQD(toIQD(r.amount, r.currency))})</span>
-        </button>`).join('');
-      document.getElementById('categoriesGrid').innerHTML = state.categories.map((cat, idx) => {
+      const expBtn = document.getElementById('catTabBtn-expense');
+      const incBtn = document.getElementById('catTabBtn-income');
+      if (activeCatTab === 'income') {
+        incBtn.className = 'py-2.5 rounded-xl text-xs font-black border-0 cursor-pointer bg-emerald-500 text-white'; incBtn.style.color = '';
+        expBtn.className = 'py-2.5 rounded-xl text-xs font-black border-0 cursor-pointer bg-transparent'; expBtn.style.color = 'var(--text-muted)';
+      } else {
+        expBtn.className = 'py-2.5 rounded-xl text-xs font-black border-0 cursor-pointer bg-rose-500 text-white'; expBtn.style.color = '';
+        incBtn.className = 'py-2.5 rounded-xl text-xs font-black border-0 cursor-pointer bg-transparent'; incBtn.style.color = 'var(--text-muted)';
+      }
+
+      document.getElementById('recurringHeaderIcon').innerHTML = renderIconBadge({ icon: '⚡', colorId: 'amber' }, 36);
+      document.getElementById('recurringChipsList').innerHTML = state.recurring.map(r => {
+        const isInc = r.type === 'income';
+        return `<button onclick="haptic(15); applyRecurring('${r.id}')" class="px-3 py-2 rounded-xl text-xs font-extrabold border cursor-pointer flex items-center gap-1.5" style="background:${isInc ? 'rgba(16,185,129,0.14)' : 'var(--bg-surface-2)'};border-color:${isInc ? 'rgba(16,185,129,0.35)' : 'var(--border-soft)'};color:var(--text-main);">
+          <span class="${isInc ? 'text-emerald-400' : 'text-rose-400'}">${isInc ? '+' : '-'}</span><span>${escapeHtml(r.name)}</span>
+          <span class="tabular-nums ${isInc ? 'text-emerald-400' : 'text-sky-400'}">(${formatCompactIQD(toIQD(r.amount, r.currency))})</span>
+        </button>`;
+      }).join('');
+
+      const cats = state.categories.filter(c => (c.type || 'expense') === activeCatTab);
+      document.getElementById('categoriesGrid').innerHTML = cats.map((cat, idx) => {
+        const palColor = getPalette(cat.colorId).color;
+        if (activeCatTab === 'income') {
+          const earnedIQD = f.byIncomeCat[cat.id] || 0;
+          return `<div class="cat-card stagger-item" style="--i:${idx};" onclick="haptic(12); jumpToCategory('${cat.id}', 'income')">
+            <div class="flex items-center justify-between mb-3">
+              ${renderIconBadge(cat, 42)}
+              <button onclick="event.stopPropagation(); openCategoryStudio('${cat.id}')" class="w-7 h-7 rounded-xl border-0 cursor-pointer flex items-center justify-center text-xs" style="background:var(--bg-surface-2);color:var(--text-muted);" title="تعديل الأيقونة واللون">✎</button>
+            </div>
+            <div class="text-sm font-black mb-0.5 truncate">${escapeHtml(cat.name)}</div>
+            <div class="text-xs font-black tabular-nums mb-2.5 text-emerald-400">+${formatMoney(fromIQD(earnedIQD, cur), cur)}</div>
+            <button onclick="event.stopPropagation(); openManualSheet('income', '${cat.id}')" class="w-full py-1.5 rounded-xl bg-emerald-500/15 text-emerald-400 text-[11px] font-black border-0 cursor-pointer">+ إضافة هنا</button>
+          </div>`;
+        }
         const spentIQD = f.byCat[cat.id] || 0, limitIQD = Number(cat.limitIQD) || 0;
         const pct = limitIQD > 0 ? Math.min(100, Math.round((spentIQD / limitIQD) * 100)) : 0;
-        const barColor = pct >= 90 ? '#f43f5e' : pct >= 70 ? '#f59e0b' : (ICONS[cat.icon]?.color || '#0ea5e9');
-        return `<div class="cat-card stagger-item" style="--i:${idx};" onclick="haptic(12); jumpToCategory('${cat.id}')">
-          <div class="flex items-center justify-between mb-3">${renderIconBadge(cat.icon, 42)}<span class="text-xs font-black tabular-nums" style="color:${barColor};">${limitIQD > 0 ? toDisplayDigits(pct) + '%' : 'مفتوح'}</span></div>
+        const barColor = pct >= 90 ? '#f43f5e' : pct >= 70 ? '#f59e0b' : palColor;
+        return `<div class="cat-card stagger-item" style="--i:${idx};" onclick="haptic(12); jumpToCategory('${cat.id}', 'expense')">
+          <div class="flex items-center justify-between mb-3">
+            ${renderIconBadge(cat, 42)}
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-black tabular-nums" style="color:${barColor};">${limitIQD > 0 ? toDisplayDigits(pct) + '%' : 'مفتوح'}</span>
+              <button onclick="event.stopPropagation(); openCategoryStudio('${cat.id}')" class="w-7 h-7 rounded-xl border-0 cursor-pointer flex items-center justify-center text-xs" style="background:var(--bg-surface-2);color:var(--text-muted);" title="تعديل الأيقونة واللون">✎</button>
+            </div>
+          </div>
           <div class="text-sm font-black mb-0.5 truncate">${escapeHtml(cat.name)}</div>
           <div class="text-xs font-bold tabular-nums mb-2.5" style="color:var(--text-muted);">${formatMoney(fromIQD(spentIQD, cur), cur)}</div>
           <div class="progress-track"><div class="progress-fill" style="width:${limitIQD > 0 ? Math.max(4, pct) : (spentIQD > 0 ? 35 : 0)}%;background:${barColor};"></div></div>
@@ -2394,22 +2638,24 @@ income: دخل / راتب
     }
 
     function renderSettingsTab() {
-      const setIcon = (id, bg, svg) => { const el = document.getElementById(id); if (el) { el.style.background = bg; el.innerHTML = svg; } };
+      const setIcon = (id, bg, html) => { const el = document.getElementById(id); if (el) { el.style.background = bg; el.innerHTML = html; } };
       setIcon('icon-ai-voice', 'linear-gradient(135deg,#0ea5e9,#10b981)', `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>`);
       setIcon('icon-backup-export', 'linear-gradient(135deg,#10b981,#059669)', `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>`);
       setIcon('icon-backup-import', 'linear-gradient(135deg,#0ea5e9,#0284c7)', `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>`);
       setIcon('icon-snapshot', 'linear-gradient(135deg,#f59e0b,#d97706)', `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>`);
       setIcon('icon-statement', 'linear-gradient(135deg,#14b8a6,#0d9488)', `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`);
-      setIcon('icon-salary-set', ICONS.income.bg, ICONS.income.svg);
+      setIcon('icon-salary-set', 'linear-gradient(135deg,#10b981,#047857)', `<span style="font-size:20px;line-height:1;">💼</span>`);
       setIcon('icon-currency-set', 'linear-gradient(135deg,#0284c7,#0891b2)', `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>`);
       setIcon('icon-audit-set', 'linear-gradient(135deg,#f97316,#ea580c)', `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>`);
       setIcon('icon-lock-set', 'linear-gradient(135deg,#e11d48,#be123c)', `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`);
       setIcon('icon-autosave-set', 'linear-gradient(135deg,#06b6d4,#0d9488)', `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>`);
       setIcon('icon-theme-set', 'linear-gradient(135deg,#334155,#0f172a)', `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`);
-      // Clean HTML badge for 123 (no broken SVG text glyph!)
       setIcon('icon-digits-set', 'linear-gradient(135deg,#475569,#1e293b)', `<span style="color:#fff;font-size:12px;font-weight:900;font-family:monospace;letter-spacing:-0.5px;">123</span>`);
 
-      document.getElementById('settingsSalarySub').textContent = `${formatMoney(state.salary, state.salaryCurrency)} • يبدأ يوم ${toDisplayDigits(state.salaryDay)}`;
+      const f = computeFinancials();
+      document.getElementById('settingsSalarySub').textContent = state.salary > 0
+        ? `الراتب الثابت: ${formatMoney(state.salary, state.salaryCurrency)} • يبدأ يوم ${toDisplayDigits(state.salaryDay)}`
+        : `إجمالي الإيرادات: ${formatCompactIQD(f.totalIncomeIQD)} • يبدأ الشهر يوم ${toDisplayDigits(state.salaryDay)}`;
       document.getElementById('settingsRateSub').textContent = `100$ = ${toDisplayDigits(Number(state.usdRatePer100).toLocaleString('en-US'))} د.ع`;
       document.getElementById('backupStatusText').textContent = state.lastBackupAt
         ? `كل شيء محفوظ • آخر باك أب: ${state.lastBackupAt}`
@@ -2434,41 +2680,99 @@ income: دخل / راتب
       if (tab === 'categories') renderCategoriesTab();
       if (tab === 'debts') renderDebtsTab();
     }
+    function setHomeTypeFilter(t) {
+      haptic(10);
+      homeTypeFilter = t;
+      homeCatFilter = 'all';
+      renderHome();
+    }
     function setHomeCatFilter(id) { homeCatFilter = id; renderHome(); }
-    function jumpToCategory(id) { homeCatFilter = id; switchTab('home'); }
+    function jumpToCategory(id, type = null) {
+      homeTypeFilter = type || 'all';
+      homeCatFilter = id;
+      switchTab('home');
+    }
+    function openAddIncomeQuick() {
+      haptic(16);
+      openManualSheet('income', 'inc_salary');
+    }
 
-    window.openManualSheet = function() {
-      haptic(14); document.getElementById('editTxId').value = '';
-      document.getElementById('manualSheetTitle').textContent = 'إضافة حركة تفصيلية';
-      document.getElementById('manualAmount').value = ''; document.getElementById('manualCurrency').value = state.displayCurrency;
-      document.getElementById('manualDesc').value = ''; document.getElementById('manualDate').value = todayISO(0);
-      setManualType('expense'); manualSelectedCat = 'food'; renderManualCatPicker(); openSheet('manualSheet');
+    window.openManualSheet = function(defaultType = 'expense', defaultCatId = null) {
+      haptic(14);
+      document.getElementById('editTxId').value = '';
+      document.getElementById('manualSheetTitle').textContent = defaultType === 'income' ? '➕ إضافة راتب / إيراد' : '➖ إضافة مصروف تفصيلي';
+      document.getElementById('manualAmount').value = '';
+      document.getElementById('manualCurrency').value = state.displayCurrency;
+      document.getElementById('manualDesc').value = '';
+      document.getElementById('manualDate').value = todayISO(0);
+      setManualType(defaultType, defaultCatId);
+      openSheet('manualSheet');
     };
     function openEditTransaction(id) {
       const tx = state.transactions.find(t => t.id === id); if (!tx) return;
-      document.getElementById('editTxId').value = tx.id; document.getElementById('manualSheetTitle').textContent = 'تعديل الحركة';
-      document.getElementById('manualAmount').value = tx.amount; document.getElementById('manualCurrency').value = tx.currency;
-      document.getElementById('manualDesc').value = tx.desc; document.getElementById('manualDate').value = tx.date;
-      setManualType(tx.type); manualSelectedCat = tx.categoryId; renderManualCatPicker(); openSheet('manualSheet');
+      document.getElementById('editTxId').value = tx.id;
+      document.getElementById('manualSheetTitle').textContent = 'تعديل الحركة';
+      document.getElementById('manualAmount').value = tx.amount;
+      document.getElementById('manualCurrency').value = tx.currency;
+      document.getElementById('manualDesc').value = tx.desc;
+      document.getElementById('manualDate').value = tx.date;
+      setManualType(tx.type, tx.categoryId);
+      openSheet('manualSheet');
     }
-    function setManualType(t) {
-      manualType = t; const e = document.getElementById('typeBtn-expense'), i = document.getElementById('typeBtn-income');
-      if (t === 'expense') { e.className = 'py-2.5 rounded-xl text-xs font-extrabold border-0 cursor-pointer bg-rose-500 text-white'; i.className = 'py-2.5 rounded-xl text-xs font-extrabold border-0 cursor-pointer bg-transparent'; i.style.color = 'var(--text-muted)'; }
-      else { i.className = 'py-2.5 rounded-xl text-xs font-extrabold border-0 cursor-pointer bg-emerald-500 text-white'; e.className = 'py-2.5 rounded-xl text-xs font-extrabold border-0 cursor-pointer bg-transparent'; e.style.color = 'var(--text-muted)'; }
+    function setManualType(t, preferredCatId = null) {
+      manualType = t === 'income' ? 'income' : 'expense';
+      const e = document.getElementById('typeBtn-expense'), i = document.getElementById('typeBtn-income');
+      const descEl = document.getElementById('manualDesc');
+      if (manualType === 'expense') {
+        e.className = 'py-2.5 rounded-xl text-xs font-extrabold border-0 cursor-pointer bg-rose-500 text-white'; e.style.color = '';
+        i.className = 'py-2.5 rounded-xl text-xs font-extrabold border-0 cursor-pointer bg-transparent'; i.style.color = 'var(--text-muted)';
+        if (descEl) descEl.placeholder = 'مثلاً: شاورما، تايت، شاحن...';
+      } else {
+        i.className = 'py-2.5 rounded-xl text-xs font-extrabold border-0 cursor-pointer bg-emerald-500 text-white'; i.style.color = '';
+        e.className = 'py-2.5 rounded-xl text-xs font-extrabold border-0 cursor-pointer bg-transparent'; e.style.color = 'var(--text-muted)';
+        if (descEl) descEl.placeholder = 'مثلاً: راتب الشهر، شغل إضافي، مبيعات...';
+      }
+      const matchingCats = state.categories.filter(c => (c.type || 'expense') === manualType);
+      if (preferredCatId && matchingCats.some(c => c.id === preferredCatId)) {
+        manualSelectedCat = preferredCatId;
+      } else if (!matchingCats.some(c => c.id === manualSelectedCat)) {
+        manualSelectedCat = matchingCats[0] ? matchingCats[0].id : (manualType === 'income' ? 'inc_salary' : 'food');
+      }
+      renderManualCatPicker();
     }
     function renderManualCatPicker() {
-      document.getElementById('manualCategoryPicker').innerHTML = state.categories.map(c => {
+      const cats = state.categories.filter(c => (c.type || 'expense') === manualType);
+      const accent = manualType === 'income' ? '#10b981' : '#0ea5e9';
+      const accentBg = manualType === 'income' ? 'rgba(16,185,129,0.18)' : 'rgba(14,165,233,0.18)';
+      document.getElementById('manualCategoryPicker').innerHTML = cats.map(c => {
         const a = manualSelectedCat === c.id;
-        return `<button type="button" onclick="haptic(10); manualSelectedCat='${c.id}'; renderManualCatPicker();" class="p-2 rounded-2xl border flex flex-col items-center gap-1.5 cursor-pointer" style="background:${a ? 'rgba(14,165,233,0.18)' : 'var(--bg-surface)'};border-color:${a ? '#0ea5e9' : 'var(--border-soft)'};color:var(--text-main);">${renderIconBadge(c.icon, 32)}<span class="text-[11px] font-bold truncate w-full text-center">${c.name}</span></button>`;
+        return `<button type="button" onclick="haptic(10); manualSelectedCat='${c.id}'; renderManualCatPicker();" class="p-2 rounded-2xl border flex flex-col items-center gap-1.5 cursor-pointer" style="background:${a ? accentBg : 'var(--bg-surface)'};border-color:${a ? accent : 'var(--border-soft)'};color:var(--text-main);">${renderIconBadge(c, 34)}<span class="text-[11px] font-bold truncate w-full text-center">${escapeHtml(c.name)}</span></button>`;
       }).join('');
     }
-    function autoSuggestManualCategory() { const desc = document.getElementById('manualDesc').value; if (desc.trim().length < 2) return; const d = detectCategorySmart(desc); if (d && d !== 'other' && d !== manualSelectedCat) { manualSelectedCat = d; renderManualCatPicker(); } }
+    function autoSuggestManualCategory() {
+      const desc = document.getElementById('manualDesc').value;
+      if (desc.trim().length < 2) return;
+      const d = detectCategorySmart(desc, manualType);
+      if (d && d !== 'other' && d !== 'inc_other' && d !== manualSelectedCat) {
+        manualSelectedCat = d;
+        renderManualCatPicker();
+      }
+    }
     function saveManualTransaction() {
       const amount = parseFloat(document.getElementById('manualAmount').value), currency = document.getElementById('manualCurrency').value;
-      const desc = document.getElementById('manualDesc').value.trim() || getCategory(manualSelectedCat).name, date = document.getElementById('manualDate').value || todayISO(0), editId = document.getElementById('editTxId').value;
+      const selectedCat = getCategory(manualSelectedCat);
+      const desc = document.getElementById('manualDesc').value.trim() || selectedCat.name;
+      const date = document.getElementById('manualDate').value || todayISO(0), editId = document.getElementById('editTxId').value;
       if (!amount || amount <= 0) { showToast('اكتب مبلغ صحيح', false); return; }
-      if (editId) { const idx = state.transactions.findIndex(t => t.id === editId); if (idx >= 0) state.transactions[idx] = { ...state.transactions[idx], type: manualType, amount, currency, desc, date, categoryId: manualType === 'income' ? 'income' : manualSelectedCat }; showToast('تم التعديل ✓', false); }
-      else { state.transactions.unshift({ id: 'tx_' + Date.now(), type: manualType, amount, currency, desc, date, categoryId: manualType === 'income' ? 'income' : manualSelectedCat, source: 'manual' }); showToast('تمت الإضافة ✓', false); }
+      const finalCatId = manualSelectedCat || (manualType === 'income' ? 'inc_salary' : 'other');
+      if (editId) {
+        const idx = state.transactions.findIndex(t => t.id === editId);
+        if (idx >= 0) state.transactions[idx] = { ...state.transactions[idx], type: manualType, amount, currency, desc, date, categoryId: finalCatId };
+        showToast('تم التعديل ✓', false);
+      } else {
+        state.transactions.unshift({ id: 'tx_' + Date.now(), type: manualType, amount, currency, desc, date, categoryId: finalCatId, source: 'manual' });
+        showToast(manualType === 'income' ? `تمت إضافة الإيراد بقسم «${selectedCat.name}» 💼✓` : `تمت إضافة المصروف بقسم «${selectedCat.name}» ✓`, false);
+      }
       haptic(22); saveState(); renderAll(); closeSheet('manualSheet');
     }
     function deleteTransaction(id, btnEl) {
@@ -2478,19 +2782,179 @@ income: دخل / راتب
       if (wrap) { wrap.classList.add('removing'); setTimeout(finish, 260); } else finish();
     }
 
-    function openAddCategorySheet() { document.getElementById('newCatName').value = ''; document.getElementById('newCatKeywords').value = ''; document.getElementById('newCatLimit').value = '100000'; renderIconChoiceGrid(); openSheet('catSheet'); }
-    function renderIconChoiceGrid() { document.getElementById('iconChoiceGrid').innerHTML = Object.keys(ICONS).map(k => `<button type="button" onclick="selectedNewCatIcon='${k}'; renderIconChoiceGrid();" class="p-2 rounded-2xl border flex items-center justify-center cursor-pointer" style="background:${selectedNewCatIcon===k?'rgba(14,165,233,0.22)':'var(--bg-surface)'};border-color:${selectedNewCatIcon===k?'#0ea5e9':'var(--border-soft)'};">${renderIconBadge(k, 36)}</button>`).join(''); }
-    function saveNewCategory() {
-      const name = document.getElementById('newCatName').value.trim(); if (!name) { showToast('اكتب اسم القسم', false); return; }
-      const keywords = document.getElementById('newCatKeywords').value.split(/[،,]/).map(s => s.trim()).filter(Boolean), limitIQD = parseFloat(document.getElementById('newCatLimit').value) || 0;
-      state.categories.push({ id: 'cat_' + Date.now(), name, icon: selectedNewCatIcon, limitIQD, keywords: [name, ...keywords] });
-      saveState(); renderAll(); closeSheet('catSheet'); showToast(`تمت إضافة قسم «${name}» ✓`, false);
+    // ==================== CATEGORY & 128+ ANDROID ICON STUDIO ====================
+    function openCategoryStudio(catId = null, defaultType = 'expense') {
+      haptic(16);
+      const existing = catId ? state.categories.find(c => c.id === catId) : null;
+      document.getElementById('editCatId').value = existing ? existing.id : '';
+      document.getElementById('catStudioTitle').textContent = existing ? 'تعديل القسم والأيقونة' : 'استوديو الأقسام والأيقونات';
+      document.getElementById('newCatName').value = existing ? existing.name : '';
+      document.getElementById('newCatKeywords').value = existing ? (existing.keywords || []).filter(k => k !== existing.name).join('، ') : '';
+      document.getElementById('newCatLimit').value = existing ? (existing.limitIQD || 0) : (defaultType === 'income' ? 0 : 100000);
+      document.getElementById('customEmojiInput').value = '';
+      document.getElementById('deleteCatBtn').classList.toggle('hidden', !existing || existing.id === 'other' || existing.id === 'inc_salary');
+
+      studioCatType = existing ? (existing.type || 'expense') : (defaultType === 'income' ? 'income' : 'expense');
+      const leg = existing ? LEGACY_ICON_TO_ANDROID[existing.icon] : null;
+      studioIcon = existing ? (leg ? leg.emoji : (existing.icon || '🎯')) : (studioCatType === 'income' ? '💼' : '🎯');
+      studioColorId = existing ? (existing.colorId || (leg ? leg.colorId : 'sky')) : (studioCatType === 'income' ? 'emerald' : 'sky');
+      studioIconGroup = studioCatType === 'income' ? 'money' : 'food';
+
+      setCatStudioType(studioCatType);
+      renderCatColorGrid();
+      renderIconGroupTabs();
+      renderIconChoiceGrid();
+      updateCatStudioPreview();
+      openSheet('catSheet');
+    }
+    function openAddCategorySheet() { openCategoryStudio(null, activeCatTab); }
+
+    function setCatStudioType(t) {
+      studioCatType = t === 'income' ? 'income' : 'expense';
+      const bExp = document.getElementById('catStudioType-expense');
+      const bInc = document.getElementById('catStudioType-income');
+      const limitInput = document.getElementById('newCatLimit');
+      if (studioCatType === 'income') {
+        bInc.className = 'py-2 rounded-xl text-xs font-black border-0 cursor-pointer bg-emerald-500 text-white'; bInc.style.color = '';
+        bExp.className = 'py-2 rounded-xl text-xs font-black border-0 cursor-pointer bg-transparent'; bExp.style.color = 'var(--text-muted)';
+        if (limitInput) limitInput.placeholder = 'هدف شهري اختياري (0=مفتوح)';
+      } else {
+        bExp.className = 'py-2 rounded-xl text-xs font-black border-0 cursor-pointer bg-rose-500 text-white'; bExp.style.color = '';
+        bInc.className = 'py-2 rounded-xl text-xs font-black border-0 cursor-pointer bg-transparent'; bInc.style.color = 'var(--text-muted)';
+        if (limitInput) limitInput.placeholder = 'سقف شهري اختياري (0=مفتوح)';
+      }
+      updateCatStudioPreview();
+    }
+
+    function renderCatColorGrid() {
+      document.getElementById('catColorGrid').innerHTML = COLOR_PALETTES.map(p => {
+        const active = studioColorId === p.id;
+        return `<button type="button" onclick="haptic(8); studioColorId='${p.id}'; renderCatColorGrid(); updateCatStudioPreview();" class="shrink-0 cursor-pointer flex items-center justify-center" style="width:34px;height:34px;border-radius:12px;background:${p.bg};border:${active ? '2.5px solid #fff' : '2px solid transparent'};box-shadow:${active ? '0 0 0 2px ' + p.color : 'none'};color:#fff;font-size:13px;font-weight:900;">${active ? '✓' : ''}</button>`;
+      }).join('');
+    }
+
+    function renderIconGroupTabs() {
+      document.getElementById('iconGroupTabs').innerHTML = ANDROID_ICON_GROUPS.map(g => {
+        const active = studioIconGroup === g.id;
+        return `<button type="button" onclick="haptic(8); studioIconGroup='${g.id}'; renderIconGroupTabs(); renderIconChoiceGrid();" class="px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold whitespace-nowrap border cursor-pointer" style="${active ? 'background:#0ea5e9;color:#fff;border-color:#0ea5e9;' : 'background:var(--bg-surface);border-color:var(--border-soft);color:var(--text-muted);'}">${g.label}</button>`;
+      }).join('');
+    }
+
+    function renderIconChoiceGrid() {
+      const grp = ANDROID_ICON_GROUPS.find(g => g.id === studioIconGroup) || ANDROID_ICON_GROUPS[0];
+      document.getElementById('iconChoiceGrid').innerHTML = grp.icons.map(ico => {
+        const active = studioIcon === ico;
+        return `<button type="button" onclick="haptic(8); studioIcon='${ico}'; document.getElementById('customEmojiInput').value=''; renderIconChoiceGrid(); updateCatStudioPreview();" class="p-2 rounded-2xl border flex items-center justify-center cursor-pointer" style="height:48px;font-size:24px;line-height:1;background:${active ? 'rgba(14,165,233,0.22)' : 'var(--bg-surface)'};border-color:${active ? '#0ea5e9' : 'var(--border-soft)'};">${ico}</button>`;
+      }).join('');
+    }
+
+    function onCustomAndroidEmojiInput() {
+      const raw = document.getElementById('customEmojiInput').value.trim();
+      if (!raw) return;
+      let picked = raw;
+      if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+        const segs = Array.from(new Intl.Segmenter('ar', { granularity: 'grapheme' }).segment(raw));
+        if (segs.length) picked = segs[segs.length - 1].segment;
+      } else {
+        picked = Array.from(raw)[0] || raw;
+      }
+      studioIcon = picked;
+      document.getElementById('customEmojiInput').value = picked;
+      renderIconChoiceGrid();
+      updateCatStudioPreview();
+    }
+
+    function updateCatStudioPreview() {
+      const name = document.getElementById('newCatName').value.trim() || (studioCatType === 'income' ? 'قسم إيراد جديد' : 'قسم مصروف جديد');
+      document.getElementById('catStudioLiveBadge').innerHTML = renderIconBadge(studioIcon, 46, studioColorId);
+      document.getElementById('catStudioLiveName').textContent = name;
+      const typeEl = document.getElementById('catStudioLiveType');
+      typeEl.textContent = studioCatType === 'income' ? '➕ قسم إيرادات / راتب' : '➖ قسم مصروفات';
+      typeEl.className = studioCatType === 'income' ? 'text-[11px] font-bold text-emerald-400' : 'text-[11px] font-bold text-rose-400';
+    }
+
+    function saveCategoryStudio() {
+      const name = document.getElementById('newCatName').value.trim();
+      if (!name) { showToast('اكتب اسم القسم أولاً', false); return; }
+      const keywords = document.getElementById('newCatKeywords').value.split(/[،,]/).map(s => s.trim()).filter(Boolean);
+      const limitIQD = studioCatType === 'income' ? 0 : (parseFloat(document.getElementById('newCatLimit').value) || 0);
+      const editId = document.getElementById('editCatId').value;
+
+      if (editId) {
+        const idx = state.categories.findIndex(c => c.id === editId);
+        if (idx >= 0) {
+          state.categories[idx] = {
+            ...state.categories[idx],
+            type: studioCatType,
+            name,
+            icon: studioIcon,
+            colorId: studioColorId,
+            limitIQD,
+            keywords: Array.from(new Set([name, ...keywords]))
+          };
+        }
+        showToast(`تم تحديث قسم «${name}» ${studioIcon} ✓`, false);
+      } else {
+        const prefix = studioCatType === 'income' ? 'inc_' : 'cat_';
+        state.categories.push({
+          id: prefix + Date.now(),
+          type: studioCatType,
+          name,
+          icon: studioIcon,
+          colorId: studioColorId,
+          limitIQD,
+          keywords: Array.from(new Set([name, ...keywords]))
+        });
+        activeCatTab = studioCatType;
+        showToast(`تمت إضافة قسم «${name}» ${studioIcon} ✓`, false);
+      }
+      haptic(22); saveState(); renderAll(); closeSheet('catSheet');
+    }
+
+    function deleteEditingCategory() {
+      const editId = document.getElementById('editCatId').value;
+      if (!editId || editId === 'other' || editId === 'inc_salary') return;
+      const cat = state.categories.find(c => c.id === editId);
+      if (!cat) return;
+      state.categories = state.categories.filter(c => c.id !== editId);
+      const fallback = cat.type === 'income' ? 'inc_salary' : 'other';
+      state.transactions = state.transactions.map(t => t.categoryId === editId ? { ...t, categoryId: fallback } : t);
+      haptic(22); saveState(); renderAll(); closeSheet('catSheet');
+      showToast(`تم حذف قسم «${cat.name}»`, false);
     }
 
     function openRecurringSheet() { renderRecurringManager(); openSheet('recurringSheet'); }
-    function renderRecurringManager() { document.getElementById('recurringManagerList').innerHTML = state.recurring.map(r => `<div class="surface-card p-3 flex items-center justify-between gap-2"><div><div class="text-xs font-extrabold">${escapeHtml(r.name)}</div><div class="text-[11px] tabular-nums" style="color:var(--text-muted);">${formatMoney(r.amount, r.currency)}</div></div><div class="flex gap-1.5"><button onclick="applyRecurring('${r.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-500 text-white text-xs font-bold border-0 cursor-pointer">تسجيل</button><button onclick="removeRecurring('${r.id}')" class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 text-rose-400 text-xs font-bold border-0 cursor-pointer">حذف</button></div></div>`).join(''); }
-    function applyRecurring(id) { const r = state.recurring.find(x => x.id === id); if (!r) return; state.transactions.unshift({ id: 'tx_' + Date.now(), type: 'expense', amount: r.amount, currency: r.currency, categoryId: r.categoryId || 'bills', desc: r.name, date: todayISO(0), source: 'manual' }); saveState(); renderAll(); showToast(`تم تسجيل «${r.name}» ✓`, false); }
-    function addRecurringItem() { const name = document.getElementById('recNameInput').value.trim(), amount = parseFloat(document.getElementById('recAmountInput').value); if (!name || !amount) return; state.recurring.push({ id: 'rec_' + Date.now(), name, amount, currency: state.displayCurrency, categoryId: detectCategorySmart(name) }); document.getElementById('recNameInput').value = ''; document.getElementById('recAmountInput').value = ''; saveState(); renderRecurringManager(); renderCategoriesTab(); }
+    function renderRecurringManager() {
+      document.getElementById('recurringManagerList').innerHTML = state.recurring.map(r => {
+        const isInc = r.type === 'income';
+        return `<div class="surface-card p-3 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-extrabold">${isInc ? '💼 ' : ''}${escapeHtml(r.name)}</div>
+            <div class="text-[11px] tabular-nums ${isInc ? 'text-emerald-400' : ''}" style="${isInc ? '' : 'color:var(--text-muted);'}">${isInc ? '+' : '-'}${formatMoney(r.amount, r.currency)}</div>
+          </div>
+          <div class="flex gap-1.5">
+            <button onclick="applyRecurring('${r.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-500 text-white text-xs font-bold border-0 cursor-pointer">تسجيل</button>
+            <button onclick="removeRecurring('${r.id}')" class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 text-rose-400 text-xs font-bold border-0 cursor-pointer">حذف</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+    function applyRecurring(id) {
+      const r = state.recurring.find(x => x.id === id); if (!r) return;
+      const rType = r.type === 'income' ? 'income' : 'expense';
+      state.transactions.unshift({ id: 'tx_' + Date.now(), type: rType, amount: r.amount, currency: r.currency, categoryId: r.categoryId || (rType === 'income' ? 'inc_salary' : 'bills'), desc: r.name, date: todayISO(0), source: 'manual' });
+      saveState(); renderAll();
+      showToast(rType === 'income' ? `نزل «${r.name}» بالإيرادات 💼✓` : `تم تسجيل «${r.name}» ✓`, false);
+    }
+    function addRecurringItem() {
+      const name = document.getElementById('recNameInput').value.trim(), amount = parseFloat(document.getElementById('recAmountInput').value);
+      if (!name || !amount) return;
+      const isInc = /(راتب|معاش|دخل|ايراد|إيراد|مكاف)/.test(normalizeArabic(name));
+      const rType = isInc ? 'income' : 'expense';
+      state.recurring.push({ id: 'rec_' + Date.now(), type: rType, name, amount, currency: state.displayCurrency, categoryId: detectCategorySmart(name, rType) });
+      document.getElementById('recNameInput').value = ''; document.getElementById('recAmountInput').value = '';
+      saveState(); renderRecurringManager(); renderCategoriesTab();
+    }
     function removeRecurring(id) { state.recurring = state.recurring.filter(x => x.id !== id); saveState(); renderRecurringManager(); renderCategoriesTab(); }
 
     function setDebtFilter(f) { debtFilter = f; ['all', 'to_me', 'i_owe'].forEach(k => { const b = document.getElementById('debtTab-' + k); b.className = k === f ? 'py-2 rounded-xl text-xs font-extrabold border-0 cursor-pointer bg-sky-500 text-white' : 'py-2 rounded-xl text-xs font-extrabold border-0 cursor-pointer bg-transparent'; b.style.color = k === f ? '' : 'var(--text-muted)'; }); renderDebtsTab(); }
@@ -2517,27 +2981,35 @@ income: دخل / راتب
     }
     function importBackupJSON(e) {
       const file = e.target.files[0]; if (!file) return; const r = new FileReader();
-      r.onload = () => { try { const imp = JSON.parse(r.result); if (!imp.transactions || !imp.categories) throw new Error('bad'); state = { ...structuredClone(DEFAULT_STATE), ...imp }; saveState(); renderAll(); showToast('تم استعادة الباك أب بنجاح 🎉', false); } catch { showToast('الملف مو صالح كباك أب', false); } };
+      r.onload = () => {
+        try {
+          const imp = JSON.parse(r.result);
+          if (!imp.transactions || !imp.categories) throw new Error('bad');
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...structuredClone(DEFAULT_STATE), ...imp }));
+          state = loadState(); saveState(); renderAll();
+          showToast('تم استعادة الباك أب بنجاح 🎉', false);
+        } catch { showToast('الملف مو صالح كباك أب', false); }
+      };
       r.readAsText(file); e.target.value = '';
     }
     function saveLocalSnapshot() { const snap = structuredClone(state); snap.snapshots = []; const now = new Date(), label = `${todayISO(0)} (${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')})`; state.snapshots.unshift({ id: 'sn_' + Date.now(), label, data: snap }); state.snapshots = state.snapshots.slice(0, 5); state.lastBackupAt = label; saveState(); renderSettingsTab(); showToast('انحفظت نقطة استعادة داخلية ✓', false); }
-    function restoreSnapshot(id) { const sn = state.snapshots.find(x => x.id === id); if (!sn) return; const keep = state.snapshots; state = { ...structuredClone(DEFAULT_STATE), ...structuredClone(sn.data), snapshots: keep }; saveState(); renderAll(); showToast(`تمت الاستعادة إلى ${sn.label} ✓`, false); }
+    function restoreSnapshot(id) { const sn = state.snapshots.find(x => x.id === id); if (!sn) return; const keep = state.snapshots; localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...structuredClone(DEFAULT_STATE), ...structuredClone(sn.data), snapshots: keep })); state = loadState(); saveState(); renderAll(); showToast(`تمت الاستعادة إلى ${sn.label} ✓`, false); }
     function exportCSVStatement() {
       const rows = [['التاريخ', 'النوع', 'القسم', 'الوصف', 'المبلغ', 'العملة']];
-      for (const tx of state.transactions) rows.push([tx.date, tx.type === 'income' ? 'دخل' : 'مصروف', getCategory(tx.categoryId).name, `"${tx.desc.replace(/"/g, '""')}"`, tx.amount, tx.currency]);
+      for (const tx of state.transactions) rows.push([tx.date, tx.type === 'income' ? 'إيراد' : 'مصروف', getCategory(tx.categoryId).name, `"${tx.desc.replace(/"/g, '""')}"`, tx.amount, tx.currency]);
       const csv = '\uFEFF' + rows.map(r => r.join(',')).join('\n');
       if (window.QalAndroid && window.QalAndroid.exportFile) { window.QalAndroid.exportFile(`jaibi-statement-${todayISO(0)}.csv`, 'text/csv', csv); showToast('اختر مكان حفظ كشف الحساب ✓', false); return; }
       const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); const a = document.createElement('a'); a.href = url; a.download = `jaibi-statement-${todayISO(0)}.csv`; a.click(); URL.revokeObjectURL(url); showToast('تم تصدير كشف الحساب ✓', false);
     }
 
     function openSalarySheet() { document.getElementById('salaryAmountInput').value = state.salary; document.getElementById('salaryCurrencyInput').value = state.salaryCurrency; document.getElementById('salaryDayInput').value = state.salaryDay; openSheet('salarySheet'); }
-    function saveSalarySettings() { state.salary = parseFloat(document.getElementById('salaryAmountInput').value) || 0; state.salaryCurrency = document.getElementById('salaryCurrencyInput').value; state.salaryDay = Math.max(1, Math.min(28, parseInt(document.getElementById('salaryDayInput').value, 10) || 1)); saveState(); renderAll(); closeSheet('salarySheet'); showToast('تم تحديث الراتب ✓', false); }
+    function saveSalarySettings() { state.salary = parseFloat(document.getElementById('salaryAmountInput').value) || 0; state.salaryCurrency = document.getElementById('salaryCurrencyInput').value; state.salaryDay = Math.max(1, Math.min(28, parseInt(document.getElementById('salaryDayInput').value, 10) || 1)); saveState(); renderAll(); closeSheet('salarySheet'); showToast('تم تحديث الراتب الثابت ✓', false); }
     function openExchangeRateSheet() { document.getElementById('defaultDisplayCurrency').value = state.displayCurrency; document.getElementById('usd100RateInput').value = state.usdRatePer100; openSheet('rateSheet'); }
     function saveRateSettings() { state.displayCurrency = document.getElementById('defaultDisplayCurrency').value; state.usdRatePer100 = parseFloat(document.getElementById('usd100RateInput').value) || 150000; saveState(); renderAll(); closeSheet('rateSheet'); showToast('تم تحديث العملة ✓', false); }
     function cycleDisplayCurrency() { haptic(12); state.displayCurrency = state.displayCurrency === 'IQD' ? 'USD' : 'IQD'; saveState(); renderAll(); showToast(state.displayCurrency === 'IQD' ? 'العرض بالدينار (د.ع)' : 'العرض بالدولار ($)', false); }
     function openBalanceAuditSheet() { const f = computeFinancials(); document.getElementById('auditAppBalance').textContent = formatMoney(f.remainingIQD, 'IQD'); document.getElementById('auditActualInput').value = ''; document.getElementById('auditDiffBox').classList.add('hidden'); openSheet('auditSheet'); }
     function previewAuditDiff() { const f = computeFinancials(), actual = parseFloat(document.getElementById('auditActualInput').value), box = document.getElementById('auditDiffBox'); if (isNaN(actual)) { box.classList.add('hidden'); return; } const diff = actual - f.remainingIQD; box.classList.remove('hidden'); if (Math.abs(diff) < 1) { box.style.background = 'rgba(16,185,129,0.14)'; box.style.color = '#34d399'; box.textContent = 'حسابك مضبوط 100% ✓'; } else if (diff < 0) { box.style.background = 'rgba(244,63,94,0.14)'; box.style.color = '#fb7185'; box.textContent = `فرق مصروف غير مسجّل: ${formatMoney(Math.abs(diff), 'IQD')}`; } else { box.style.background = 'rgba(14,165,233,0.14)'; box.style.color = '#38bdf8'; box.textContent = `زيادة بالكاش: ${formatMoney(diff, 'IQD')}`; } }
-    function applyAuditAdjustment() { const f = computeFinancials(), actual = parseFloat(document.getElementById('auditActualInput').value); if (isNaN(actual)) return; const diff = actual - f.remainingIQD; if (Math.abs(diff) >= 1) { state.transactions.unshift({ id: 'tx_audit_' + Date.now(), type: diff < 0 ? 'expense' : 'income', amount: Math.round(Math.abs(diff)), currency: 'IQD', categoryId: diff < 0 ? 'other' : 'income', desc: 'تسوية تدقيق الرصيد', date: todayISO(0), source: 'manual' }); saveState(); renderAll(); } closeSheet('auditSheet'); showToast('تمت مطابقة الرصيد ✓', false); }
+    function applyAuditAdjustment() { const f = computeFinancials(), actual = parseFloat(document.getElementById('auditActualInput').value); if (isNaN(actual)) return; const diff = actual - f.remainingIQD; if (Math.abs(diff) >= 1) { state.transactions.unshift({ id: 'tx_audit_' + Date.now(), type: diff < 0 ? 'expense' : 'income', amount: Math.round(Math.abs(diff)), currency: 'IQD', categoryId: diff < 0 ? 'other' : 'inc_other', desc: 'تسوية تدقيق الرصيد', date: todayISO(0), source: 'manual' }); saveState(); renderAll(); } closeSheet('auditSheet'); showToast('تمت مطابقة الرصيد ✓', false); }
     function openProfileEditSheet() { document.getElementById('profileNameInput').value = state.userName; openSheet('profileSheet'); }
     function saveProfileName() { const n = document.getElementById('profileNameInput').value.trim(); if (!n) return; state.userName = n; saveState(); renderAll(); closeSheet('profileSheet'); showToast('تم تحديث الاسم ✓', false); }
     function toggleAutoSave() { state.autoSaveVoice = !state.autoSaveVoice; saveState(); applyThemeAndMeta(); }
