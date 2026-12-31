@@ -45,7 +45,9 @@ echo "[5/6] Packaging classes.dex & aligning APK..."
 "$ZIPALIGN" -f -p 4 "$BUILD_DIR/unaligned.apk" "$BUILD_DIR/aligned.apk"
 
 echo "[6/6] Signing APK..."
-KEYSTORE="$BUILD_DIR/qal-release.keystore"
+KEYSTORE_DIR="${QAL_KEYSTORE_DIR:-$HOME/.qal-keystore}"
+mkdir -p "$KEYSTORE_DIR"
+KEYSTORE="$KEYSTORE_DIR/qal-release.keystore"
 if [ ! -f "$KEYSTORE" ]; then
   keytool -genkeypair -v \
     -keystore "$KEYSTORE" \
@@ -55,7 +57,7 @@ if [ ! -f "$KEYSTORE" ]; then
     -dname "CN=Qal Mosul Budget, OU=Mobile, O=Qal, L=Mosul, S=Nineveh, C=IQ" >/dev/null 2>&1
 fi
 
-OUT_APK="$BUILD_DIR/out/Qal-Mosul-Budget-v1.0.apk"
+OUT_APK="$BUILD_DIR/out/Qal-Mosul-Budget-v2.0.apk"
 "$APKSIGNER" sign \
   --ks "$KEYSTORE" \
   --ks-key-alias qal_key \

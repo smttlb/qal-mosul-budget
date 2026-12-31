@@ -31,4 +31,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Qal-Mosul-Budget-APK
-          path: build/out/Qal-Mosul-Budget-v1.0.apk
+          path: build/out/*.apk
