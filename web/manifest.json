@@ -1,0 +1,36 @@
+{
+  "name": "قال — ميزانيتك الذكية بالمصلاوي",
+  "short_name": "قال",
+  "description": "تطبيق ميزانية يومية وديون يفهم اللهجة المصلاوية القح (قال وقلت) ويدعم الدينار والدولار والباك أب الكامل.",
+  "lang": "ar-IQ",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0f14",
+  "theme_color": "#0e151c",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "تسجيل سريع بالصوت",
+      "short_name": "بالصوت",
+      "description": "احجي مصروفك بالمصلاوي وسجّله مباشرة",
+      "url": "./index.html?action=voice",
+      "icons": [{ "src": "./icon.svg", "sizes": "any" }]
+    },
+    {
+      "name": "إضافة مصروف يدوي",
+      "short_name": "إضافة +",
+      "description": "أضف مصروف أو دخل جديد بسرعة",
+      "url": "./index.html?action=add",
+      "icons": [{ "src": "./icon.svg", "sizes": "any" }]
+    }
+  ]
+}

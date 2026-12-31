@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_pill_bg"
+    android:gravity="center_horizontal|center_vertical"
+    android:orientation="vertical"
+    android:paddingLeft="8dp"
+    android:paddingTop="12dp"
+    android:paddingRight="8dp"
+    android:paddingBottom="12dp">
+
+    <!-- Quick Voice Button (Glowing Sky Blue Circle) -->
+    <ImageButton
+        android:id="@+id/widget_btn_voice"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="@drawable/widget_mic_bg"
+        android:contentDescription="تسجيل سريع بالصوت"
+        android:padding="11dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_mic" />
+
+    <!-- Quick Manual Add Button (+) -->
+    <ImageButton
+        android:id="@+id/widget_btn_add"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/widget_plus_bg"
+        android:contentDescription="إضافة مصروف يدوي"
+        android:padding="10dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_plus" />
+
+    <!-- Brand Badge & Label (Opens App) -->
+    <LinearLayout
+        android:id="@+id/widget_btn_open"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:background="@drawable/widget_badge_bg"
+            android:gravity="center"
+            android:text="ق"
+            android:textColor="#FFFFFF"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:text="@string/app_name"
+            android:textColor="#F1F5F9"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+</LinearLayout>
