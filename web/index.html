@@ -420,6 +420,114 @@
     }
     .sheet-backdrop.open .sheet-panel { transform: translateY(0) scale(1); }
 
+    /* ==================== BIG HERO AMOUNT + BUILT-IN CALCULATOR KEYPAD ==================== */
+    .manual-sheet-panel {
+      padding: 12px 14px 18px;
+      max-height: 95vh;
+    }
+    .calc-amount-stage {
+      text-align: center;
+      padding: 6px 8px 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .calc-amount-hero {
+      font-size: 40px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      transition: font-size 0.15s ease, color 0.18s ease;
+    }
+    .calc-amount-hero.compact { font-size: 30px; }
+    .calc-expr-line {
+      min-height: 18px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--brand-primary);
+      direction: ltr;
+      margin-top: 3px;
+    }
+    .calc-pad {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      direction: ltr;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 24px;
+      padding: 10px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .calc-key {
+      height: 54px;
+      border-radius: 16px;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-surface-2);
+      color: var(--text-main);
+      font-size: 22px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.12s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .calc-key:active { transform: scale(0.91); background: rgba(56, 189, 248, 0.25); }
+    .calc-key.zero3 { font-size: 18px; font-weight: 900; letter-spacing: 0.5px; color: var(--brand-primary); }
+    .calc-key.op {
+      background: rgba(56, 189, 248, 0.13);
+      border-color: rgba(56, 189, 248, 0.24);
+      color: #38bdf8;
+      font-size: 24px;
+    }
+    .calc-key.del {
+      background: rgba(244, 63, 94, 0.13);
+      border-color: rgba(244, 63, 94, 0.24);
+      color: #fb7185;
+      font-size: 20px;
+    }
+    .calc-key.eq {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.3);
+      color: #fbbf24;
+      font-size: 24px;
+    }
+    .calc-key.save-tall {
+      grid-row: span 2;
+      height: auto;
+      background: linear-gradient(155deg, #0ea5e9 0%, #10b981 100%);
+      border: 0;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 900;
+      flex-direction: column;
+      gap: 2px;
+      box-shadow: 0 10px 24px rgba(14, 165, 233, 0.35);
+    }
+    .calc-key.save-tall.income-mode {
+      background: linear-gradient(155deg, #10b981 0%, #059669 100%);
+      box-shadow: 0 10px 24px rgba(16, 185, 129, 0.38);
+    }
+    .manual-cat-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px 6px 12px;
+      border-radius: 16px;
+      border: 1.5px solid var(--border-soft);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .manual-cat-chip:active { transform: scale(0.95); }
+
     /* Scan line animation for Receipt Scanner */
     @keyframes scanLaser {
       0%, 100% { top: 8%; opacity: 0.9; }
@@ -1120,27 +1228,91 @@
     </div>
   </div>
 
-  <!-- Full Manual Add/Edit Sheet -->
+  <!-- Full Manual Add/Edit Sheet (HUGE Amount Display + Built-in Calculator Keypad!) -->
   <div id="manualSheet" class="sheet-backdrop" onclick="if(event.target===this) closeSheet('manualSheet')">
-    <div class="sheet-panel">
-      <div class="w-10 h-1.5 rounded-full mx-auto mb-4" style="background: var(--border-strong);"></div>
-      <div class="flex items-center justify-between mb-4">
-        <h3 id="manualSheetTitle" class="text-base font-black">إضافة حركة تفصيلية</h3>
-        <button onclick="closeSheet('manualSheet')" class="w-8 h-8 rounded-full flex items-center justify-center border-0 cursor-pointer" style="background: var(--bg-surface-2); color: var(--text-muted);">✕</button>
+    <div class="sheet-panel manual-sheet-panel">
+      <div class="w-10 h-1.5 rounded-full mx-auto mb-2.5" style="background: var(--border-strong);"></div>
+      <div class="flex items-center justify-between gap-2 mb-1">
+        <h3 id="manualSheetTitle" class="text-sm font-black">معاملة جديدة</h3>
+        <div class="flex items-center gap-1.5">
+          <input id="manualDate" type="date" class="text-[11px] font-bold rounded-xl px-2 py-1 border" style="background:var(--bg-surface);border-color:var(--border-soft);color:var(--text-muted);" />
+          <button onclick="closeSheet('manualSheet')" class="w-8 h-8 rounded-full flex items-center justify-center border-0 cursor-pointer" style="background: var(--bg-surface-2); color: var(--text-muted);">✕</button>
+        </div>
       </div>
+
       <input type="hidden" id="editTxId" value="" />
-      <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl mb-4" style="background: var(--bg-surface);">
-        <button id="typeBtn-expense" onclick="setManualType('expense')" class="py-2.5 rounded-xl text-xs font-extrabold border-0 cursor-pointer bg-rose-500 text-white">مصروف (-)</button>
-        <button id="typeBtn-income" onclick="setManualType('income')" class="py-2.5 rounded-xl text-xs font-extrabold border-0 cursor-pointer bg-transparent" style="color: var(--text-muted);">دخل / راتب (+)</button>
+      <input type="hidden" id="manualAmount" value="" />
+      <input type="hidden" id="manualCurrency" value="IQD" />
+
+      <!-- HUGE Centered Hero Amount Display (Inspired by Atlas, Enhanced with Live Math!) -->
+      <div class="calc-amount-stage" onclick="showManualCalcPad()">
+        <div class="flex items-center justify-center gap-2">
+          <button type="button" id="manualCurrencyPill" onclick="event.stopPropagation(); toggleManualCurrency()" class="px-2.5 py-1 rounded-xl text-sm font-black border cursor-pointer shrink-0" style="background:var(--bg-surface);border-color:var(--border-strong);color:var(--brand-primary);">د.ع</button>
+          <span id="manualAmountHero" class="calc-amount-hero tabular-nums" style="color:var(--text-faint);">0</span>
+          <button type="button" id="manualCalcClearBtn" onclick="event.stopPropagation(); calcKeyPress('C')" class="hidden px-2 py-1 rounded-lg text-[11px] font-black border-0 cursor-pointer bg-rose-500/15 text-rose-400">مسح</button>
+        </div>
+        <div id="manualExprLine" class="calc-expr-line tabular-nums"></div>
       </div>
-      <div class="grid grid-cols-3 gap-2 mb-3">
-        <div class="col-span-2"><label class="block text-xs font-bold mb-1" style="color: var(--text-muted);">المبلغ</label><input id="manualAmount" type="number" inputmode="decimal" class="qal-input text-lg font-extrabold tabular-nums" placeholder="15000" /></div>
-        <div><label class="block text-xs font-bold mb-1" style="color: var(--text-muted);">العملة</label><select id="manualCurrency" class="qal-input text-sm font-bold"><option value="IQD">دينار (د.ع)</option><option value="USD">دولار ($)</option></select></div>
+
+      <!-- Compact Expense vs Income Toggle -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl mx-auto mb-2.5" style="background: var(--bg-surface); max-width: 260px;">
+        <button id="typeBtn-expense" onclick="setManualType('expense')" class="py-1.5 rounded-xl text-xs font-black border-0 cursor-pointer bg-rose-500 text-white">مصروف (-)</button>
+        <button id="typeBtn-income" onclick="setManualType('income')" class="py-1.5 rounded-xl text-xs font-black border-0 cursor-pointer bg-transparent" style="color: var(--text-muted);">دخل / راتب (+)</button>
       </div>
-      <div class="mb-3"><label class="block text-xs font-bold mb-1" style="color: var(--text-muted);">الوصف</label><input id="manualDesc" type="text" class="qal-input" placeholder="مثلاً: شاورما، تايت، شاحن..." oninput="autoSuggestManualCategory()" /></div>
-      <div class="mb-4"><label class="block text-xs font-bold mb-2" style="color: var(--text-muted);">القسم</label><div id="manualCategoryPicker" class="grid grid-cols-3 gap-2"></div></div>
-      <div class="mb-4"><label class="block text-xs font-bold mb-1" style="color: var(--text-muted);">التاريخ</label><input id="manualDate" type="date" class="qal-input" /></div>
-      <button onclick="saveManualTransaction()" class="w-full py-3.5 rounded-2xl bg-sky-500 text-white font-black text-sm border-0 cursor-pointer">حفظ الحركة</button>
+
+      <!-- Smart Description Row (Auto-classifies Arabic/English/Technical items!) -->
+      <div class="flex items-center gap-2 mb-2.5">
+        <div class="relative flex-1">
+          <input id="manualDesc" type="text" class="qal-input text-sm font-bold" placeholder="على ماذا؟ مثلاً: esp32، بورد رافع، غداء..." onfocus="hideManualCalcPad()" oninput="autoSuggestManualCategory()" onkeydown="if(event.key==='Enter'){ this.blur(); showManualCalcPad(); }" />
+        </div>
+        <button type="button" onclick="closeSheet('manualSheet'); openVoiceSheet(true);" class="w-11 h-11 rounded-2xl border-0 cursor-pointer flex items-center justify-center text-white shrink-0" style="background:linear-gradient(135deg,#0ea5e9,#0d9488);" title="إدخال صوتي">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+        </button>
+      </div>
+
+      <!-- Horizontal Smart Category Picker Strip -->
+      <div class="mb-2.5">
+        <div class="flex items-center justify-between mb-1.5 px-0.5">
+          <span class="text-[11px] font-bold" style="color: var(--text-muted);">القسم المختار:</span>
+          <span id="manualSmartBadge" class="text-[11px] font-extrabold text-sky-400"></span>
+        </div>
+        <div id="manualCategoryPicker" class="flex gap-2 overflow-x-auto pb-1" style="scrollbar-width:none;"></div>
+      </div>
+
+      <!-- Show Calculator Button (appears only while typing text) -->
+      <div id="showCalcPadBar" class="hidden flex gap-2 mb-2">
+        <button type="button" onclick="showManualCalcPad()" class="flex-1 py-2.5 rounded-2xl border font-extrabold text-xs cursor-pointer" style="background:var(--bg-surface);border-color:var(--border-strong);color:var(--text-main);">🔢 إظهار كيبورد الحاسبة</button>
+        <button type="button" onclick="saveManualTransaction()" class="flex-1 py-2.5 rounded-2xl bg-sky-500 text-white font-black text-xs border-0 cursor-pointer">حفظ الحركة ✓</button>
+      </div>
+
+      <!-- BIG 5x4 Built-in Calculator Keypad (+ - × ÷ = 000 Save) -->
+      <div id="manualCalcPad" class="calc-pad">
+        <button type="button" class="calc-key" onclick="calcKeyPress('1')">1</button>
+        <button type="button" class="calc-key" onclick="calcKeyPress('2')">2</button>
+        <button type="button" class="calc-key" onclick="calcKeyPress('3')">3</button>
+        <button type="button" class="calc-key op" onclick="calcKeyPress('+')">+</button>
+        <button type="button" class="calc-key del" onclick="calcKeyPress('DEL')" oncontextmenu="event.preventDefault(); calcKeyPress('C')" title="مسح">⌫</button>
+
+        <button type="button" class="calc-key" onclick="calcKeyPress('4')">4</button>
+        <button type="button" class="calc-key" onclick="calcKeyPress('5')">5</button>
+        <button type="button" class="calc-key" onclick="calcKeyPress('6')">6</button>
+        <button type="button" class="calc-key op" onclick="calcKeyPress('-')">−</button>
+        <button type="button" class="calc-key eq" onclick="calcKeyPress('=')">=</button>
+
+        <button type="button" class="calc-key" onclick="calcKeyPress('7')">7</button>
+        <button type="button" class="calc-key" onclick="calcKeyPress('8')">8</button>
+        <button type="button" class="calc-key" onclick="calcKeyPress('9')">9</button>
+        <button type="button" class="calc-key op" onclick="calcKeyPress('*')">×</button>
+        <button type="button" id="calcSaveBtn" class="calc-key save-tall" onclick="saveManualTransaction()">
+          <span style="font-size:20px;line-height:1;">✓</span>
+          <span>حفظ</span>
+        </button>
+
+        <button type="button" class="calc-key" onclick="calcKeyPress('.')">.</button>
+        <button type="button" class="calc-key" onclick="calcKeyPress('0')">0</button>
+        <button type="button" class="calc-key zero3" onclick="calcKeyPress('000')">000</button>
+        <button type="button" class="calc-key op" onclick="calcKeyPress('/')">÷</button>
+      </div>
     </div>
   </div>
 
@@ -1292,7 +1464,7 @@
 
   <script>
     const APP_NAME = 'جيبي';
-    const APP_VERSION = 'v3.1';
+    const APP_VERSION = 'v3.2';
     const APP_AUTHOR = 'تصميم وإعداد سيف محي الدين';
 
     // ==================== 12 VIBRANT GRADIENT COLOR PALETTES ====================
@@ -1384,7 +1556,8 @@
       ],
       transactions: [],
       debts: [],
-      snapshots: []
+      snapshots: [],
+      learnedKeywords: {}
     };
 
     let state = loadState();
@@ -1395,11 +1568,16 @@
     let debtFilter = 'all';
     let manualType = 'expense';
     let manualSelectedCat = 'food';
+    let manualCurrency = 'IQD';
+    let manualCalcExpr = '';
+    let manualUserPickedCat = false;
     let bubbleModeType = 'expense'; // expense | income
     let debtSelectedDir = 'to_me';
     let lastUndoAction = null;
     let parsedVoiceDrafts = [];
     let bubbleDrafts = [];
+    let bubbleAiTimer = null;
+    let manualAiTimer = null;
     let speechRec = null;
     let voiceActiveState = 'idle';
     let voiceTimerInterval = null;
@@ -1456,6 +1634,7 @@
 
         // Migrate legacy recurring items to have type
         st.recurring = (st.recurring || []).map(r => ({ ...r, type: r.type || 'expense' }));
+        if (!st.learnedKeywords || typeof st.learnedKeywords !== 'object') st.learnedKeywords = {};
 
         return st;
       } catch { return structuredClone(DEFAULT_STATE); }
@@ -1516,6 +1695,52 @@
       }
     }
 
+    // ==================== SAFE ARITHMETIC ENGINE (+ - × ÷) ====================
+    function safeEvalMath(expr) {
+      let s = String(expr || '')
+        .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+        .replace(/[×xX]/g, '*').replace(/[÷]/g, '/').replace(/[−–]/g, '-')
+        .replace(/,/g, '').replace(/\s+/g, '');
+      // Strip trailing unfinished operator so live preview stays clean
+      s = s.replace(/[+\-*/.]+$/, '');
+      if (!s || !/^[\d.+\-*/]+$/.test(s)) return null;
+      const tokens = s.match(/(\d+(?:\.\d+)?|[+\-*/])/g);
+      if (!tokens || !tokens.length) return null;
+      // Combine leading negative if any
+      const nums = [], ops = [];
+      let expectNum = true;
+      for (const tk of tokens) {
+        if (expectNum) {
+          if (tk === '-' || tk === '+') continue;
+          const v = parseFloat(tk);
+          if (isNaN(v)) return null;
+          nums.push(v);
+          expectNum = false;
+        } else {
+          if (!/^[+\-*/]$/.test(tk)) return null;
+          ops.push(tk);
+          expectNum = true;
+        }
+      }
+      if (!nums.length) return null;
+      // First pass: * and /
+      const nums2 = [nums[0]], ops2 = [];
+      for (let i = 0; i < ops.length && i + 1 < nums.length; i++) {
+        const op = ops[i], rhs = nums[i + 1];
+        if (op === '*') nums2[nums2.length - 1] *= rhs;
+        else if (op === '/') nums2[nums2.length - 1] = rhs === 0 ? nums2[nums2.length - 1] : nums2[nums2.length - 1] / rhs;
+        else { ops2.push(op); nums2.push(rhs); }
+      }
+      // Second pass: + and -
+      let total = nums2[0];
+      for (let i = 0; i < ops2.length && i + 1 < nums2.length; i++) {
+        if (ops2[i] === '+') total += nums2[i + 1];
+        else total -= nums2[i + 1];
+      }
+      if (!isFinite(total)) return null;
+      return Math.round(total * 100) / 100;
+    }
+
     // ==================== ELASTIC BUBBLE POP ("بوووووق!") QUICK INPUT ====================
     window.openQuickBubblePop = function(defaultType = 'expense') {
       setBubbleType(defaultType);
@@ -1539,20 +1764,18 @@
       } else {
         bExp.className = 'py-1.5 rounded-lg text-xs font-black border-0 cursor-pointer bg-rose-500 text-white';
         bInc.className = 'py-1.5 rounded-lg text-xs font-black border-0 cursor-pointer bg-transparent'; bInc.style.color = 'var(--text-muted)';
-        inp.placeholder = 'مثلاً: أكل وشغب 12 ألف، أو شاحن 25 دولار...';
+        inp.placeholder = 'مثلاً: بورد رافع فولطية 7000، esp32 10000*2...';
       }
       if (inp.value.trim()) previewBubbleSmartParse();
     }
 
-    function closeQuickBubblePop() { document.getElementById('quickBubbleOverlay').classList.remove('open'); }
+    function closeQuickBubblePop() { clearTimeout(bubbleAiTimer); document.getElementById('quickBubbleOverlay').classList.remove('open'); }
 
-    function previewBubbleSmartParse() {
-      const txt = document.getElementById('bubbleSmartInput').value;
-      bubbleDrafts = parseMoslawiUtterance(txt, bubbleModeType);
+    function renderBubbleDraftCards() {
       const box = document.getElementById('bubbleLivePreview');
       if (!bubbleDrafts.length) { box.classList.add('hidden'); return; }
       box.classList.remove('hidden');
-      box.innerHTML = bubbleDrafts.map(item => {
+      box.innerHTML = bubbleDrafts.map((item, idx) => {
         if (item.kind === 'debt') {
           return `<div class="rounded-2xl p-2.5 flex items-center justify-between gap-2" style="background:var(--bg-surface-2);">
             <div class="text-xs font-extrabold">${item.dir === 'to_me' ? 'دين إلك يم' : 'دين عليك لـ'} ${escapeHtml(item.person)}</div>
@@ -1560,18 +1783,63 @@
           </div>`;
         }
         const cat = getCategory(item.categoryId);
+        const isInc = item.type === 'income';
+        const pool = state.categories.filter(c => (c.type || 'expense') === (isInc ? 'income' : 'expense'));
+        const aiTag = item.aiClassified ? `<span class="px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 text-[10px] font-black">✨ ذكي</span>` : '';
         return `<div class="rounded-2xl p-2.5 flex items-center justify-between gap-2" style="background:var(--bg-surface-2);">
-          <div class="flex items-center gap-2 min-w-0">${renderIconBadge(cat, 32)}<div class="min-w-0"><div class="text-xs font-extrabold truncate">${escapeHtml(item.desc)}</div><div class="text-[11px] font-bold ${item.type === 'income' ? 'text-emerald-400' : 'text-sky-400'}">${item.type === 'income' ? 'إيراد: ' : 'مصروف: '}${cat.name}</div></div></div>
-          <div class="text-xs font-black tabular-nums ${item.type === 'income' ? 'text-emerald-400' : 'text-rose-400'}">${item.type === 'income' ? '+' : '-'}${formatMoney(item.amount, item.currency)}</div>
+          <div class="flex items-center gap-2 min-w-0">
+            ${renderIconBadge(cat, 34)}
+            <div class="min-w-0">
+              <div class="flex items-center gap-1"><span class="text-xs font-extrabold truncate">${escapeHtml(item.desc)}</span>${aiTag}</div>
+              <select onchange="onBubbleDraftCategoryChange(${idx}, this.value)" class="text-[11px] font-bold bg-transparent border-0 p-0 cursor-pointer ${isInc ? 'text-emerald-400' : 'text-sky-400'}">
+                ${pool.map(c => `<option value="${c.id}" ${c.id === item.categoryId ? 'selected' : ''} style="color:#000;">${isInc ? 'إيراد: ' : 'مصروف: '}${escapeHtml(c.name)}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="text-xs font-black tabular-nums shrink-0 ${isInc ? 'text-emerald-400' : 'text-rose-400'}">${isInc ? '+' : '-'}${formatMoney(item.amount, item.currency)}</div>
         </div>`;
       }).join('');
+    }
+
+    function onBubbleDraftCategoryChange(idx, newCatId) {
+      if (!bubbleDrafts[idx]) return;
+      bubbleDrafts[idx].categoryId = newCatId;
+      bubbleDrafts[idx].userOverridden = true;
+      learnPhraseForCategory(bubbleDrafts[idx].desc, newCatId);
+      renderBubbleDraftCards();
+    }
+
+    function previewBubbleSmartParse() {
+      const txt = document.getElementById('bubbleSmartInput').value;
+      bubbleDrafts = parseMoslawiUtterance(txt, bubbleModeType);
+      renderBubbleDraftCards();
+
+      // If any draft landed on fallback 'other'/'inc_other' and Gemini key is set, ask AI silently!
+      clearTimeout(bubbleAiTimer);
+      if ((state.geminiApiKey || '').trim().length > 10 && bubbleDrafts.some(d => d.kind === 'transaction' && (d.categoryId === 'other' || d.categoryId === 'inc_other'))) {
+        const snapshotTxt = txt;
+        bubbleAiTimer = setTimeout(async () => {
+          for (let i = 0; i < bubbleDrafts.length; i++) {
+            const d = bubbleDrafts[i];
+            if (d.kind !== 'transaction' || d.userOverridden) continue;
+            if (d.categoryId !== 'other' && d.categoryId !== 'inc_other') continue;
+            const aiCat = await classifyWithGeminiLive(d.desc, d.type);
+            if (document.getElementById('bubbleSmartInput').value !== snapshotTxt) return;
+            if (aiCat && aiCat !== d.categoryId && bubbleDrafts[i] && !bubbleDrafts[i].userOverridden) {
+              bubbleDrafts[i].categoryId = aiCat;
+              bubbleDrafts[i].aiClassified = true;
+              renderBubbleDraftCards();
+            }
+          }
+        }, 550);
+      }
     }
 
     function commitBubbleSmartParse() {
       const txt = document.getElementById('bubbleSmartInput').value.trim();
       if (!bubbleDrafts.length && txt) bubbleDrafts = parseMoslawiUtterance(txt, bubbleModeType);
       if (!bubbleDrafts.length) {
-        showToast(bubbleModeType === 'income' ? 'اكتب الإيراد والمبلغ (مثلاً: راتبي مليون ونص)' : 'اكتب الغرض والسعر (مثلاً: أكل وشغب 8 آلاف)', false);
+        showToast(bubbleModeType === 'income' ? 'اكتب الإيراد والمبلغ (مثلاً: راتبي مليون ونص)' : 'اكتب الغرض والسعر (مثلاً: esp32 10000 أو أكل 8 آلاف)', false);
         return;
       }
       const addedTxIds = [], addedDebtIds = [];
@@ -1615,9 +1883,131 @@
       return toDisplayDigits(Math.round(iqd));
     }
 
+    // ==================== SMART SPECIALIST KNOWLEDGE BASE (ARABIC + ENGLISH + TECHNICAL + IRAQI) ====================
+    const SMART_DOMAIN_KB = {
+      electronics: [
+        // Arabic hardware, embedded, power & electronics
+        'بورد', 'بوردة', 'بورده', 'رافع', 'خافض', 'فولطية', 'فولطيه', 'فولتية', 'فولتيه', 'فولت', 'امبير', 'أمبير', 'واط', 'اوم', 'أوم',
+        'مقاومة', 'مقاومه', 'مقاومات', 'متسعة', 'متسعه', 'مكثف', 'مكثفات', 'ترانزستور', 'موسفت', 'دايود', 'ليد', 'ليدات', 'مصباح', 'انارة',
+        'اردوينو', 'أردوينو', 'راسبيري', 'متحكم', 'مايكروكنترولر', 'حساس', 'سنسر', 'حساسات', 'ماطور', 'ماتور', 'محرك', 'سيرفو', 'ستيبر',
+        'ريلي', 'ريلاي', 'مرحل', 'محول', 'محولة', 'محوله', 'باور', 'سبلاي', 'مجهز قدرة', 'منظم جهد', 'منظم فولت', 'شاحنة بطارية',
+        'كاوية', 'كاويه', 'لحام', 'قصدير', 'فلكس', 'سلك', 'اسلاك', 'أسلاك', 'واير', 'وايرات', 'كيبل', 'كابل', 'فيشة', 'فيشه', 'سوكيت', 'كونكتر', 'بريدبورد', 'جمبر',
+        'افوميتر', 'أفوميتر', 'ملتميتر', 'اوسيلوسكوب', 'انفرتر', 'بطارية', 'بطاريات', 'ليثيوم', 'شريحة', 'اي سي', 'آي سي', 'مكبر صوت', 'سبيكر',
+        'كارت شاشة', 'رام', 'رامات', 'هارد', 'معالج', 'مذربورد', 'لوحة ام', 'كيس حاسبة', 'مروحة تبريد', 'فان', 'معجون حراري',
+        'مودم', 'سويتش', 'اكسس بوينت', 'نانو ستيشن', 'انتركم', 'كاميرا', 'كاميرات', 'درون', 'طابعة', 'حبر طابعة', 'بروجكتر', 'مايك', 'مايكروفون',
+        'فلاشة', 'فلاش', 'ميموري', 'كارت ذاكرة', 'ادابتر', 'تحويلة', 'توصيلة', 'مشترك كهربائي', 'شاشة لمس', 'شاشة', 'سماعة', 'سماعات', 'موبايل', 'هاتف', 'تلفون', 'لابتوب', 'كمبيوتر', 'حاسبة', 'تابلت', 'ايباد', 'ايفون', 'راوتر', 'باوربانك', 'شاحن',
+        // English & Maker/Embedded/Tech terms
+        'esp32', 'esp8266', 'esp', 'stm32', 'arduino', 'uno', 'nano', 'mega', 'raspberry', 'pico', 'nodemcu', 'wemos',
+        'buck', 'boost', 'converter', 'step-up', 'step-down', 'stepup', 'stepdown', 'regulator', 'bms', '18650', 'lipo', 'li-ion', 'liion',
+        'mosfet', 'igbt', 'transistor', 'resistor', 'capacitor', 'inductor', 'diode', 'zener', 'led', 'rgb', 'ws2812', 'oled', 'lcd', 'tft', 'pcb', 'breadboard', 'jumper', 'dupont',
+        'sensor', 'relay', 'servo', 'stepper', 'motor', 'driver', 'pwm', 'uart', 'i2c', 'spi', 'ttl', 'usb', 'type-c', 'typec', 'hdmi', 'vga', 'displayport',
+        'psu', 'inverter', 'ups', 'multimeter', 'oscilloscope', 'solder', 'soldering', 'flux', 'wire', 'cable', 'charger', 'adapter', 'powerbank', 'battery',
+        'router', 'wifi', 'bluetooth', 'zigbee', 'lora', 'antenna', 'mcu', 'cpu', 'gpu', 'ram', 'ssd', 'nvme', 'hdd', 'motherboard', 'heatsink', 'thermal', 'fan',
+        'drone', 'esc', 'camera', 'webcam', 'mic', 'microphone', 'headset', 'earbuds', 'airpods', 'speaker', 'mouse', 'keyboard', 'monitor', 'laptop', 'tablet', 'iphone', 'ipad', 'samsung', 'xiaomi', 'anker', 'ugreen', 'baseus', 'logitech', 'razer', 'sony', 'jbl', 'huawei', 'dell', 'lenovo', 'asus', 'msi', 'module', 'board', 'volt', 'voltage', 'amp', 'watt', 'ohm', 'printer', 'toner'
+      ],
+      food: [
+        'اكل', 'أكل', 'شرب', 'طعام', 'مشروب', 'غداء', 'غدا', 'عشاء', 'عشا', 'فطور', 'ريوك', 'سناك', 'مطعم', 'كافيه', 'كوفي', 'مقهى', 'مخبز', 'فرن', 'سوبرماركت', 'بقال', 'ماركت', 'مول', 'مسواك', 'مخضر',
+        'شاورما', 'فلافل', 'كص', 'صاج', 'بركر', 'برغر', 'بيتزا', 'دجاج', 'لحم', 'قصاب', 'سمك', 'مسكوف', 'كباب', 'تكة', 'مشاوي', 'معلاك', 'باجة', 'قوزي', 'دولمة', 'كبة', 'منسف', 'ريزو', 'كنتاكي', 'ستيك', 'بطاطا', 'فنكر', 'حمص', 'متبل', 'مقبلات', 'سلطة', 'شوربة',
+        'صمون', 'خبز', 'تمن', 'رز', 'معكرونة', 'اندومي', 'زيت', 'دهن طبخ', 'شكر', 'سكر', 'ملح', 'بهارات', 'طماطة', 'بتيتة', 'بصل', 'خيار', 'فواكه', 'خضروات', 'تفاح', 'موز', 'برتقال', 'رقي', 'بطيخ', 'عنب', 'تمر', 'جبن', 'لبن', 'قيمر', 'حليب', 'بيض', 'زبدة', 'مربى', 'عسل', 'صلصة', 'كاتشب', 'مايونيز', 'نوتيلا',
+        'قهوة', 'شاي', 'جاي', 'نسكافيه', 'لاتيه', 'اسبريسو', 'كابتشينو', 'عصير', 'بيبسي', 'كولا', 'سفن', 'ماء', 'مي', 'ماي', 'مشروبات', 'مكسرات', 'كرزات', 'جبس', 'شيبس', 'كاكو', 'كاكاو', 'نستلة', 'بسكويت', 'بسكت', 'كيك', 'كعك', 'حلويات', 'بقلاوة', 'كنافة', 'كليجة', 'بوظة', 'موطة', 'ايس كريم', 'دونات', 'كريب', 'وافل', 'نركيلة', 'معسل', 'جكاير', 'دخان', 'فيب',
+        'food', 'drink', 'coffee', 'latte', 'espresso', 'tea', 'burger', 'pizza', 'shawarma', 'kebab', 'falafel', 'chicken', 'meat', 'fish', 'rice', 'bread', 'milk', 'water', 'pepsi', 'cola', 'juice', 'chocolate', 'chips', 'cake', 'sweet', 'snack', 'restaurant', 'cafe', 'bakery', 'grocery', 'market', 'supermarket', 'lunch', 'dinner', 'breakfast', 'vape'
+      ],
+      cleaning: [
+        'منظفات', 'منظف', 'تنظيف', 'غسيل', 'تايت', 'برسيل', 'اريال', 'زاهي', 'فيري', 'قاصر', 'كلور', 'كلوركس', 'ديتول', 'فلاش تنظيف', 'تيزاب', 'جف', 'ملمع',
+        'صابون', 'شامبو', 'بلسم', 'غسول', 'معجون اسنان', 'معجون', 'فرشاة', 'فرشة', 'كلينكس', 'محارم', 'مناديل', 'سحبة', 'فوط', 'حفاضات', 'بامبرز',
+        'معطر جو', 'معطر ملابس', 'كمفورت', 'داوني', 'اسفنجة', 'سلك جلي', 'ممسحة', 'مكنسة', 'اكياس نفايات', 'علاكة زبالة', 'مسحوق غسيل',
+        'tide', 'persil', 'ariel', 'fairy', 'dettol', 'clorox', 'shampoo', 'soap', 'detergent', 'bleach', 'tissue', 'kleenex', 'wipes', 'pampers', 'dove', 'nivea', 'pantene', 'colgate', 'signal', 'cleaning', 'sponge', 'mop'
+      ],
+      health: [
+        'صيدلية', 'دواء', 'دوا', 'علاج', 'دكتور', 'طبيب', 'عيادة', 'مستشفى', 'طوارئ', 'عملية', 'تحليل', 'تحاليل', 'مختبر', 'سونار', 'اشعة', 'أشعة', 'رنين', 'مفراس', 'تخطيط',
+        'اسنان', 'أسنان', 'حشوة', 'تقويم', 'قلع', 'نظارة طبية', 'عدسات', 'بنادول', 'باراسيتامول', 'بروفين', 'اسبرين', 'مضاد حيوي', 'كبسول', 'حبوب', 'شراب', 'مرهم', 'كريم طبي', 'قطرة', 'بخاخ', 'ابرة', 'مغذي', 'فيتامين', 'اوميغا', 'زنك', 'مكملات', 'بروتين', 'جيم', 'نادي رياضي', 'اشتراك جيم',
+        'pharmacy', 'medicine', 'drug', 'panadol', 'aspirin', 'ibuprofen', 'augmentin', 'vitamin', 'omega', 'zinc', 'protein', 'creatine', 'doctor', 'clinic', 'hospital', 'dental', 'dentist', 'lab', 'xray', 'mri', 'gym', 'health', 'syrup', 'cream', 'ointment'
+      ],
+      transport: [
+        'كروة', 'كروه', 'تكسي', 'تاكسي', 'كريم', 'بلي', 'اوبر', 'توصيل', 'دليفري', 'نقل', 'باص', 'كوستر', 'كراج', 'بارك', 'موقف',
+        'بنزين', 'بانزين', 'كاز', 'وقود', 'دهن محرك', 'تبديل دهن', 'فلتر', 'سيارة', 'تاير', 'اطار', 'بنشر', 'غسل سيارة', 'فيتر', 'ميكانيكي', 'كهربائي سيارات', 'حداد', 'صبغ سيارة', 'قطع غيار', 'سبير', 'بلكات', 'بريك', 'دسكات', 'بطارية سيارة', 'راديتر', 'سلف', 'داينمو', 'كربريتر', 'فيول بمب', 'سفر', 'تذكرة طيران', 'طيارة', 'فيزا', 'جواز',
+        'taxi', 'uber', 'careem', 'bely', 'delivery', 'fuel', 'petrol', 'gas', 'car', 'oil', 'tire', 'mechanic', 'carwash', 'parking', 'flight', 'ticket', 'bus', 'transport'
+      ],
+      bills: [
+        'مولدة', 'امبير', 'أمبير', 'امبيرات', 'أمبيرات', 'كهرباء', 'وطنية', 'ماء', 'ايجار', 'إيجار', 'انترنت', 'نت', 'فايبر', 'ايرثلنك', 'اشتراك', 'فاتورة', 'قسط', 'اقساط', 'أقساط', 'تأمين', 'ضريبة', 'رسوم',
+        'رصيد', 'كارت رصيد', 'شحن رصيد', 'زين', 'اسيا', 'آسيا', 'اسياسيل', 'كورك', 'قنينة غاز', 'غاز طبخ', 'اسطوانة غاز', 'استضافة', 'دومين', 'سيرفر',
+        'netflix', 'spotify', 'youtube', 'icloud', 'chatgpt', 'openai', 'claude', 'gemini', 'aws', 'hosting', 'domain', 'vpn', 'zain', 'asiacell', 'korek', 'earthlink', 'playstation', 'psn', 'xbox', 'steam', 'pubg', 'internet', 'electricity', 'rent', 'bill', 'subscription'
+      ],
+      shopping: [
+        'ملابس', 'قميص', 'تيشيرت', 'بنطلون', 'جينز', 'سترة', 'جاكيت', 'حذاء', 'بوط', 'صندل', 'شحاطة', 'جوارب', 'عطر', 'عطور', 'مكياج', 'سيروم', 'حلاق', 'حلاقة', 'صالون',
+        'جنطة', 'حقيبة', 'محفظة', 'ساعة يد', 'نظارة شمسية', 'اكسسوارات', 'هدية', 'هدايا', 'ورد', 'سوق', 'طلعة', 'سفرة', 'اثاث', 'كراسي', 'ميز', 'بردة', 'فرشة', 'مخدة', 'بطانية', 'مواعين', 'جدور', 'كلاصات',
+        'لعب اطفال', 'لعبة', 'قرطاسية', 'دفتر', 'قلم', 'كتاب', 'كتب', 'دريل', 'كوسرة', 'مفك', 'درنفيس', 'بلايس', 'سبانة', 'عدة', 'عدد يدوية', 'مسامير', 'براغي', 'صمغ', 'سيليكون', 'تيب', 'لاصق',
+        'clothes', 'shirt', 'tshirt', 'jeans', 'pants', 'jacket', 'shoes', 'sneakers', 'perfume', 'makeup', 'serum', 'barber', 'salon', 'bag', 'wallet', 'watch', 'gift', 'furniture', 'book', 'pen', 'drill', 'tools', 'zara', 'nike', 'adidas', 'puma', 'ikea'
+      ],
+      inc_salary: ['راتب', 'راتبي', 'الراتب', 'معاش', 'راتب شهري', 'مخصصات', 'salary', 'payroll', 'wage'],
+      inc_freelance: ['شغل', 'عمل حر', 'مشروع', 'تصميم', 'برمجة', 'صيانة', 'تصليح', 'مقاولة', 'اضافي', 'إضافي', 'اوفر تايم', 'تطبيق', 'موقع', 'freelance', 'project', 'client', 'design', 'coding', 'repair'],
+      inc_sales: ['بعت', 'بيع', 'مبيعات', 'تجارة', 'زبون', 'ربح', 'ارباح', 'أرباح', 'عمولة', 'محل', 'متجر', 'sale', 'sold', 'profit', 'commission', 'shop'],
+      inc_bonus: ['مكافاة', 'مكافأة', 'مكافاه', 'حافز', 'هدية', 'عيدية', 'علاوة', 'جائزة', 'bonus', 'gift', 'reward', 'tip'],
+      inc_refund: ['تحويل', 'حولولي', 'رجعولي', 'غجعولي', 'استرجاع', 'قبضت', 'استلمت', 'اجاني', 'حوالة', 'زين كاش', 'كي كارد', 'ماستر كارد', 'سلفة', 'refund', 'transfer', 'zaincash', 'mastercard']
+    };
+
+    // Technical Regex Patterns (catches ANY IC part number, voltage/current spec, medical dose, etc.!)
+    const SMART_DOMAIN_PATTERNS = [
+      {
+        catId: 'electronics',
+        rx: /\b(esp\d+|stm\d+|atmega\d*|attiny\d*|pic\d+|lm\d{3,4}|xl\d{3,4}|mt\d{3,4}|tp\d{3,4}|ne555|ch340|cp210\d?|ft232|ams1117|irf\d+|irfz\d+|tip\d+|bc\d{3}|2n\d{3,4}|l298\w?|a4988|drv\d+|tda\d+|max\d{3,4}|ina\d+|ads\d+|bmp\d+|bme\d+|dht\d+|ds18b20|hc-?sr\d+|mq-?\d+|mpu\d+|ov\d{4}|nrf\d+|sx12\d+|18650|21700|3s|4s|dc-?dc|ac-?dc|usb-?c|pd\d+w|\d+(?:\.\d+)?\s*(?:v|volt|a|amp|ma|w|watt|mah|uf|nf|pf|ohm|khz|mhz|ghz))\b/i
+      },
+      {
+        catId: 'health',
+        rx: /\b(\d+\s*(?:mg|mcg|iu)|paracetamol|amoxicillin|azithromycin|omeprazole|diclofenac|cetirizine)\b/i
+      }
+    ];
+
+    const LEARN_STOP_WORDS = new Set(['من', 'في', 'على', 'الى', 'إلى', 'عن', 'مع', 'هذا', 'هذه', 'حق', 'مال', 'اليوم', 'امس', 'أمس', 'دينار', 'دولار', 'الف', 'الاف', 'مليون', 'ورقه', 'حمره', 'نص', 'ربع', 'شراء', 'دفع', 'مصروف', 'ايراد', 'بـ']);
+
+    function learnPhraseForCategory(text, categoryId) {
+      if (!text || !categoryId || categoryId === 'other' || categoryId === 'inc_other') return;
+      const norm = normalizeArabic(text).toLowerCase();
+      const words = norm.split(/\s+/).filter(w => w.length >= 3 && !/^\d+$/.test(w) && !LEARN_STOP_WORDS.has(w));
+      if (!words.length) return;
+      if (!state.learnedKeywords) state.learnedKeywords = {};
+      // Store both full phrase (if concise) and key tokens
+      if (words.length <= 3) state.learnedKeywords[words.join(' ')] = categoryId;
+      for (const w of words.slice(0, 4)) state.learnedKeywords[w] = categoryId;
+      // Cap dictionary cleanly to 400 entries
+      const keys = Object.keys(state.learnedKeywords);
+      if (keys.length > 400) {
+        for (const k of keys.slice(0, keys.length - 400)) delete state.learnedKeywords[k];
+      }
+      saveState();
+    }
+
+    async function classifyWithGeminiLive(text, targetType = 'expense') {
+      const apiKey = (state.geminiApiKey || '').trim();
+      if (apiKey.length < 10 || !text || text.trim().length < 2) return null;
+      const pool = state.categories.filter(c => (c.type || 'expense') === targetType);
+      if (!pool.length) return null;
+      const list = pool.map(c => `${c.id}: ${c.name}`).join('\n');
+      const prompt = `صنّف هذه السلعة أو الحركة المالية ("${text.trim()}") إلى أنسب قسم واحد فقط من القائمة التالية (أرجع JSON فقط بالشكل {"categoryId":"..."}):
+${list}`;
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: 'application/json', temperature: 0 }
+          })
+        });
+        if (!res.ok) return null;
+        const data = await res.json();
+        const parsed = JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
+        if (parsed.categoryId && pool.some(c => c.id === parsed.categoryId)) {
+          learnPhraseForCategory(text, parsed.categoryId);
+          return parsed.categoryId;
+        }
+      } catch {}
+      return null;
+    }
+
     // ==================== FUZZY MOSLAWI ("QAL & QULT") PARSER ====================
     function normalizeArabic(text) {
-      return (' ' + String(text || '') + ' ')
+      return (' ' + String(text || '').toLowerCase() + ' ')
         .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
         .replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
         .replace(/[\u064B-\u065F\u0670]/g, '')
@@ -1630,46 +2020,64 @@
         .replace(/[،,]/g, ' و ').replace(/\s+/g, ' ').trim();
     }
 
-    function parseMoslawiAmountAndCurrency(segment) {
-      const norm = normalizeArabic(segment);
-      let currency = 'IQD';
-      if (/(دولار|دولاغ|\$|ورقه|وغه|اوراق|ورقتين|شده)/.test(norm)) currency = 'USD';
+    function stripTechModelTokensForAmount(str) {
+      return String(str || '')
+        // Strip alphanumeric part numbers like esp32, lm2596, xl6009, 2n2222, ch340, usb-c
+        .replace(/\b[a-z]+\d+[a-z0-9-]*\b/gi, ' ')
+        .replace(/\b\d+[a-z]+[a-z0-9-]*\b/gi, ' ')
+        // Strip technical unit specs like 12v, 5a, 65w, 100uf, 500mg, 250ml
+        .replace(/\b\d+(?:\.\d+)?\s*(?:v|volt|a|amp|ma|w|watt|mah|ah|uf|nf|pf|ohm|khz|mhz|ghz|mm|cm|kg|gm|mg|ml|gb|tb|mb|hz|pin|ch)\b/gi, ' ');
+    }
 
-      if (/نص\s*(ورقه|وغه)/.test(norm)) return { amount: 50, currency: 'USD' };
-      if (/(ربع|غبع)\s*(ورقه|وغه)/.test(norm)) return { amount: 25, currency: 'USD' };
-      if (/ورقتين|وغتين/.test(norm)) return { amount: 200, currency: 'USD' };
-      if (/(ورقه|وغه)\s*ونص/.test(norm)) return { amount: 150, currency: 'USD' };
-      if (/(^|\s)(ورقه|وغه)(\s|$)/.test(norm)) return { amount: 100, currency: 'USD' };
+    function parseMoslawiAmountAndCurrency(segment) {
+      const normFull = normalizeArabic(segment);
+      const norm = stripTechModelTokensForAmount(normFull);
+      let currency = 'IQD';
+      if (/(دولار|دولاغ|\$|ورقه|وغه|اوراق|ورقتين|شده)/.test(normFull)) currency = 'USD';
+
+      if (/نص\s*(ورقه|وغه)/.test(normFull)) return { amount: 50, currency: 'USD' };
+      if (/(ربع|غبع)\s*(ورقه|وغه)/.test(normFull)) return { amount: 25, currency: 'USD' };
+      if (/ورقتين|وغتين/.test(normFull)) return { amount: 200, currency: 'USD' };
+      if (/(ورقه|وغه)\s*ونص/.test(normFull)) return { amount: 150, currency: 'USD' };
+      if (/(^|\s)(ورقه|وغه)(\s|$)/.test(normFull)) return { amount: 100, currency: 'USD' };
       if (/(\d+(?:\.\d+)?)\s*(اوراق|ورقات|ورقه|وغه)/.test(norm)) {
         const m = norm.match(/(\d+(?:\.\d+)?)\s*(اوراق|ورقات|ورقه|وغه)/);
         return { amount: parseFloat(m[1]) * 100, currency: 'USD' };
       }
-      if (/تلاث\s*اوراق|ثلاث\s*اوراق/.test(norm)) return { amount: 300, currency: 'USD' };
-      if (/(اربعه|اربع|اغبعه|اغبع)\s*اوراق/.test(norm)) return { amount: 400, currency: 'USD' };
-      if (/خمس\s*اوراق/.test(norm)) return { amount: 500, currency: 'USD' };
-      if (/(^|\s)شده(\s|$)/.test(norm)) return { amount: 10000, currency: 'USD' };
+      if (/تلاث\s*اوراق|ثلاث\s*اوراق/.test(normFull)) return { amount: 300, currency: 'USD' };
+      if (/(اربعه|اربع|اغبعه|اغبع)\s*اوراق/.test(normFull)) return { amount: 400, currency: 'USD' };
+      if (/خمس\s*اوراق/.test(normFull)) return { amount: 500, currency: 'USD' };
+      if (/(^|\s)شده(\s|$)/.test(normFull)) return { amount: 10000, currency: 'USD' };
+
+      // Check inline math expressions first (e.g., 7000*2, 3×2500, 15000+5000, 100/2)
+      const mathMatch = norm.match(/(?:^|\s)(\d+(?:\.\d+)?(?:\s*[+\-*/×÷]\s*\d+(?:\.\d+)?)+)(?=$|\s|\$|دولار|دينار)/);
+      if (mathMatch) {
+        const evaluated = safeEvalMath(mathMatch[1]);
+        if (evaluated !== null && evaluated > 0) return { amount: evaluated, currency };
+      }
 
       const numMillion = norm.match(/(\d+(?:\.\d+)?)\s*مليون/);
       if (numMillion) return { amount: parseFloat(numMillion[1]) * 1000000, currency: 'IQD' };
 
-      const numThousand = norm.match(/(\d+(?:\.\d+)?)\s*(الف|الاف|k)/);
+      const numThousand = norm.match(/(\d+(?:\.\d+)?)\s*(الف|الاف|k\b)/);
       if (numThousand) return { amount: parseFloat(numThousand[1]) * 1000, currency: 'IQD' };
 
-      const plainNum = norm.match(/(\d+(?:\.\d+)?)/);
-      if (plainNum) {
-        let val = parseFloat(plainNum[1]);
-        if (currency === 'IQD' && val > 0 && val < 250 && !/دينار|ديناغ/.test(norm)) val = val * 1000;
+      // Match standalone numbers (prefer the LAST standalone number so "2 esp32 10000" picks 10000!)
+      const standaloneNums = [...norm.matchAll(/(?:^|[\sبـ])(\d+(?:\.\d+)?)(?=$|\s|\$|دولار|دولاغ|دينار|ديناغ|د\.ع)/g)];
+      if (standaloneNums.length) {
+        let val = parseFloat(standaloneNums[standaloneNums.length - 1][1]);
+        if (currency === 'IQD' && val > 0 && val < 250 && !/دينار|ديناغ/.test(normFull)) val = val * 1000;
         return { amount: val, currency };
       }
 
-      if (/مليونين\s*ونص/.test(norm)) return { amount: 2500000, currency: 'IQD' };
-      if (/مليون\s*ونص/.test(norm)) return { amount: 1500000, currency: 'IQD' };
-      if (/مليون\s*و(ربع|غبع)/.test(norm)) return { amount: 1250000, currency: 'IQD' };
-      if (/(ربع|غبع)\s*مليون/.test(norm)) return { amount: 250000, currency: 'IQD' };
-      if (/نص\s*مليون/.test(norm)) return { amount: 500000, currency: 'IQD' };
-      if (/مليونين/.test(norm)) return { amount: 2000000, currency: 'IQD' };
-      if (/مليون/.test(norm)) return { amount: 1000000, currency: 'IQD' };
-      if (/حمره|خمسه وعشرين الف|خمسه وعشغين الف/.test(norm)) return { amount: 25000, currency: 'IQD' };
+      if (/مليونين\s*ونص/.test(normFull)) return { amount: 2500000, currency: 'IQD' };
+      if (/مليون\s*ونص/.test(normFull)) return { amount: 1500000, currency: 'IQD' };
+      if (/مليون\s*و(ربع|غبع)/.test(normFull)) return { amount: 1250000, currency: 'IQD' };
+      if (/(ربع|غبع)\s*مليون/.test(normFull)) return { amount: 250000, currency: 'IQD' };
+      if (/نص\s*مليون/.test(normFull)) return { amount: 500000, currency: 'IQD' };
+      if (/مليونين/.test(normFull)) return { amount: 2000000, currency: 'IQD' };
+      if (/مليون/.test(normFull)) return { amount: 1000000, currency: 'IQD' };
+      if (/حمره|خمسه وعشرين الف|خمسه وعشغين الف/.test(normFull)) return { amount: 25000, currency: 'IQD' };
 
       const spokenThousands = [
         [/ميه الف|ميت الف/, 100000], [/سبعين الف/, 70000], [/ستين الف/, 60000],
@@ -1685,7 +2093,7 @@
         [/(^|\s)الف(\s|$)/, 1000], [/سبعميه|سبع ميه/, 750], [/(^|\s)نص(\s|$)/, 500], [/(^|\s)(ربع|غبع)(\s|$)/, 250]
       ];
       for (const [rx, val] of spokenThousands) {
-        if (rx.test(norm)) return { amount: currency === 'USD' ? val / 1000 : val, currency };
+        if (rx.test(normFull)) return { amount: currency === 'USD' ? val / 1000 : val, currency };
       }
       return { amount: 0, currency };
     }
@@ -1693,27 +2101,68 @@
     function detectCategorySmart(text, targetType = 'expense') {
       const rawNorm = normalizeArabic(text);
       const norm = rawNorm.replace(/غ/g, 'ر');
+      const paddedRaw = ' ' + rawNorm + ' ';
+      const paddedNorm = ' ' + norm + ' ';
       const pool = state.categories.filter(c => (c.type || 'expense') === targetType);
+      const poolIds = new Set(pool.map(c => c.id));
       let bestCat = targetType === 'income' ? 'inc_salary' : 'other';
       let bestScore = 0;
+
+      // 1. Check user's personal learned dictionary FIRST (highest priority!)
+      if (state.learnedKeywords) {
+        const learnedScores = {};
+        for (const [phrase, cid] of Object.entries(state.learnedKeywords)) {
+          if (!poolIds.has(cid)) continue;
+          if (paddedRaw.includes(' ' + phrase + ' ') || paddedNorm.includes(' ' + phrase + ' ')) {
+            learnedScores[cid] = (learnedScores[cid] || 0) + (phrase.includes(' ') ? 14 : 9);
+          }
+        }
+        for (const [cid, sc] of Object.entries(learnedScores)) {
+          if (sc > bestScore) { bestScore = sc; bestCat = cid; }
+        }
+      }
+
+      // 2. Check Technical & Domain Regex Patterns (esp32, lm2596, xl6009, 12v, 500mg, etc.)
+      for (const pat of SMART_DOMAIN_PATTERNS) {
+        if (poolIds.has(pat.catId) && pat.rx.test(text)) {
+          const patScore = 12;
+          if (patScore > bestScore) { bestScore = patScore; bestCat = pat.catId; }
+        }
+      }
+
+      // 3. Score against category names, user-defined keywords, AND built-in SMART_DOMAIN_KB
+      const matchToken = (kw) => {
+        const kn = normalizeArabic(kw);
+        if (!kn) return 0;
+        const isAscii = /^[a-z0-9\-+.]+$/i.test(kn);
+        if (isAscii) {
+          const rx = new RegExp('(^|[\\s\\-_/.,])' + kn.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[\\s\\-_/.,])', 'i');
+          return rx.test(rawNorm) ? (kn.length >= 4 ? 7 : 5) : 0;
+        }
+        if (paddedRaw.includes(' ' + kn + ' ') || paddedNorm.includes(' ' + kn + ' ')) return kn.length >= 4 ? 7 : 5;
+        if (kn.length >= 4 && (rawNorm.includes(kn) || norm.includes(kn))) return 4;
+        return 0;
+      };
+
       for (const cat of pool) {
         let score = 0;
         const cn = normalizeArabic(cat.name);
-        if (rawNorm.includes(cn) || norm.includes(cn)) score += 10;
-        for (const kw of (cat.keywords || [])) {
-          const kn = normalizeArabic(kw);
-          if (kn && (rawNorm.includes(kn) || norm.includes(kn))) score += kn.length >= 4 ? 5 : 3;
-        }
+        if (cn && (rawNorm.includes(cn) || norm.includes(cn))) score += 10;
+        for (const kw of (cat.keywords || [])) score += matchToken(kw);
+        for (const kw of (SMART_DOMAIN_KB[cat.id] || [])) score += matchToken(kw);
         if (score > bestScore) { bestScore = score; bestCat = cat.id; }
       }
       return bestCat;
     }
 
     function cleanDescription(segment) {
-      let d = segment
+      let d = String(segment || '')
         .replace(/^(صغفت|صرفت|صفت|صفحت|صغبت|دفعت|انطيت|أعطيت|اخذت|أخذت|شتغيت|اشتريت|جبت|شريت|استلمت|اجاني|دخل|قبضت)\s+/i, '')
-        .replace(/(بـ\s*|ب\s*)?(\d+(?:\.\d+)?)\s*(ألف|الف|آلاف|الاف|تالاف|تلاف|مليون|دولار|دولاغ|دينار|ديناغ|د\.ع|\$)?/g, '')
-        .replace(/(مليونين\s*ونص|مليون\s*ونص|مليون\s*وربع|مليون\s*وغبع|مليونين|مليون|خمستالاف|خمستلاف|خمسة?\s*(?:آلاف|الاف|تالاف|تلاف)|اربعتالاف|اربعتلاف|اربعة?\s*(?:آلاف|الاف|تالاف|تلاف)|اغبعتالاف|اغبعة?\s*(?:آلاف|الاف|تالاف|تلاف)|تلاثة?\s*(?:آلاف|الاف|تالاف|تلاف)|ثلاثة?\s*(?:آلاف|الاف|تالاف|تلاف)|عشغة?\s*(?:آلاف|الاف|تالاف|تلاف)|عشرة?\s*(?:آلاف|الاف|تالاف|تلاف)|نص\s*ورقة|نص\s*ورقه|ربع\s*ورقة|ورقة|ورقه|ورقتين|حمرة|حمره|ألفين|الفين|ألف|الف)/g, '')
+        // Strip inline math expressions like 7000*2 or 3×2500
+        .replace(/(?:^|\s)\d+(?:\.\d+)?(?:\s*[+\-*/×÷]\s*\d+(?:\.\d+)?)+(?=$|\s|\$|دولار|دينار)/g, ' ')
+        // Strip standalone numbers ONLY (preserves esp32, lm2596, 12v!)
+        .replace(/(?:^|\s)(?:بـ\s*|ب\s*)?\d+(?:\.\d+)?(?:\s*(?:ألف|الف|آلاف|الاف|تالاف|تلاف|مليون|دولار|دولاغ|دينار|ديناغ|د\.ع|\$))?(?=$|\s)/g, ' ')
+        .replace(/(مليونين\s*ونص|مليون\s*ونص|مليون\s*وربع|مليون\s*وغبع|مليونين|مليون|خمستالاف|خمستلاف|خمسة?\s*(?:آلاف|الاف|تالاف|تلاف)|اربعتالاف|اربعتلاف|اربعة?\s*(?:آلاف|الاف|تالاف|تلاف)|اغبعتالاف|اغبعة?\s*(?:آلاف|الاف|تالاف|تلاف)|تلاثة?\s*(?:آلاف|الاف|تالاف|تلاف)|ثلاثة?\s*(?:آلاف|الاف|تالاف|تلاف)|عشغة?\s*(?:آلاف|الاف|تالاف|تلاف)|عشرة?\s*(?:آلاف|الاف|تالاف|تلاف)|نص\s*ورقة|نص\s*ورقه|ربع\s*ورقة|ورقة|ورقه|ورقتين|حمرة|حمره|ألفين|الفين|ألف|الف)/g, ' ')
         .replace(/\s+/g, ' ').trim();
       return d || segment.trim();
     }
@@ -2700,40 +3149,151 @@ ${incCatsList}
       openManualSheet('income', 'inc_salary');
     }
 
+    // ==================== MANUAL SHEET + BUILT-IN CALCULATOR KEYPAD ====================
     window.openManualSheet = function(defaultType = 'expense', defaultCatId = null) {
       haptic(14);
+      clearTimeout(manualAiTimer);
       document.getElementById('editTxId').value = '';
-      document.getElementById('manualSheetTitle').textContent = defaultType === 'income' ? '➕ إضافة راتب / إيراد' : '➖ إضافة مصروف تفصيلي';
-      document.getElementById('manualAmount').value = '';
-      document.getElementById('manualCurrency').value = state.displayCurrency;
+      document.getElementById('manualSheetTitle').textContent = defaultType === 'income' ? '➕ إضافة راتب / إيراد' : 'معاملة جديدة';
+      manualCalcExpr = '';
+      manualCurrency = state.displayCurrency;
+      manualUserPickedCat = Boolean(defaultCatId);
       document.getElementById('manualDesc').value = '';
       document.getElementById('manualDate').value = todayISO(0);
+      document.getElementById('manualSmartBadge').textContent = '';
       setManualType(defaultType, defaultCatId);
+      renderCalcDisplay();
+      showManualCalcPad();
       openSheet('manualSheet');
     };
     function openEditTransaction(id) {
       const tx = state.transactions.find(t => t.id === id); if (!tx) return;
+      clearTimeout(manualAiTimer);
       document.getElementById('editTxId').value = tx.id;
       document.getElementById('manualSheetTitle').textContent = 'تعديل الحركة';
-      document.getElementById('manualAmount').value = tx.amount;
-      document.getElementById('manualCurrency').value = tx.currency;
+      manualCalcExpr = String(tx.amount);
+      manualCurrency = tx.currency || 'IQD';
+      manualUserPickedCat = true;
       document.getElementById('manualDesc').value = tx.desc;
       document.getElementById('manualDate').value = tx.date;
+      document.getElementById('manualSmartBadge').textContent = '';
       setManualType(tx.type, tx.categoryId);
+      renderCalcDisplay();
+      showManualCalcPad();
       openSheet('manualSheet');
     }
+
+    function showManualCalcPad() {
+      const pad = document.getElementById('manualCalcPad');
+      const bar = document.getElementById('showCalcPadBar');
+      if (pad) pad.classList.remove('hidden');
+      if (bar) bar.classList.add('hidden');
+    }
+    function hideManualCalcPad() {
+      const pad = document.getElementById('manualCalcPad');
+      const bar = document.getElementById('showCalcPadBar');
+      if (pad) pad.classList.add('hidden');
+      if (bar) bar.classList.remove('hidden');
+    }
+
+    function toggleManualCurrency() {
+      haptic(12);
+      manualCurrency = manualCurrency === 'IQD' ? 'USD' : 'IQD';
+      renderCalcDisplay();
+    }
+
+    function calcKeyPress(key) {
+      haptic(10);
+      if (key === 'C') {
+        manualCalcExpr = '';
+      } else if (key === 'DEL') {
+        manualCalcExpr = manualCalcExpr.slice(0, -1);
+      } else if (key === '=') {
+        const res = safeEvalMath(manualCalcExpr);
+        if (res !== null && res >= 0) {
+          manualCalcExpr = res === 0 ? '' : String(res);
+          haptic(18);
+        }
+      } else if (/^[+\-*/]$/.test(key)) {
+        if (!manualCalcExpr) return;
+        if (/[+\-*/]$/.test(manualCalcExpr)) {
+          manualCalcExpr = manualCalcExpr.slice(0, -1) + key;
+        } else {
+          manualCalcExpr += key;
+        }
+      } else if (key === '.') {
+        const lastPart = manualCalcExpr.split(/[+\-*/]/).pop();
+        if (lastPart.includes('.')) return;
+        manualCalcExpr += lastPart === '' ? '0.' : '.';
+      } else if (key === '000') {
+        if (!manualCalcExpr || /[+\-*/]$/.test(manualCalcExpr)) return;
+        if (manualCalcExpr.length <= 16) manualCalcExpr += '000';
+      } else if (/^\d$/.test(key)) {
+        if (manualCalcExpr.length >= 18) return;
+        const lastPart = manualCalcExpr.split(/[+\-*/]/).pop();
+        if (lastPart === '0' && key === '0') return;
+        if (lastPart === '0' && key !== '0') manualCalcExpr = manualCalcExpr.slice(0, -1) + key;
+        else manualCalcExpr += key;
+      }
+      renderCalcDisplay();
+    }
+
+    function renderCalcDisplay() {
+      const heroEl = document.getElementById('manualAmountHero');
+      const exprEl = document.getElementById('manualExprLine');
+      const curPill = document.getElementById('manualCurrencyPill');
+      const clearBtn = document.getElementById('manualCalcClearBtn');
+      const hiddenAmt = document.getElementById('manualAmount');
+      const hiddenCur = document.getElementById('manualCurrency');
+
+      if (curPill) curPill.textContent = manualCurrency === 'USD' ? '$' : 'د.ع';
+      if (hiddenCur) hiddenCur.value = manualCurrency;
+
+      const hasOp = /[+\-*/]/.test(manualCalcExpr);
+      const evaluated = safeEvalMath(manualCalcExpr);
+      const numVal = evaluated !== null && evaluated > 0 ? evaluated : 0;
+      if (hiddenAmt) hiddenAmt.value = numVal > 0 ? String(numVal) : '';
+      if (clearBtn) clearBtn.classList.toggle('hidden', !manualCalcExpr);
+
+      if (!manualCalcExpr) {
+        heroEl.textContent = toDisplayDigits('0');
+        heroEl.style.color = 'var(--text-faint)';
+        heroEl.classList.remove('compact');
+        exprEl.textContent = '';
+        return;
+      }
+
+      const formattedHero = numVal > 0
+        ? toDisplayDigits(numVal.toLocaleString('en-US', { maximumFractionDigits: 2 }))
+        : toDisplayDigits('0');
+      heroEl.textContent = formattedHero;
+      heroEl.style.color = manualType === 'income' ? '#34d399' : 'var(--text-main)';
+      heroEl.classList.toggle('compact', formattedHero.length >= 11);
+
+      if (hasOp) {
+        const prettyExpr = manualCalcExpr
+          .replace(/\*/g, ' × ').replace(/\//g, ' ÷ ').replace(/\+/g, ' + ').replace(/-/g, ' − ');
+        exprEl.textContent = toDisplayDigits(`${prettyExpr} = ${formattedHero}`);
+      } else {
+        exprEl.textContent = '';
+      }
+    }
+
     function setManualType(t, preferredCatId = null) {
       manualType = t === 'income' ? 'income' : 'expense';
       const e = document.getElementById('typeBtn-expense'), i = document.getElementById('typeBtn-income');
       const descEl = document.getElementById('manualDesc');
+      const saveBtn = document.getElementById('calcSaveBtn');
       if (manualType === 'expense') {
-        e.className = 'py-2.5 rounded-xl text-xs font-extrabold border-0 cursor-pointer bg-rose-500 text-white'; e.style.color = '';
-        i.className = 'py-2.5 rounded-xl text-xs font-extrabold border-0 cursor-pointer bg-transparent'; i.style.color = 'var(--text-muted)';
-        if (descEl) descEl.placeholder = 'مثلاً: شاورما، تايت، شاحن...';
+        e.className = 'py-1.5 rounded-xl text-xs font-black border-0 cursor-pointer bg-rose-500 text-white'; e.style.color = '';
+        i.className = 'py-1.5 rounded-xl text-xs font-black border-0 cursor-pointer bg-transparent'; i.style.color = 'var(--text-muted)';
+        if (descEl) descEl.placeholder = 'على ماذا؟ مثلاً: esp32، بورد رافع، غداء...';
+        if (saveBtn) saveBtn.classList.remove('income-mode');
       } else {
-        i.className = 'py-2.5 rounded-xl text-xs font-extrabold border-0 cursor-pointer bg-emerald-500 text-white'; i.style.color = '';
-        e.className = 'py-2.5 rounded-xl text-xs font-extrabold border-0 cursor-pointer bg-transparent'; e.style.color = 'var(--text-muted)';
-        if (descEl) descEl.placeholder = 'مثلاً: راتب الشهر، شغل إضافي، مبيعات...';
+        i.className = 'py-1.5 rounded-xl text-xs font-black border-0 cursor-pointer bg-emerald-500 text-white'; i.style.color = '';
+        e.className = 'py-1.5 rounded-xl text-xs font-black border-0 cursor-pointer bg-transparent'; e.style.color = 'var(--text-muted)';
+        if (descEl) descEl.placeholder = 'من أين؟ مثلاً: راتب الشهر، شغل إضافي، مبيعات...';
+        if (saveBtn) saveBtn.classList.add('income-mode');
       }
       const matchingCats = state.categories.filter(c => (c.type || 'expense') === manualType);
       if (preferredCatId && matchingCats.some(c => c.id === preferredCatId)) {
@@ -2742,6 +3302,14 @@ ${incCatsList}
         manualSelectedCat = matchingCats[0] ? matchingCats[0].id : (manualType === 'income' ? 'inc_salary' : 'food');
       }
       renderManualCatPicker();
+      renderCalcDisplay();
+    }
+    function selectManualCategory(cid) {
+      haptic(10);
+      manualSelectedCat = cid;
+      manualUserPickedCat = true;
+      document.getElementById('manualSmartBadge').textContent = '';
+      renderManualCatPicker();
     }
     function renderManualCatPicker() {
       const cats = state.categories.filter(c => (c.type || 'expense') === manualType);
@@ -2749,25 +3317,59 @@ ${incCatsList}
       const accentBg = manualType === 'income' ? 'rgba(16,185,129,0.18)' : 'rgba(14,165,233,0.18)';
       document.getElementById('manualCategoryPicker').innerHTML = cats.map(c => {
         const a = manualSelectedCat === c.id;
-        return `<button type="button" onclick="haptic(10); manualSelectedCat='${c.id}'; renderManualCatPicker();" class="p-2 rounded-2xl border flex flex-col items-center gap-1.5 cursor-pointer" style="background:${a ? accentBg : 'var(--bg-surface)'};border-color:${a ? accent : 'var(--border-soft)'};color:var(--text-main);">${renderIconBadge(c, 34)}<span class="text-[11px] font-bold truncate w-full text-center">${escapeHtml(c.name)}</span></button>`;
+        return `<button type="button" onclick="selectManualCategory('${c.id}')" class="manual-cat-chip" style="background:${a ? accentBg : 'var(--bg-surface)'};border-color:${a ? accent : 'var(--border-soft)'};">${renderIconBadge(c, 26)}<span>${escapeHtml(c.name)}</span></button>`;
       }).join('');
     }
     function autoSuggestManualCategory() {
       const desc = document.getElementById('manualDesc').value;
-      if (desc.trim().length < 2) return;
+      const badgeEl = document.getElementById('manualSmartBadge');
+      if (desc.trim().length < 2) { badgeEl.textContent = ''; return; }
       const d = detectCategorySmart(desc, manualType);
-      if (d && d !== 'other' && d !== 'inc_other' && d !== manualSelectedCat) {
-        manualSelectedCat = d;
-        renderManualCatPicker();
+      if (d && d !== 'other' && d !== 'inc_other') {
+        if (d !== manualSelectedCat) {
+          manualSelectedCat = d;
+          manualUserPickedCat = false;
+          renderManualCatPicker();
+        }
+        badgeEl.textContent = `✓ تلقائي: ${getCategory(d).name}`;
+        return;
+      }
+      // Fallback to live Gemini AI if key is configured!
+      clearTimeout(manualAiTimer);
+      if ((state.geminiApiKey || '').trim().length > 10) {
+        badgeEl.textContent = '✨ جاري التصنيف الذكي...';
+        const snapDesc = desc;
+        manualAiTimer = setTimeout(async () => {
+          const aiCat = await classifyWithGeminiLive(snapDesc, manualType);
+          if (document.getElementById('manualDesc').value !== snapDesc || manualUserPickedCat) return;
+          if (aiCat) {
+            manualSelectedCat = aiCat;
+            renderManualCatPicker();
+            badgeEl.textContent = `✨ تصنيف ذكي: ${getCategory(aiCat).name}`;
+          } else {
+            badgeEl.textContent = '';
+          }
+        }, 550);
+      } else {
+        badgeEl.textContent = '';
       }
     }
     function saveManualTransaction() {
-      const amount = parseFloat(document.getElementById('manualAmount').value), currency = document.getElementById('manualCurrency').value;
+      const evaluated = safeEvalMath(manualCalcExpr);
+      const amount = evaluated !== null ? evaluated : parseFloat(document.getElementById('manualAmount').value);
+      const currency = manualCurrency || document.getElementById('manualCurrency').value || 'IQD';
       const selectedCat = getCategory(manualSelectedCat);
-      const desc = document.getElementById('manualDesc').value.trim() || selectedCat.name;
+      const rawDesc = document.getElementById('manualDesc').value.trim();
+      const desc = rawDesc || selectedCat.name;
       const date = document.getElementById('manualDate').value || todayISO(0), editId = document.getElementById('editTxId').value;
-      if (!amount || amount <= 0) { showToast('اكتب مبلغ صحيح', false); return; }
+      if (!amount || amount <= 0) { showToast('اكتب مبلغ صحيح بالحاسبة', false); return; }
       const finalCatId = manualSelectedCat || (manualType === 'income' ? 'inc_salary' : 'other');
+
+      // Learn the user's words automatically so next time it classifies offline!
+      if (rawDesc && finalCatId !== 'other' && finalCatId !== 'inc_other') {
+        learnPhraseForCategory(rawDesc, finalCatId);
+      }
+
       if (editId) {
         const idx = state.transactions.findIndex(t => t.id === editId);
         if (idx >= 0) state.transactions[idx] = { ...state.transactions[idx], type: manualType, amount, currency, desc, date, categoryId: finalCatId };
