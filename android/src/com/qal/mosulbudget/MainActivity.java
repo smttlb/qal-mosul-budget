@@ -65,15 +65,22 @@ public class MainActivity extends Activity {
     private boolean isContinuousSession = false;
     private boolean hasSpokenAnyWord = false;
     private int emptyBurstRetries = 0;
+    private long lastRmsDispatchMs = 0L;
     private final StringBuilder accumulatedTranscript = new StringBuilder();
     private String latestPartial = "";
-    private static final long SILENCE_FINISH_MS = 2400L;
-    private static final long POST_BURST_SILENCE_MS = 2100L;
+    private static final long SILENCE_FINISH_MS = 2100L;
+    private static final long POST_BURST_SILENCE_MS = 1800L;
 
-    // Raw Audio Recorder for Gemini AI Audio Mode
+    // Raw Audio Recorder for Gemini AI Audio Mode (with adaptive Voice Activity Detection auto-stop!)
     private MediaRecorder mediaRecorder = null;
     private File recordedAudioFile = null;
     private boolean isAudioRecording = false;
+    private long aiRecordStartMs = 0L;
+    private long aiLastSpeechMs = 0L;
+    private boolean aiHasSpoken = false;
+    private boolean aiInCountdown = false;
+    private int aiSpeechStreak = 0;
+    private float aiNoiseFloor = 750.0f;
     private String pendingMicMode = null;
 
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
@@ -85,10 +92,52 @@ public class MainActivity extends Activity {
             if (!isAudioRecording || mediaRecorder == null) return;
             try {
                 int amp = mediaRecorder.getMaxAmplitude();
-                float level = Math.min(1.0f, amp / 18000.0f);
+                long now = System.currentTimeMillis();
+                long elapsed = now - aiRecordStartMs;
+                float level = Math.min(1.0f, amp / 14000.0f);
                 evalJs("window.onNativeVoiceRms && window.onNativeVoiceRms(" + level + ");");
+
+                // Skip first 280ms startup click transient, then run adaptive VAD
+                if (elapsed > 280L) {
+                    int speechThreshold = Math.max(1850, Math.min(6200, (int) (aiNoiseFloor * 2.35f)));
+                    if (amp >= speechThreshold) {
+                        aiSpeechStreak++;
+                        if (aiSpeechStreak >= 2) {
+                            aiHasSpoken = true;
+                            aiLastSpeechMs = now;
+                            if (aiInCountdown) {
+                                aiInCountdown = false;
+                                evalJs("window.onNativeVoiceState && window.onNativeVoiceState('recording_ai');");
+                            }
+                        }
+                    } else {
+                        aiSpeechStreak = 0;
+                        // Gently adapt ambient noise floor while quiet
+                        if (amp > 0 && amp < 2600) {
+                            aiNoiseFloor = aiNoiseFloor * 0.88f + amp * 0.12f;
+                        }
+                        if (aiHasSpoken) {
+                            long quietMs = now - aiLastSpeechMs;
+                            if (quietMs >= 2350L) {
+                                stopAndSendAudioRecordingInternal();
+                                return;
+                            } else if (quietMs >= 1100L && !aiInCountdown) {
+                                aiInCountdown = true;
+                                evalJs("window.onNativeVoiceState && window.onNativeVoiceState('countdown_ai');");
+                            }
+                        } else if (elapsed >= 9500L) {
+                            cancelAudioRecordingInternal();
+                            evalJs("window.onNativeVoiceError && window.onNativeVoiceError('ما سمعت صوت — اضغط الدائرة واحجي');");
+                            return;
+                        }
+                    }
+                    if (elapsed >= 35000L) {
+                        stopAndSendAudioRecordingInternal();
+                        return;
+                    }
+                }
             } catch (Exception ignored) {}
-            mainHandler.postDelayed(this, 65);
+            mainHandler.postDelayed(this, 85);
         }
     };
 
@@ -300,13 +349,11 @@ public class MainActivity extends Activity {
             }
             @Override public void onRmsChanged(float rmsdB) {
                 if (!isContinuousSession) return;
+                long now = System.currentTimeMillis();
+                if (now - lastRmsDispatchMs < 85L) return;
+                lastRmsDispatchMs = now;
                 float norm = Math.max(0.05f, Math.min(1.0f, (rmsdB + 2.0f) / 12.0f));
                 evalJs("window.onNativeVoiceRms && window.onNativeVoiceRms(" + norm + ");");
-                if (hasSpokenAnyWord && rmsdB > 5.0f) {
-                    // Active speech detected — push back silence auto-finish so we NEVER cut off mid-sentence!
-                    mainHandler.removeCallbacks(silenceFinishRunnable);
-                    mainHandler.postDelayed(silenceFinishRunnable, SILENCE_FINISH_MS);
-                }
             }
             @Override public void onBufferReceived(byte[] buffer) {}
             @Override public void onEndOfSpeech() {
@@ -464,7 +511,7 @@ public class MainActivity extends Activity {
         cancelContinuousSpeechSession();
     }
 
-    // ==================== 2. RAW AUDIO RECORDING FOR GEMINI AI ====================
+    // ==================== 2. RAW AUDIO RECORDING FOR GEMINI AI (AUTO-STOP + MANUAL STOP) ====================
     private void startAudioRecordingInternal() {
         cancelAudioRecordingInternal();
         try {
@@ -479,9 +526,15 @@ public class MainActivity extends Activity {
             mediaRecorder.prepare();
             mediaRecorder.start();
             isAudioRecording = true;
+            aiRecordStartMs = System.currentTimeMillis();
+            aiLastSpeechMs = aiRecordStartMs;
+            aiHasSpoken = false;
+            aiInCountdown = false;
+            aiSpeechStreak = 0;
+            aiNoiseFloor = 750.0f;
             vibratePulse(28);
             evalJs("window.onNativeVoiceState && window.onNativeVoiceState('recording_ai');");
-            mainHandler.post(amplitudePoller);
+            mainHandler.postDelayed(amplitudePoller, 85);
         } catch (Exception e) {
             cancelAudioRecordingInternal();
             evalJs("window.onNativeVoiceError && window.onNativeVoiceError('تعذّر بدء تسجيل الصوت');");
@@ -492,31 +545,43 @@ public class MainActivity extends Activity {
         if (!isAudioRecording || mediaRecorder == null) return;
         mainHandler.removeCallbacks(amplitudePoller);
         isAudioRecording = false;
+        aiInCountdown = false;
         try { mediaRecorder.stop(); } catch (Exception ignored) {}
         try { mediaRecorder.release(); } catch (Exception ignored) {}
         mediaRecorder = null;
 
-        if (recordedAudioFile != null && recordedAudioFile.exists() && recordedAudioFile.length() > 500) {
-            try (FileInputStream fis = new FileInputStream(recordedAudioFile);
-                 ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
-                byte[] buf = new byte[8192];
-                int n;
-                while ((n = fis.read(buf)) != -1) bos.write(buf, 0, n);
-                String b64 = Base64.encodeToString(bos.toByteArray(), Base64.NO_WRAP);
-                recordedAudioFile.delete();
-                recordedAudioFile = null;
-                vibratePulse(35);
-                evalJs("window.onNativeAudioReady && window.onNativeAudioReady(" + escapeJs(b64) + ", 'audio/mp4');");
-                return;
-            } catch (Exception ignored) {}
+        final File audioFile = recordedAudioFile;
+        recordedAudioFile = null;
+        if (audioFile != null && audioFile.exists() && audioFile.length() > 500) {
+            vibratePulse(35);
+            evalJs("window.onNativeVoiceState && window.onNativeVoiceState('processing');");
+            new Thread(() -> {
+                try (FileInputStream fis = new FileInputStream(audioFile);
+                     ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
+                    byte[] buf = new byte[8192];
+                    int n;
+                    while ((n = fis.read(buf)) != -1) bos.write(buf, 0, n);
+                    final String b64 = Base64.encodeToString(bos.toByteArray(), Base64.NO_WRAP);
+                    audioFile.delete();
+                    evalJs("window.onNativeAudioReady && window.onNativeAudioReady(" + escapeJs(b64) + ", 'audio/mp4');");
+                    return;
+                } catch (Exception ignored) {
+                    try { audioFile.delete(); } catch (Exception ignore2) {}
+                }
+                evalJs("window.onNativeVoiceError && window.onNativeVoiceError('تعذّر تجهيز التسجيل الصوتي');");
+            }).start();
+            return;
         }
-        cancelAudioRecordingInternal();
+        if (audioFile != null) { try { audioFile.delete(); } catch (Exception ignored) {} }
         evalJs("window.onNativeVoiceError && window.onNativeVoiceError('التسجيل قصير جداً — جرّب تحجي شوية أطول');");
     }
 
     private void cancelAudioRecordingInternal() {
         mainHandler.removeCallbacks(amplitudePoller);
         isAudioRecording = false;
+        aiHasSpoken = false;
+        aiInCountdown = false;
+        aiSpeechStreak = 0;
         if (mediaRecorder != null) {
             try { mediaRecorder.stop(); } catch (Exception ignored) {}
             try { mediaRecorder.release(); } catch (Exception ignored) {}

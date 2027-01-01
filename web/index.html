@@ -543,38 +543,48 @@
       border-right: 1.5px solid rgba(16, 185, 129, 0.45); border-bottom: 1.5px solid rgba(16, 185, 129, 0.45);
     }
 
-    /* ==================== VOICE STUDIO & SHEETS ==================== */
+    /* ==================== VOICE STUDIO & SHEETS (60FPS GPU COMPOSITED) ==================== */
     .voice-studio-orb {
       width: 98px; height: 98px; border-radius: 50%;
       background: radial-gradient(circle at 32% 30%, #67e8f9 0%, #0284c7 52%, #059669 100%);
       color: #fff; display: flex; align-items: center; justify-content: center;
       border: 0; cursor: pointer; position: relative; z-index: 3;
-      box-shadow: 0 0 38px rgba(14, 165, 233, 0.58); transition: transform 0.1s ease-out;
+      box-shadow: 0 0 34px rgba(14, 165, 233, 0.52);
+      will-change: transform; transform: translate3d(0,0,0) scale(1);
     }
     .voice-studio-orb.recording {
       background: radial-gradient(circle at 32% 30%, #fb7185 0%, #e11d48 58%, #be123c 100%);
-      box-shadow: 0 0 46px rgba(244, 63, 94, 0.68);
+      box-shadow: 0 0 40px rgba(244, 63, 94, 0.62);
     }
-    .voice-halo { position: absolute; border-radius: 50%; pointer-events: none; transition: transform 0.08s linear; }
-    .voice-halo-1 { width: 128px; height: 128px; background: radial-gradient(circle, rgba(56,189,248,0.3), transparent 70%); }
-    .voice-halo-2 { width: 164px; height: 164px; border: 1.5px solid rgba(56, 189, 248, 0.28); }
-    .spec-bar { width: 5px; min-height: 8px; height: 10px; border-radius: 99px; background: linear-gradient(180deg, #38bdf8, #10b981); transition: height 0.07s ease-out; }
+    .voice-halo {
+      position: absolute; border-radius: 50%; pointer-events: none;
+      will-change: transform; transform: translate3d(0,0,0) scale(1);
+    }
+    .voice-halo-1 { width: 128px; height: 128px; background: radial-gradient(circle, rgba(56,189,248,0.28), transparent 70%); }
+    .voice-halo-2 { width: 164px; height: 164px; border: 1.5px solid rgba(56, 189, 248, 0.26); }
+    .spec-bar {
+      width: 5px; height: 38px; border-radius: 99px;
+      background: linear-gradient(180deg, #38bdf8, #10b981);
+      transform-origin: center center; transform: scaleY(0.24);
+      will-change: transform;
+    }
     .spec-bar.rec-color { background: linear-gradient(180deg, #fb7185, #f59e0b); }
 
     .sheet-backdrop {
-      position: fixed; inset: 0; z-index: 60; background: rgba(4, 9, 15, 0.74);
-      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-      display: none; align-items: flex-end; justify-content: center; opacity: 0; transition: opacity 0.24s ease;
+      position: fixed; inset: 0; z-index: 60; background: rgba(4, 9, 15, 0.80);
+      display: none; align-items: flex-end; justify-content: center; opacity: 0; transition: opacity 0.2s ease;
     }
     .sheet-backdrop.open { display: flex; opacity: 1; }
+    #catSheet { z-index: 75; }
     .sheet-panel {
       width: 100%; max-width: 460px; max-height: 94vh; overflow-y: auto;
       background: var(--bg-shell); border-top-left-radius: 32px; border-top-right-radius: 32px;
       border-top: 1px solid var(--border-strong); padding: 14px 16px 24px;
-      transform: translateY(65px) scale(0.96); transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
-      box-shadow: 0 -22px 54px rgba(0, 0, 0, 0.58);
+      transform: translate3d(0, 48px, 0); will-change: transform;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 -18px 44px rgba(0, 0, 0, 0.55);
     }
-    .sheet-backdrop.open .sheet-panel { transform: translateY(0) scale(1); }
+    .sheet-backdrop.open .sheet-panel { transform: translate3d(0, 0, 0); }
 
     /* ==================== MASSIVE HERO AMOUNT + BUILT-IN CALCULATOR KEYPAD ==================== */
     .manual-sheet-panel { padding: 12px 14px 18px; max-height: 96vh; }
@@ -1304,7 +1314,7 @@
 
         <p id="voiceStatusLabel" class="text-xs font-bold text-slate-200 mb-2">احجي بمصلاويك على راحتك — يكتب كلامك قدامك</p>
         <div id="voiceSilenceBarWrap" class="hidden mx-auto mb-2.5 overflow-hidden rounded-full" style="height:5px;max-width:200px;background:rgba(255,255,255,0.12);">
-          <div id="voiceSilenceBarFill" style="height:100%;width:100%;background:linear-gradient(90deg,#10b981,#38bdf8);border-radius:999px;transition:width 2.05s linear;"></div>
+          <div id="voiceSilenceBarFill" style="height:100%;width:100%;background:linear-gradient(90deg,#10b981,#38bdf8);border-radius:999px;transform-origin:center;transform:scaleX(1);will-change:transform;"></div>
         </div>
         <textarea id="voiceTranscriptInput" rows="2" class="qal-input text-sm font-bold text-center" style="background:rgba(255,255,255,0.07);color:#fff;border-color:rgba(255,255,255,0.14);" placeholder="الكلام اللي تحجيه يطلع هنا مباشرة..." onfocus="cancelVoiceAutoCommit()" oninput="cancelVoiceAutoCommit(); livePreviewVoiceParse()"></textarea>
       </div>
@@ -1486,12 +1496,12 @@
   </div>
 
   <!-- ==================== 64-ICON PREMIUM DUOTONE VECTOR STUDIO SHEET ==================== -->
-  <div id="catSheet" class="sheet-backdrop" onclick="if(event.target===this) closeSheet('catSheet')">
+  <div id="catSheet" class="sheet-backdrop" onclick="if(event.target===this) closeCategoryStudioSheet()">
     <div class="sheet-panel">
       <div class="w-10 h-1.5 rounded-full mx-auto mb-3" style="background: var(--border-strong);"></div>
       <div class="flex items-center justify-between mb-3">
         <h3 id="catStudioTitle" class="text-lg font-black">تخصيص القسم</h3>
-        <button onclick="closeSheet('catSheet')" class="w-9 h-9 rounded-full flex items-center justify-center border-0 cursor-pointer" style="background:var(--bg-surface-2);color:var(--text-muted);">✕</button>
+        <button onclick="closeCategoryStudioSheet()" class="w-9 h-9 rounded-full flex items-center justify-center border-0 cursor-pointer" style="background:var(--bg-surface-2);color:var(--text-muted);">✕</button>
       </div>
 
       <input type="hidden" id="editCatId" value="" />
@@ -1661,7 +1671,7 @@
 
   <script>
     const APP_NAME = 'جيبي';
-    const APP_VERSION = 'v5.2';
+    const APP_VERSION = 'v5.3';
     const APP_AUTHOR = 'تصميم وإعداد سيف محي الدين';
 
     // ==================== 12 VIBRANT GRADIENT COLOR PALETTES ====================
@@ -3350,8 +3360,9 @@ ${catsList}
               ${renderIconBadge(cat, 30)}
               <div class="min-w-0">
                 <div class="text-xs font-bold truncate">${escapeHtml(item.name)}</div>
-                <select onchange="receiptData.items[${idx}].categoryId=this.value; renderReceiptResults();" class="text-[11px] bg-transparent border-0 text-sky-400 font-bold p-0">
+                <select onchange="onReceiptItemCategoryChange(${idx}, this.value)" class="text-[11px] bg-transparent border-0 text-sky-400 font-bold p-0">
                   ${expCats.map(c => `<option value="${c.id}" ${c.id === item.categoryId ? 'selected' : ''} style="color:#000;">${c.name}</option>`).join('')}
+                  <option value="__ADD_NEW__" style="color:#0284c7;font-weight:900;">＋ إضافة قسم جديد...</option>
                 </select>
               </div>
             </div>
@@ -3359,6 +3370,16 @@ ${catsList}
           </div>`;
         }).join('');
       }
+    }
+
+    function onReceiptItemCategoryChange(idx, val) {
+      if (!receiptData || !receiptData.items[idx]) return;
+      if (val === '__ADD_NEW__') {
+        openQuickAddCategoryAndReturn({ source: 'receipt', idx, type: 'expense', seedKeyword: receiptData.items[idx].name || '' });
+        return;
+      }
+      receiptData.items[idx].categoryId = val;
+      renderReceiptResults();
     }
 
     function commitReceiptEntries() {
@@ -3499,22 +3520,22 @@ ${incCats}
     function cancelVoiceAutoCommit() {
       if (voiceAutoCommitTimer) { clearTimeout(voiceAutoCommitTimer); voiceAutoCommitTimer = null; }
     }
-    function startSilenceBarAnim() {
+    function startSilenceBarAnim(durationSec = 1.75) {
       const wrap = document.getElementById('voiceSilenceBarWrap');
       const fill = document.getElementById('voiceSilenceBarFill');
       if (!wrap || !fill) return;
       wrap.classList.remove('hidden');
       fill.style.transition = 'none';
-      fill.style.width = '100%';
+      fill.style.transform = 'scaleX(1)';
       void fill.offsetWidth;
-      fill.style.transition = 'width 2.05s linear';
-      fill.style.width = '0%';
+      fill.style.transition = `transform ${durationSec}s linear`;
+      fill.style.transform = 'scaleX(0)';
     }
     function hideSilenceBarAnim() {
       const wrap = document.getElementById('voiceSilenceBarWrap');
       const fill = document.getElementById('voiceSilenceBarFill');
       if (wrap) wrap.classList.add('hidden');
-      if (fill) { fill.style.transition = 'none'; fill.style.width = '100%'; }
+      if (fill) { fill.style.transition = 'none'; fill.style.transform = 'scaleX(1)'; }
     }
 
     window.onNativeVoiceState = function(st) {
@@ -3523,22 +3544,27 @@ ${incCats}
         hideSilenceBarAnim();
         if (!voiceTimerInterval) startVoiceTimer();
         const hasTxt = document.getElementById('voiceTranscriptInput').value.trim().length > 0;
-        setVoiceUiState('listening', hasTxt ? 'كمّل كلامك... أو اضغط الدائرة للتحليل والمراجعة' : 'أسمعك الآن... احجي بمصلاويك على راحتك');
+        setVoiceUiState('listening', hasTxt ? 'كمّل كلامك... أو اضغط الدائرة للإنهاء الفوري' : 'أسمعك الآن... يتوقف تلقائياً من تسكت أو بضغطتك');
       } else if (st === 'countdown') {
         if (!voiceTimerInterval) startVoiceTimer();
-        setVoiceUiState('countdown', 'اسكت ثانيتين للتحليل وعرض الأصناف — أو كمّل كلامك');
-        startSilenceBarAnim();
+        setVoiceUiState('countdown', 'يتوقف تلقائياً بعد لحظة — أو اضغط الدائرة الآن');
+        startSilenceBarAnim(1.75);
       } else if (st === 'recording_ai') {
         hideSilenceBarAnim();
-        startVoiceTimer();
-        setVoiceUiState('recording_ai', 'أسجّل صوتك لـ Gemini AI... اضغط الحمراء من تخلص');
+        if (!voiceTimerInterval) startVoiceTimer();
+        setVoiceUiState('recording_ai', 'أسجّل صوتك... يتوقف تلقائياً من تسكت أو اضغط الحمراء');
+      } else if (st === 'countdown_ai') {
+        if (!voiceTimerInterval) startVoiceTimer();
+        setVoiceUiState('countdown_ai', 'جاري الإنهاء التلقائي — كمّل كلامك أو اضغط الآن');
+        startSilenceBarAnim(1.2);
       } else if (st === 'processing') {
         hideSilenceBarAnim();
         stopVoiceTimer();
+        resetSpectrum();
         setVoiceUiState('processing', '⚡ جاري التحليل وتجهيز الأصناف للمراجعة...');
       }
     };
-    window.onNativeVoiceRms = function(level) { animateVoiceSpectrum(Math.max(0.08, Math.min(1, Number(level) || 0.1))); };
+    window.onNativeVoiceRms = function(level) { pushVoiceLevel(Math.max(0.06, Math.min(1, Number(level) || 0.08))); };
     window.onNativeVoicePartial = function(partial) {
       if (partial) {
         document.getElementById('voiceTranscriptInput').value = partial;
@@ -3587,12 +3613,15 @@ ${incCats}
     window.onNativeVoiceError = function(msg) { cancelVoiceAutoCommit(); hideSilenceBarAnim(); stopVoiceTimer(); resetSpectrum(); setVoiceUiState('idle', msg || 'توقف التسجيل'); };
 
     window.handleAndroidBack = function() {
+      const catEl = document.getElementById('catSheet');
+      if (catEl && catEl.classList.contains('open')) { closeCategoryStudioSheet(); return true; }
       const bub = document.getElementById('quickBubbleOverlay');
       if (bub && bub.classList.contains('open')) { closeQuickBubblePop(); return true; }
-      const openSheetEl = document.querySelector('.sheet-backdrop.open');
-      if (openSheetEl) {
-        if (openSheetEl.id === 'voiceSheet') closeVoiceStudio();
-        else openSheetEl.classList.remove('open');
+      const openSheets = document.querySelectorAll('.sheet-backdrop.open');
+      if (openSheets.length) {
+        const topSheet = openSheets[openSheets.length - 1];
+        if (topSheet.id === 'voiceSheet') closeVoiceStudio();
+        else topSheet.classList.remove('open');
         return true;
       }
       if (activeTab !== 'home') { switchTab('home'); return true; }
@@ -3657,9 +3686,9 @@ ${incCats}
           document.getElementById('voiceTranscriptInput').value = t.trim();
           livePreviewVoiceParse();
           clearTimeout(webSilenceTimer);
-          setVoiceUiState('countdown', 'اسكت ثانيتين للتحليل وعرض الأصناف — أو كمّل كلامك');
-          startSilenceBarAnim();
-          webSilenceTimer = setTimeout(() => { try { speechRec && speechRec.stop(); } catch {} }, 2100);
+          setVoiceUiState('countdown', 'يتوقف تلقائياً بعد لحظة — أو اضغط الدائرة الآن');
+          startSilenceBarAnim(1.75);
+          webSilenceTimer = setTimeout(() => { try { speechRec && speechRec.stop(); } catch {} }, 1850);
         };
         speechRec.onerror = () => { clearTimeout(webSilenceTimer); hideSilenceBarAnim(); stopVoiceTimer(); resetSpectrum(); setVoiceUiState('idle', 'اكتب كلامك أو اضغط الأمثلة بالأسفل'); };
         speechRec.onend = () => {
@@ -3674,7 +3703,10 @@ ${incCats}
 
     function onStudioOrbTap() {
       haptic(24);
-      if (voiceActiveState === 'recording_ai') { window.QalAndroid && window.QalAndroid.stopAudioRecording && window.QalAndroid.stopAudioRecording(); return; }
+      if (voiceActiveState === 'recording_ai' || voiceActiveState === 'countdown_ai') {
+        window.QalAndroid && window.QalAndroid.stopAudioRecording && window.QalAndroid.stopAudioRecording();
+        return;
+      }
       if (voiceActiveState === 'listening' || voiceActiveState === 'countdown') {
         if (window.QalAndroid && window.QalAndroid.stopHeadlessSpeech) window.QalAndroid.stopHeadlessSpeech();
         else if (speechRec) try { speechRec.stop(); } catch {}
@@ -3687,11 +3719,14 @@ ${incCats}
       voiceActiveState = st;
       const orb = document.getElementById('voiceStudioOrbBtn'), pill = document.getElementById('voiceLiveStatePill'), icon = document.getElementById('studioOrbIcon');
       document.getElementById('voiceStatusLabel').textContent = label;
-      const isActive = st === 'listening' || st === 'recording_ai' || st === 'countdown';
+      const isActive = st === 'listening' || st === 'recording_ai' || st === 'countdown' || st === 'countdown_ai';
+      const isCounting = st === 'countdown' || st === 'countdown_ai';
       orb.classList.toggle('recording', isActive);
-      document.querySelectorAll('#voiceSpectrum .spec-bar').forEach(b => b.classList.toggle('rec-color', isActive));
-      if (st === 'countdown') {
-        pill.textContent = '⏳ يحلل بعد لحظة...';
+      const bars = getCachedVoiceBars();
+      for (let i = 0; i < bars.length; i++) bars[i].classList.toggle('rec-color', isActive);
+      if (isActive) ensureVoiceAnimLoop();
+      if (isCounting) {
+        pill.textContent = '⏳ يتوقف تلقائياً...';
         pill.style.background = 'rgba(16,185,129,0.22)'; pill.style.color = '#6ee7b7';
         icon.innerHTML = `<polyline points="20 6 9 17 4 12" stroke="#fff" stroke-width="3" fill="none"/>`;
       } else if (isActive) {
@@ -3707,19 +3742,60 @@ ${incCats}
       }
     }
 
+    // 60fps GPU-composited voice spectrum & orb animator (ZERO layout reflow!)
     let fakeWaveTimer = null;
-    function startFakeSpectrumWave() { clearInterval(fakeWaveTimer); fakeWaveTimer = setInterval(() => { if (voiceActiveState !== 'listening' && voiceActiveState !== 'countdown') { clearInterval(fakeWaveTimer); return; } animateVoiceSpectrum(0.25 + Math.random() * 0.65); }, 90); }
-    function animateVoiceSpectrum(level) {
-      const bars = document.querySelectorAll('#voiceSpectrum .spec-bar'), mid = Math.floor(bars.length / 2);
-      bars.forEach((b, i) => { const dist = 1 - (Math.abs(i - mid) / (mid + 1)) * 0.65; b.style.height = Math.max(8, Math.min(42, Math.round(level * 40 * dist * (0.72 + Math.random() * 0.56)))) + 'px'; });
-      document.getElementById('voiceStudioOrbBtn').style.transform = `scale(${1 + level * 0.1})`;
-      document.getElementById('voiceHalo1').style.transform = `scale(${1 + level * 0.35})`;
-      document.getElementById('voiceHalo2').style.transform = `scale(${1 + level * 0.45})`;
+    let voiceAnimRafId = null;
+    let targetVoiceLevel = 0.08;
+    let smoothVoiceLevel = 0.08;
+    let cachedVoiceBars = null, cachedVoiceOrb = null, cachedVoiceHalo1 = null, cachedVoiceHalo2 = null;
+    function getCachedVoiceBars() {
+      if (!cachedVoiceBars) cachedVoiceBars = Array.from(document.querySelectorAll('#voiceSpectrum .spec-bar'));
+      if (!cachedVoiceOrb) cachedVoiceOrb = document.getElementById('voiceStudioOrbBtn');
+      if (!cachedVoiceHalo1) cachedVoiceHalo1 = document.getElementById('voiceHalo1');
+      if (!cachedVoiceHalo2) cachedVoiceHalo2 = document.getElementById('voiceHalo2');
+      return cachedVoiceBars;
     }
+    function pushVoiceLevel(level) {
+      targetVoiceLevel = level;
+      ensureVoiceAnimLoop();
+    }
+    function ensureVoiceAnimLoop() {
+      if (voiceAnimRafId !== null || typeof requestAnimationFrame !== 'function') return;
+      const tick = (ts) => {
+        const isLive = voiceActiveState === 'listening' || voiceActiveState === 'recording_ai' || voiceActiveState === 'countdown' || voiceActiveState === 'countdown_ai';
+        if (!isLive) { voiceAnimRafId = null; return; }
+        smoothVoiceLevel += (targetVoiceLevel - smoothVoiceLevel) * 0.24;
+        targetVoiceLevel = Math.max(0.08, targetVoiceLevel * 0.96);
+        const bars = getCachedVoiceBars();
+        const mid = (bars.length - 1) / 2;
+        const phase = ts * 0.009;
+        for (let i = 0; i < bars.length; i++) {
+          const dist = 1 - (Math.abs(i - mid) / (mid + 1)) * 0.58;
+          const wave = 0.72 + 0.28 * Math.sin(phase + i * 0.72);
+          const sy = Math.max(0.22, Math.min(1.05, 0.22 + smoothVoiceLevel * 0.86 * dist * wave));
+          bars[i].style.transform = `scaleY(${sy.toFixed(3)})`;
+        }
+        const lvl = smoothVoiceLevel;
+        if (cachedVoiceOrb) cachedVoiceOrb.style.transform = `translate3d(0,0,0) scale(${(1 + lvl * 0.09).toFixed(3)})`;
+        if (cachedVoiceHalo1) cachedVoiceHalo1.style.transform = `translate3d(0,0,0) scale(${(1 + lvl * 0.28).toFixed(3)})`;
+        if (cachedVoiceHalo2) cachedVoiceHalo2.style.transform = `translate3d(0,0,0) scale(${(1 + lvl * 0.36).toFixed(3)})`;
+        voiceAnimRafId = requestAnimationFrame(tick);
+      };
+      voiceAnimRafId = requestAnimationFrame(tick);
+    }
+    function startFakeSpectrumWave() { clearInterval(fakeWaveTimer); fakeWaveTimer = setInterval(() => { if (voiceActiveState !== 'listening' && voiceActiveState !== 'countdown') { clearInterval(fakeWaveTimer); return; } pushVoiceLevel(0.25 + Math.random() * 0.65); }, 110); }
+    function animateVoiceSpectrum(level) { pushVoiceLevel(level); }
     function resetSpectrum() {
       clearInterval(fakeWaveTimer);
-      document.querySelectorAll('#voiceSpectrum .spec-bar').forEach(b => b.style.height = '10px');
-      ['voiceStudioOrbBtn', 'voiceHalo1', 'voiceHalo2'].forEach(id => { const el = document.getElementById(id); if (el) el.style.transform = 'scale(1)'; });
+      if (voiceAnimRafId !== null && typeof cancelAnimationFrame === 'function') { cancelAnimationFrame(voiceAnimRafId); }
+      voiceAnimRafId = null;
+      targetVoiceLevel = 0.08;
+      smoothVoiceLevel = 0.08;
+      const bars = getCachedVoiceBars();
+      for (let i = 0; i < bars.length; i++) bars[i].style.transform = 'scaleY(0.24)';
+      if (cachedVoiceOrb) cachedVoiceOrb.style.transform = 'translate3d(0,0,0) scale(1)';
+      if (cachedVoiceHalo1) cachedVoiceHalo1.style.transform = 'translate3d(0,0,0) scale(1)';
+      if (cachedVoiceHalo2) cachedVoiceHalo2.style.transform = 'translate3d(0,0,0) scale(1)';
     }
     function startVoiceTimer() { stopVoiceTimer(); voiceSeconds = 0; document.getElementById('voiceTimerText').textContent = '00:00'; voiceTimerInterval = setInterval(() => { voiceSeconds++; document.getElementById('voiceTimerText').textContent = `${String(Math.floor(voiceSeconds/60)).padStart(2,'0')}:${String(voiceSeconds%60).padStart(2,'0')}`; }, 1000); }
     function stopVoiceTimer() { clearInterval(voiceTimerInterval); voiceTimerInterval = null; }
@@ -3752,6 +3828,10 @@ ${incCats}
       } else if (field === 'desc') {
         item.desc = val;
       } else if (field === 'categoryId') {
+        if (val === '__ADD_NEW__') {
+          openQuickAddCategoryAndReturn({ source: 'voice', idx, type: item.type === 'income' ? 'income' : 'expense', seedKeyword: (item.desc || '').trim() });
+          return;
+        }
         item.categoryId = val;
         item.matched = true;
         renderVoicePreviewCards();
@@ -3816,6 +3896,7 @@ ${incCats}
           <div class="flex items-center gap-2">
             <select onchange="updateVoiceDraftField(${idx}, 'categoryId', this.value)" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl text-xs font-black border" style="background:var(--bg-surface-2);border-color:var(--border-soft);color:${isInc ? '#34d399' : '#38bdf8'};outline:none;">
               ${poolCats.map(c => `<option value="${c.id}" ${c.id === item.categoryId ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
+              <option value="__ADD_NEW__">＋ إضافة قسم جديد...</option>
             </select>
             <div class="flex items-center gap-1 shrink-0">
               <input type="number" value="${item.amount}" oninput="updateVoiceDraftField(${idx}, 'amount', this.value)" class="px-2 py-1.5 rounded-xl text-sm font-black tabular-nums text-center border ${isInc ? 'text-emerald-400' : 'text-rose-400'}" style="width:94px;background:var(--bg-surface-2);border-color:var(--border-soft);outline:none;" />
@@ -5024,7 +5105,7 @@ ${incCats}
       wrap.innerHTML = cats.map(c => {
         const a = manualSelectedCat === c.id;
         return `<button type="button" ${a ? 'id="manualCatChipActive"' : ''} onclick="selectManualCategory('${c.id}')" class="manual-cat-chip" style="background:${a ? accentBg : 'var(--bg-surface)'};border-color:${a ? accent : 'var(--border-soft)'};">${renderIconBadge(c, 26)}<span>${escapeHtml(c.name)}</span></button>`;
-      }).join('');
+      }).join('') + `<button type="button" onclick="openQuickAddCategoryAndReturn({ source: 'manual', type: manualType, seedKeyword: (document.getElementById('manualDesc')?.value || '').trim() })" class="manual-cat-chip" style="background:rgba(14,165,233,0.12);border-color:rgba(14,165,233,0.45);color:#38bdf8;"><span>＋ إضافة قسم</span></button>`;
       if (scrollToSelected) {
         const activeChip = document.getElementById('manualCatChipActive');
         if (activeChip && activeChip.scrollIntoView) {
@@ -5142,8 +5223,32 @@ ${incCats}
     // ==================== 160-ICON DUOTONE VECTOR CATEGORY STUDIO ====================
     let studioUserPickedIcon = false;
     let studioIconSearchQuery = '';
+    let pendingCategoryReturn = null;
 
-    function openCategoryStudio(catId = null, defaultType = 'expense') {
+    function openQuickAddCategoryAndReturn(ctx) {
+      pendingCategoryReturn = ctx || null;
+      openCategoryStudio(null, (ctx && ctx.type) || 'expense', true);
+      if (ctx && ctx.seedKeyword) {
+        const kwEl = document.getElementById('newCatKeywords');
+        if (kwEl) kwEl.value = ctx.seedKeyword;
+      }
+      const titleEl = document.getElementById('catStudioTitle');
+      if (titleEl) titleEl.textContent = 'قسم جديد — والعودة فوراً';
+    }
+
+    function closeCategoryStudioSheet() {
+      const ret = pendingCategoryReturn;
+      pendingCategoryReturn = null;
+      closeSheet('catSheet');
+      if (ret) {
+        if (ret.source === 'voice') renderVoicePreviewCards();
+        else if (ret.source === 'receipt') renderReceiptResults();
+        else if (ret.source === 'manual') renderManualCatPicker(true);
+      }
+    }
+
+    function openCategoryStudio(catId = null, defaultType = 'expense', keepReturnCtx = false) {
+      if (!keepReturnCtx) pendingCategoryReturn = null;
       haptic(16);
       const existing = catId ? state.categories.find(c => c.id === catId) : null;
       document.getElementById('editCatId').value = existing ? existing.id : '';
@@ -5274,6 +5379,7 @@ ${incCats}
       const limitIQD = studioCatType === 'income' ? 0 : (parseFloat(document.getElementById('newCatLimit').value) || 0);
       const editId = document.getElementById('editCatId').value;
       const cleanIcon = resolveVectorIconKey(studioIcon);
+      let savedCatId = editId;
 
       if (editId) {
         const idx = state.categories.findIndex(c => c.id === editId);
@@ -5291,8 +5397,9 @@ ${incCats}
         showToast(`تم تحديث قسم «${name}» ✓`, false);
       } else {
         const prefix = studioCatType === 'income' ? 'inc_' : 'cat_';
+        savedCatId = prefix + Date.now();
         state.categories.push({
-          id: prefix + Date.now(),
+          id: savedCatId,
           type: studioCatType,
           name,
           icon: cleanIcon,
@@ -5301,9 +5408,29 @@ ${incCats}
           keywords: Array.from(new Set([name, ...keywords]))
         });
         activeCatTab = studioCatType;
-        showToast(`تمت إضافة قسم «${name}» ✓`, false);
+        showToast(`تمت إضافة قسم «${name}» واختياره ✓`, false);
       }
+
+      const ret = pendingCategoryReturn;
+      pendingCategoryReturn = null;
       haptic(22); saveState(); renderAll(); closeSheet('catSheet');
+
+      if (ret && savedCatId) {
+        if (ret.source === 'voice' && parsedVoiceDrafts[ret.idx]) {
+          parsedVoiceDrafts[ret.idx].categoryId = savedCatId;
+          parsedVoiceDrafts[ret.idx].matched = true;
+          renderVoicePreviewCards();
+        } else if (ret.source === 'manual') {
+          manualSelectedCat = savedCatId;
+          manualUserPickedCat = true;
+          hideManualSuggestionBar();
+          document.getElementById('manualSmartBadge').textContent = `✓ تم اختيار: ${name}`;
+          renderManualCatPicker(true);
+        } else if (ret.source === 'receipt' && receiptData && receiptData.items[ret.idx]) {
+          receiptData.items[ret.idx].categoryId = savedCatId;
+          renderReceiptResults();
+        }
+      }
     }
 
     function deleteEditingCategory() {
