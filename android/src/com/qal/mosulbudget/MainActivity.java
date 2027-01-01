@@ -236,7 +236,7 @@ public class MainActivity extends Activity {
 
     // ==================== 1. HEADLESS SPEECH RECOGNIZER ====================
     private void startHeadlessSpeechInternal() {
-        stopHeadlessSpeechInternal();
+        destroySpeechRecognizer();
         if (!SpeechRecognizer.isRecognitionAvailable(this)) {
             evalJs("window.onNativeVoiceError && window.onNativeVoiceError('خدمة التعرّف الصوتي غير مفعّلة — فعّل صوت Gemini الذكي من الإعدادات');");
             return;
@@ -298,8 +298,8 @@ public class MainActivity extends Activity {
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "ar-IQ");
         intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
         intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5);
-        intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 4200L);
-        intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 3500L);
+        intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 4500L);
+        intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 3800L);
         intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 5000L);
 
         try {

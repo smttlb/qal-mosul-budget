@@ -64,6 +64,18 @@
       min-height: 100vh;
       -webkit-font-smoothing: antialiased;
     }
+    button { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    .suggest-cat-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 10px; border-radius: 16px; margin-bottom: 8px;
+      background: linear-gradient(135deg, rgba(14,165,233,0.16), rgba(16,185,129,0.14));
+      border: 1.5px solid rgba(56,189,248,0.42);
+      animation: suggestPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+    @keyframes suggestPop {
+      0% { opacity: 0; transform: translateY(6px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
 
     /* ==================== UTILITY CLASSES (100% OFFLINE) ==================== */
     .hidden { display: none !important; }
@@ -1155,10 +1167,10 @@
       <div id="voiceParsePreview" class="hidden mb-3 space-y-2"></div>
 
       <div class="flex flex-wrap gap-1.5 mb-3">
-        <button onclick="fillMoslawiDemo('نزل راتبي مليون ونص')" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border cursor-pointer text-emerald-400" style="background:rgba(16,185,129,0.12);border-color:rgba(16,185,129,0.3);">💼 نزل راتبي مليون ونص</button>
+        <button onclick="fillMoslawiDemo('كهرباء 4000 دينار بنزين 50,000')" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border cursor-pointer text-sky-400" style="background:rgba(14,165,233,0.12);border-color:rgba(14,165,233,0.3);">كهرباء 4000 بنزين 50,000</button>
+        <button onclick="fillMoslawiDemo('نزل راتبي مليون ونص')" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border cursor-pointer text-emerald-400" style="background:rgba(16,185,129,0.12);border-color:rgba(16,185,129,0.3);">نزل راتبي مليون ونص</button>
         <button onclick="fillMoslawiDemo('صغفت خمستالاف أكل وشغب')" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border cursor-pointer" style="background:var(--bg-surface);border-color:var(--border-soft);color:var(--text-main);">صغفت خمستالاف أكل وشغب</button>
         <button onclick="fillMoslawiDemo('اخذت تايت وزاهي بـ 8 آلاف')" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border cursor-pointer" style="background:var(--bg-surface);border-color:var(--border-soft);color:var(--text-main);">تايت وزاهي 8 آلاف</button>
-        <button onclick="fillMoslawiDemo('شتغيت شاحن وسماعة بـ 25 دولار')" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border cursor-pointer" style="background:var(--bg-surface);border-color:var(--border-soft);color:var(--text-main);">شاحن 25 دولار</button>
         <button onclick="fillMoslawiDemo('ديّنت مصطفى نص ورقة')" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border cursor-pointer" style="background:var(--bg-surface);border-color:var(--border-soft);color:var(--text-main);">ديّنت مصطفى نص ورقة</button>
       </div>
 
@@ -1231,7 +1243,7 @@
       <!-- Smart Description Row -->
       <div class="flex items-center gap-2 mb-2.5">
         <div class="relative flex-1">
-          <input id="manualDesc" type="text" class="qal-input text-sm font-bold" placeholder="الوصف (esp32، بورد رافع، غداء...)" onfocus="hideManualCalcPad()" oninput="autoSuggestManualCategory()" onkeydown="if(event.key==='Enter'){ this.blur(); showManualCalcPad(); }" />
+          <input id="manualDesc" type="text" class="qal-input text-sm font-bold" placeholder="الوصف (غاز، esp32، بنزين، غداء...)" onfocus="hideManualCalcPad()" oninput="autoSuggestManualCategory()" onkeydown="if(event.key==='Enter'){ this.blur(); showManualCalcPad(); }" />
         </div>
         <button type="button" onclick="closeSheet('manualSheet'); openQuickBubblePop(manualType);" class="w-11 h-11 rounded-2xl border cursor-pointer flex items-center justify-center text-amber-400 shrink-0" style="background:var(--bg-surface);border-color:var(--border-strong);" title="كتابة جملة سريعة">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
@@ -1240,6 +1252,9 @@
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
         </button>
       </div>
+
+      <!-- Smart New Category Suggestion Banner (auto-appears for new/unmatched items!) -->
+      <div id="manualSuggestCatBar" class="hidden"></div>
 
       <!-- Horizontal Smart Category Picker Strip -->
       <div class="mb-2.5">
@@ -1425,7 +1440,7 @@
 
   <script>
     const APP_NAME = 'جيبي';
-    const APP_VERSION = 'v4.0';
+    const APP_VERSION = 'v4.1';
     const APP_AUTHOR = 'تصميم وإعداد سيف محي الدين';
 
     // ==================== 12 VIBRANT GRADIENT COLOR PALETTES ====================
@@ -2014,14 +2029,14 @@
         'pharmacy', 'medicine', 'drug', 'panadol', 'aspirin', 'ibuprofen', 'augmentin', 'vitamin', 'omega', 'zinc', 'protein', 'creatine', 'doctor', 'clinic', 'hospital', 'dental', 'dentist', 'lab', 'xray', 'mri', 'gym', 'health', 'syrup', 'cream', 'ointment'
       ],
       transport: [
-        'كروة', 'كروه', 'تكسي', 'تاكسي', 'كريم', 'بلي', 'اوبر', 'توصيل', 'دليفري', 'نقل', 'باص', 'كوستر', 'كراج', 'بارك', 'موقف',
-        'بنزين', 'بانزين', 'كاز', 'وقود', 'دهن محرك', 'تبديل دهن', 'فلتر', 'سيارة', 'تاير', 'اطار', 'بنشر', 'غسل سيارة', 'فيتر', 'ميكانيكي', 'كهربائي سيارات', 'حداد', 'صبغ سيارة', 'قطع غيار', 'سبير', 'بلكات', 'بريك', 'دسكات', 'بطارية سيارة', 'راديتر', 'سلف', 'داينمو', 'كربريتر', 'فيول بمب', 'سفر', 'تذكرة طيران', 'طيارة', 'فيزا', 'جواز',
-        'taxi', 'uber', 'careem', 'bely', 'delivery', 'fuel', 'petrol', 'gas', 'car', 'oil', 'tire', 'mechanic', 'carwash', 'parking', 'flight', 'ticket', 'bus', 'transport'
+        'كروة', 'كروه', 'تكسي', 'تاكسي', 'كريم', 'بلي', 'اوبر', 'توصيل', 'دليفري', 'نقل', 'مواصلات', 'باص', 'كوستر', 'كراج', 'بارك', 'موقف',
+        'بنزين', 'بانزين', 'كاز', 'وقود', 'دهن', 'دهن محرك', 'تبديل دهن', 'فلتر', 'سيار', 'سيارة', 'سيارات', 'تاير', 'تايرات', 'تواير', 'اطار', 'بنشر', 'غسل سيارة', 'غسل', 'فيتر', 'ميكانيكي', 'كهربائي سيارات', 'كهرباء سيارة', 'سيار كهرب', 'تصليح سيارة', 'حداد', 'صبغ سيارة', 'قطع غيار', 'سبير', 'بلكات', 'بريك', 'بريكات', 'دسكات', 'بطارية سيارة', 'راديتر', 'سلف', 'داينمو', 'كربريتر', 'فيول بمب', 'صدر', 'دبل', 'دراجة', 'ماطور سيارة', 'سفر', 'تذكرة طيران', 'طيارة', 'فيزا', 'جواز',
+        'taxi', 'uber', 'careem', 'bely', 'delivery', 'fuel', 'petrol', 'gasoline', 'car', 'oil', 'tire', 'mechanic', 'carwash', 'parking', 'flight', 'ticket', 'bus', 'transport'
       ],
       bills: [
-        'مولدة', 'امبير', 'أمبير', 'امبيرات', 'أمبيرات', 'كهرباء', 'وطنية', 'ماء', 'ايجار', 'إيجار', 'انترنت', 'نت', 'فايبر', 'ايرثلنك', 'اشتراك', 'فاتورة', 'قسط', 'اقساط', 'أقساط', 'تأمين', 'ضريبة', 'رسوم',
-        'رصيد', 'كارت رصيد', 'شحن رصيد', 'زين', 'اسيا', 'آسيا', 'اسياسيل', 'كورك', 'قنينة غاز', 'غاز طبخ', 'اسطوانة غاز', 'استضافة', 'دومين', 'سيرفر',
-        'netflix', 'spotify', 'youtube', 'icloud', 'chatgpt', 'openai', 'claude', 'gemini', 'aws', 'hosting', 'domain', 'vpn', 'zain', 'asiacell', 'korek', 'earthlink', 'playstation', 'psn', 'xbox', 'steam', 'pubg', 'internet', 'electricity', 'rent', 'bill', 'subscription'
+        'مولدة', 'مولد', 'ابو المولدة', 'امبير', 'أمبير', 'امبيرات', 'أمبيرات', 'كهرباء', 'كهرب', 'كهربائي', 'وطنية', 'ماء', 'مي', 'ماي', 'ايجار', 'إيجار', 'بلدية', 'انترنت', 'انترنيت', 'نت', 'فايبر', 'ايرثلنك', 'اشتراك', 'فاتورة', 'فواتير', 'قسط', 'اقساط', 'أقساط', 'تأمين', 'ضريبة', 'رسوم',
+        'رصيد', 'كارت', 'كارت رصيد', 'شحن رصيد', 'زين', 'اسيا', 'آسيا', 'اسياسيل', 'كورك', 'غاز', 'قنينة', 'قنينة غاز', 'دبة غاز', 'غاز طبخ', 'اسطوانة غاز', 'استضافة', 'دومين', 'سيرفر',
+        'netflix', 'spotify', 'youtube', 'icloud', 'chatgpt', 'openai', 'claude', 'gemini', 'aws', 'hosting', 'domain', 'vpn', 'zain', 'asiacell', 'korek', 'earthlink', 'playstation', 'psn', 'xbox', 'steam', 'pubg', 'internet', 'electricity', 'rent', 'bill', 'subscription', 'gas'
       ],
       shopping: [
         'ملابس', 'قميص', 'تيشيرت', 'بنطلون', 'جينز', 'سترة', 'جاكيت', 'حذاء', 'بوط', 'صندل', 'شحاطة', 'جوارب', 'عطر', 'عطور', 'مكياج', 'سيروم', 'حلاق', 'حلاقة', 'صالون',
@@ -2036,11 +2051,101 @@
       inc_refund: ['تحويل', 'حولولي', 'رجعولي', 'غجعولي', 'استرجاع', 'قبضت', 'استلمت', 'اجاني', 'حوالة', 'زين كاش', 'كي كارد', 'ماستر كارد', 'سلفة', 'refund', 'transfer', 'zaincash', 'mastercard']
     };
 
+    // Smart Templates for Suggesting Brand-New Categories when user enters something new!
+    const NEW_CATEGORY_TEMPLATES = [
+      { name: 'صيانة البيت', icon: 'wrench', colorId: 'amber', type: 'expense', triggers: ['سباكة', 'سباك', 'بوري', 'حنفية', 'نجار', 'نجارة', 'بناء', 'اسمنت', 'صبغ', 'دهان', 'ترميم', 'صيانة بيت', 'قفل', 'مفتاح', 'مكيف', 'سبلت', 'غسالة', 'ثلاجة', 'تصليح'] },
+      { name: 'حيوانات أليفة', icon: 'heart', colorId: 'emerald', type: 'expense', triggers: ['قطة', 'قطط', 'بزونة', 'كلب', 'طيور', 'عصفور', 'بلبل', 'حمام', 'سمك زينة', 'حوض سمك', 'علف', 'رمل قطط', 'بيطري', 'pet', 'cat', 'dog', 'bird'] },
+      { name: 'التعليم والدراسة', icon: 'grad', colorId: 'indigo', type: 'expense', triggers: ['جامعة', 'كلية', 'مدرسة', 'قسط مدرسة', 'دورة', 'كورس', 'معهد', 'استاذ', 'مدرس', 'ملزمة', 'ملازم', 'استنساخ', 'طباعة', 'رسوم جامعية', 'course', 'study', 'school', 'tuition'] },
+      { name: 'الرياضة واللياقة', icon: 'dumbbell', colorId: 'teal', type: 'expense', triggers: ['سباحة', 'مسبح', 'ملعب', 'طوبة', 'كرة', 'تنس', 'بادل', 'ملاكمة', 'كاراتيه', 'لياقة', 'ركض', 'sport', 'football', 'swim', 'padel'] },
+      { name: 'الحديقة والزراعة', icon: 'leaf', colorId: 'emerald', type: 'expense', triggers: ['زراعة', 'نبات', 'نباتات', 'شتلة', 'شتلات', 'سماد', 'بذور', 'اصيص', 'سندانه', 'حديقة', 'عشب', 'شجرة', 'garden', 'plant'] },
+      { name: 'الأطفال والعائلة', icon: 'star', colorId: 'pink', type: 'expense', triggers: ['طفل', 'اطفال', 'روضة', 'حضانة', 'حليب اطفال', 'عربانة', 'سرير طفل', 'مصروف اطفال', 'ملاهي', 'مدينة العاب', 'kids', 'baby'] },
+      { name: 'الصدقة والخير', icon: 'heart', colorId: 'rose', type: 'expense', triggers: ['صدقة', 'تبرع', 'زكاة', 'خمس', 'مساعدة', 'فقير', 'يتيم', 'خيري', 'ثواب', 'charity', 'donation'] },
+      { name: 'المقاهي والترفيه', icon: 'gamepad', colorId: 'purple', type: 'expense', triggers: ['سينما', 'فيلم', 'بليارد', 'بولنك', 'تخييم', 'رحلة', 'سفرة', 'مصيف', 'فندق', 'شاليه', 'مزرعة', 'بلايستيشن', 'مقهى', 'cinema', 'camping', 'hotel'] },
+      { name: 'الخياطة والأقمشة', icon: 'scissors', colorId: 'violet', type: 'expense', triggers: ['خياط', 'خياطة', 'قماش', 'اقمشة', 'تفصيل', 'تعديل ملابس', 'خيوط', 'سحاب', 'ازرار', 'tailor', 'fabric'] },
+      { name: 'الهدايا والمناسبات', icon: 'gift', colorId: 'pink', type: 'expense', triggers: ['عرس', 'زواج', 'حفلة', 'عيد ميلاد', 'مناسبة', 'نقوط', 'مباركة', 'تخرج', 'باقة ورد', 'wedding', 'party', 'birthday'] },
+      { name: 'التصوير والإنتاج', icon: 'camera', colorId: 'sky', type: 'expense', triggers: ['تصوير', 'ستوديو', 'عدسة', 'ترايبود', 'اضاءة تصوير', 'مونتاج', 'فيديو', 'photo', 'lens', 'tripod'] },
+      { name: 'معاملات حكومية', icon: 'shield', colorId: 'slate', type: 'expense', triggers: ['طابع', 'معاملة', 'محامي', 'كاتب عدل', 'توثيق', 'جنسية', 'بطاقة موحدة', 'جواز سفر', 'اجازة سوق', 'مرور', 'غرامة', 'دائرة'] },
+      { name: 'استثمار وأسهم', icon: 'trending', colorId: 'emerald', type: 'income', triggers: ['اسهم', 'تداول', 'فوركس', 'كريبتو', 'بيتكوين', 'ذهب', 'استثمار', 'عائد', 'ارباح اسهم', 'crypto', 'stock', 'gold', 'invest'] },
+      { name: 'إيجار عقار', icon: 'home', colorId: 'teal', type: 'income', triggers: ['ايجار محل', 'ايجار بيت', 'ايجار شقة', 'مستأجر', 'عقار', 'rent income'] }
+    ];
+
+    const FALLBACK_NEW_CAT_ICONS = ['star', 'box', 'gem', 'flame', 'bag', 'wrench', 'leaf', 'book', 'music', 'camera'];
+    const FALLBACK_NEW_CAT_COLORS = ['sky', 'indigo', 'purple', 'teal', 'amber', 'pink', 'orange', 'emerald'];
+
+    function stripArabicAl(word) {
+      if (!word) return '';
+      return word.length >= 4 && word.startsWith('ال') ? word.slice(2) : word;
+    }
+
+    function suggestNewCategoryForText(rawText, targetType = 'expense') {
+      const cleaned = cleanDescription(String(rawText || '').trim());
+      if (!cleaned || cleaned.length < 2) return null;
+      const norm = normalizeArabic(cleaned);
+      const normNoAl = norm.split(/\s+/).map(stripArabicAl).join(' ');
+      const existingNames = new Set(state.categories.map(c => normalizeArabic(c.name)));
+
+      // 1. Check curated smart templates
+      for (const tpl of NEW_CATEGORY_TEMPLATES) {
+        if (tpl.type !== targetType) continue;
+        if (existingNames.has(normalizeArabic(tpl.name))) continue;
+        for (const trig of tpl.triggers) {
+          const tn = normalizeArabic(trig);
+          if (norm.includes(tn) || normNoAl.includes(tn)) {
+            const extraKw = cleaned.split(/\s+/).filter(w => w.length >= 2 && !/^\d+$/.test(w)).slice(0, 3);
+            return {
+              name: tpl.name,
+              icon: tpl.icon,
+              colorId: tpl.colorId,
+              type: targetType,
+              keywords: Array.from(new Set([tpl.name, ...extraKw, ...tpl.triggers.slice(0, 5)]))
+            };
+          }
+        }
+      }
+
+      // 2. Build a clean dynamic category name directly from the user's new item
+      const words = cleaned.replace(/[0-9٠-٩.,+\-*/×÷$]+/g, ' ').trim().split(/\s+/).filter(w => w.length >= 2 && !LEARN_STOP_WORDS.has(normalizeArabic(w)));
+      if (!words.length) return null;
+      const suggestedName = words.slice(0, 2).join(' ');
+      if (suggestedName.length < 2 || existingNames.has(normalizeArabic(suggestedName))) return null;
+      let hash = 0;
+      for (let i = 0; i < suggestedName.length; i++) hash = ((hash << 5) - hash) + suggestedName.charCodeAt(i);
+      const idx = Math.abs(hash);
+      return {
+        name: suggestedName,
+        icon: targetType === 'income' ? 'coins' : FALLBACK_NEW_CAT_ICONS[idx % FALLBACK_NEW_CAT_ICONS.length],
+        colorId: targetType === 'income' ? 'emerald' : FALLBACK_NEW_CAT_COLORS[idx % FALLBACK_NEW_CAT_COLORS.length],
+        type: targetType,
+        keywords: Array.from(new Set([suggestedName, ...words]))
+      };
+    }
+
+    function createSuggestedCategory(suggestion) {
+      if (!suggestion || !suggestion.name) return null;
+      const existing = state.categories.find(c => normalizeArabic(c.name) === normalizeArabic(suggestion.name) && (c.type || 'expense') === suggestion.type);
+      if (existing) return existing;
+      const prefix = suggestion.type === 'income' ? 'inc_' : 'cat_';
+      const newCat = {
+        id: prefix + Date.now() + Math.random().toString(36).slice(2, 4),
+        type: suggestion.type || 'expense',
+        name: suggestion.name,
+        icon: resolveVectorIconKey(suggestion.icon || 'star'),
+        colorId: suggestion.colorId || 'sky',
+        limitIQD: 0,
+        keywords: Array.from(new Set([suggestion.name, ...(suggestion.keywords || [])]))
+      };
+      state.categories.push(newCat);
+      learnPhraseForCategory(suggestion.name, newCat.id);
+      for (const kw of (suggestion.keywords || []).slice(0, 4)) learnPhraseForCategory(kw, newCat.id);
+      saveState();
+      return newCat;
+    }
+
     // Technical Regex Patterns (catches ANY IC part number, voltage/current spec, medical dose, etc.!)
     const SMART_DOMAIN_PATTERNS = [
       {
         catId: 'electronics',
-        rx: /\b(esp\d+|stm\d+|atmega\d*|attiny\d*|pic\d+|lm\d{3,4}|xl\d{3,4}|mt\d{3,4}|tp\d{3,4}|ne555|ch340|cp210\d?|ft232|ams1117|irf\d+|irfz\d+|tip\d+|bc\d{3}|2n\d{3,4}|l298\w?|a4988|drv\d+|tda\d+|max\d{3,4}|ina\d+|ads\d+|bmp\d+|bme\d+|dht\d+|ds18b20|hc-?sr\d+|mq-?\d+|mpu\d+|ov\d{4}|nrf\d+|sx12\d+|18650|21700|3s|4s|dc-?dc|ac-?dc|usb-?c|pd\d+w|\d+(?:\.\d+)?\s*(?:v|volt|a|amp|ma|w|watt|mah|uf|nf|pf|ohm|khz|mhz|ghz))\b/i
+        rx: /\b(esp\d+|stm\d+|atmega\d*|attiny\d*|pic\d+|lm\d{3,4}|xl\d{3,4}|mt\d{3,4}|tp\d{3,4}|ne555|ch340|cp210\d?|ft232|ams1117|irf\d+|irfz\d+|tip\d+|bc\d{3}|2n\d{3,4}|l298\w?|a4988|drv\d+|tda\d+|max\d{3,4}|ina\d+|ads\d+|bmp\d+|bme\d+|dht\d+|ds18b20|hc-?sr\d+|mq-?\d+|mpu\d+|ov\d{4}|nrf\d+|sx12\d+|18650|21700|3s|4s|dc-?dc|ac-?dc|usb-?c|pd\d+w|\d+(?:\.\d+)?\s*(?:v|volt|a|amp|ma|w|watt|mah|ah|uf|nf|pf|ohm|khz|mhz|ghz))\b/i
       },
       {
         catId: 'health',
@@ -2056,10 +2161,8 @@
       const words = norm.split(/\s+/).filter(w => w.length >= 3 && !/^\d+$/.test(w) && !LEARN_STOP_WORDS.has(w));
       if (!words.length) return;
       if (!state.learnedKeywords) state.learnedKeywords = {};
-      // Store both full phrase (if concise) and key tokens
       if (words.length <= 3) state.learnedKeywords[words.join(' ')] = categoryId;
       for (const w of words.slice(0, 4)) state.learnedKeywords[w] = categoryId;
-      // Cap dictionary cleanly to 400 entries
       const keys = Object.keys(state.learnedKeywords);
       if (keys.length > 400) {
         for (const k of keys.slice(0, keys.length - 400)) delete state.learnedKeywords[k];
@@ -2095,10 +2198,18 @@ ${list}`;
       return null;
     }
 
-    // ==================== FUZZY MOSLAWI ("QAL & QULT") PARSER ====================
+    // ==================== FUZZY MOSLAWI ("QAL & QULT") MULTI-ITEM PARSER ====================
+    function stripThousandsCommas(text) {
+      let s = String(text || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+      // Remove thousands separators inside numbers: 50,000 -> 50000, 1,500,000 -> 1500000, ٥٠،٠٠٠ -> 50000
+      while (/(\d)[,،](\d{3})(?!\d)/.test(s)) {
+        s = s.replace(/(\d)[,،](\d{3})(?!\d)/g, '$1$2');
+      }
+      return s;
+    }
+
     function normalizeArabic(text) {
-      return (' ' + String(text || '').toLowerCase() + ' ')
-        .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+      return (' ' + stripThousandsCommas(text).toLowerCase() + ' ')
         .replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
         .replace(/[\u064B-\u065F\u0670]/g, '')
         .replace(/(?<=\s)(صفت|صفحت|صغبت|صرفت|صغفت)(?=\s)/g, 'صرفت')
@@ -2113,10 +2224,10 @@ ${list}`;
     function stripTechModelTokensForAmount(str) {
       return String(str || '')
         // Strip alphanumeric part numbers like esp32, lm2596, xl6009, 2n2222, ch340, usb-c
-        .replace(/\b[a-z]+\d+[a-z0-9-]*\b/gi, ' ')
-        .replace(/\b\d+[a-z]+[a-z0-9-]*\b/gi, ' ')
+        .replace(/\b[a-z]+\d+[a-z0-9-]*\b/gi, m => ' '.repeat(m.length))
+        .replace(/\b\d+[a-z]+[a-z0-9-]*\b/gi, m => ' '.repeat(m.length))
         // Strip technical unit specs like 12v, 5a, 65w, 100uf, 500mg, 250ml
-        .replace(/\b\d+(?:\.\d+)?\s*(?:v|volt|a|amp|ma|w|watt|mah|ah|uf|nf|pf|ohm|khz|mhz|ghz|mm|cm|kg|gm|mg|ml|gb|tb|mb|hz|pin|ch)\b/gi, ' ');
+        .replace(/\b\d+(?:\.\d+)?\s*(?:v|volt|a|amp|ma|w|watt|mah|ah|uf|nf|pf|ohm|khz|mhz|ghz|mm|cm|kg|gm|mg|ml|gb|tb|mb|hz|pin|ch)\b/gi, m => ' '.repeat(m.length));
     }
 
     function parseMoslawiAmountAndCurrency(segment) {
@@ -2188,22 +2299,27 @@ ${list}`;
       return { amount: 0, currency };
     }
 
-    function detectCategorySmart(text, targetType = 'expense') {
+    function detectCategoryDetailed(text, targetType = 'expense') {
       const rawNorm = normalizeArabic(text);
       const norm = rawNorm.replace(/غ/g, 'ر');
-      const paddedRaw = ' ' + rawNorm + ' ';
-      const paddedNorm = ' ' + norm + ' ';
+      const wordsRaw = rawNorm.split(/\s+/).filter(Boolean);
+      const wordsNoAl = wordsRaw.map(stripArabicAl);
+      const wordsNormNoAl = norm.split(/\s+/).filter(Boolean).map(stripArabicAl);
+      const paddedRaw = ' ' + rawNorm + ' ' + wordsNoAl.join(' ') + ' ';
+      const paddedNorm = ' ' + norm + ' ' + wordsNormNoAl.join(' ') + ' ';
       const pool = state.categories.filter(c => (c.type || 'expense') === targetType);
       const poolIds = new Set(pool.map(c => c.id));
-      let bestCat = targetType === 'income' ? 'inc_salary' : 'other';
+      const fallbackId = targetType === 'income' ? (poolIds.has('inc_other') ? 'inc_other' : 'inc_salary') : 'other';
+      let bestCat = fallbackId;
       let bestScore = 0;
 
-      // 1. Check user's personal learned dictionary FIRST (highest priority!)
+      // 1. User's personal learned dictionary (highest priority!)
       if (state.learnedKeywords) {
         const learnedScores = {};
         for (const [phrase, cid] of Object.entries(state.learnedKeywords)) {
           if (!poolIds.has(cid)) continue;
-          if (paddedRaw.includes(' ' + phrase + ' ') || paddedNorm.includes(' ' + phrase + ' ')) {
+          const pNoAl = phrase.split(/\s+/).map(stripArabicAl).join(' ');
+          if (paddedRaw.includes(' ' + phrase + ' ') || paddedNorm.includes(' ' + phrase + ' ') || (pNoAl.length >= 3 && paddedRaw.includes(' ' + pNoAl + ' '))) {
             learnedScores[cid] = (learnedScores[cid] || 0) + (phrase.includes(' ') ? 14 : 9);
           }
         }
@@ -2212,7 +2328,12 @@ ${list}`;
         }
       }
 
-      // 2. Check Technical & Domain Regex Patterns (esp32, lm2596, xl6009, 12v, 500mg, etc.)
+      // 2. Compound Iraqi context rules (e.g., "سيار كهرب" / "كهربائي سيارة" -> transport!)
+      if (poolIds.has('transport') && /(سيار|سياره|دراجه|ماكينه)/.test(paddedRaw) && /(كهرب|تصل|صيان|فيتر|دهن|بطار|تبديل)/.test(paddedRaw)) {
+        if (15 > bestScore) { bestScore = 15; bestCat = 'transport'; }
+      }
+
+      // 3. Technical & Domain Regex Patterns (esp32, lm2596, xl6009, 12v, 500mg, etc.)
       for (const pat of SMART_DOMAIN_PATTERNS) {
         if (poolIds.has(pat.catId) && pat.rx.test(text)) {
           const patScore = 12;
@@ -2220,21 +2341,33 @@ ${list}`;
         }
       }
 
-      // 3. Score against category names, user-defined keywords, AND built-in SMART_DOMAIN_KB
+      // 4. Score against category names, user-defined keywords, AND built-in SMART_DOMAIN_KB with Arabic stem/prefix support
       const matchToken = (kw) => {
         const kn = normalizeArabic(kw);
         if (!kn) return 0;
+        const knNoAl = stripArabicAl(kn);
         const isAscii = /^[a-z0-9\-+.]+$/i.test(kn);
         if (isAscii) {
           const rx = new RegExp('(^|[\\s\\-_/.,])' + kn.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[\\s\\-_/.,])', 'i');
           return rx.test(rawNorm) ? (kn.length >= 4 ? 7 : 5) : 0;
         }
-        if (paddedRaw.includes(' ' + kn + ' ') || paddedNorm.includes(' ' + kn + ' ')) return kn.length >= 4 ? 7 : 5;
+        if (paddedRaw.includes(' ' + kn + ' ') || paddedNorm.includes(' ' + kn + ' ') ||
+            (knNoAl.length >= 3 && (paddedRaw.includes(' ' + knNoAl + ' ') || paddedNorm.includes(' ' + knNoAl + ' ')))) {
+          return kn.length >= 4 ? 7 : 6;
+        }
+        // Substring check (keyword inside user text)
         if (kn.length >= 4 && (rawNorm.includes(kn) || norm.includes(kn))) return 4;
+        // Reverse stem/prefix check (e.g. user wrote "سيار" -> matches "سياره", "كهرب" -> matches "كهرباء", "منظف" -> matches "منظفات")
+        if (!kn.includes(' ') && knNoAl.length >= 4) {
+          for (const uw of wordsNoAl) {
+            if (uw.length >= 4 && (knNoAl.startsWith(uw) || uw.startsWith(knNoAl))) return 5;
+          }
+        }
         return 0;
       };
 
       for (const cat of pool) {
+        if (cat.id === 'other' || cat.id === 'inc_other') continue;
         let score = 0;
         const cn = normalizeArabic(cat.name);
         if (cn && (rawNorm.includes(cn) || norm.includes(cn))) score += 10;
@@ -2242,23 +2375,80 @@ ${list}`;
         for (const kw of (SMART_DOMAIN_KB[cat.id] || [])) score += matchToken(kw);
         if (score > bestScore) { bestScore = score; bestCat = cat.id; }
       }
-      return bestCat;
+      return { categoryId: bestCat, score: bestScore, matched: bestScore > 0 && bestCat !== 'other' && bestCat !== 'inc_other' };
+    }
+
+    function detectCategorySmart(text, targetType = 'expense') {
+      return detectCategoryDetailed(text, targetType).categoryId;
     }
 
     function cleanDescription(segment) {
-      let d = String(segment || '')
+      let d = stripThousandsCommas(segment)
         .replace(/^(صغفت|صرفت|صفت|صفحت|صغبت|دفعت|انطيت|أعطيت|اخذت|أخذت|شتغيت|اشتريت|جبت|شريت|استلمت|اجاني|دخل|قبضت)\s+/i, '')
         // Strip inline math expressions like 7000*2 or 3×2500
         .replace(/(?:^|\s)\d+(?:\.\d+)?(?:\s*[+\-*/×÷]\s*\d+(?:\.\d+)?)+(?=$|\s|\$|دولار|دينار)/g, ' ')
         // Strip standalone numbers ONLY (preserves esp32, lm2596, 12v!)
-        .replace(/(?:^|\s)(?:بـ\s*|ب\s*)?\d+(?:\.\d+)?(?:\s*(?:ألف|الف|آلاف|الاف|تالاف|تلاف|مليون|دولار|دولاغ|دينار|ديناغ|د\.ع|\$))?(?=$|\s)/g, ' ')
+        .replace(/(?:^|\s)(?:بـ\s*|ب\s*)?\d+(?:\.\d+)?(?:\s*(?:ألف|الف|آلاف|الاف|تالاف|تلاف|مليون|أوراق|اوراق|ورقات|ورقة|ورقه|دولار|دولاغ|دينار|ديناغ|د\.ع|\$))?(?=$|\s)/g, ' ')
         .replace(/(مليونين\s*ونص|مليون\s*ونص|مليون\s*وربع|مليون\s*وغبع|مليونين|مليون|خمستالاف|خمستلاف|خمسة?\s*(?:آلاف|الاف|تالاف|تلاف)|اربعتالاف|اربعتلاف|اربعة?\s*(?:آلاف|الاف|تالاف|تلاف)|اغبعتالاف|اغبعة?\s*(?:آلاف|الاف|تالاف|تلاف)|تلاثة?\s*(?:آلاف|الاف|تالاف|تلاف)|ثلاثة?\s*(?:آلاف|الاف|تالاف|تلاف)|عشغة?\s*(?:آلاف|الاف|تالاف|تلاف)|عشرة?\s*(?:آلاف|الاف|تالاف|تلاف)|نص\s*ورقة|نص\s*ورقه|ربع\s*ورقة|ورقة|ورقه|ورقتين|حمرة|حمره|ألفين|الفين|ألف|الف)/g, ' ')
+        .replace(/(?:^|\s)(?:دينار|ديناغ|د\.ع|دولار|دولاغ|\$)(?=$|\s)/g, ' ')
         .replace(/\s+/g, ' ').trim();
       return d || segment.trim();
     }
 
+    // Splits multi-item continuous speech WITHOUT "و", e.g. "كهرباء 4000 دينار بنزين 50000" -> 2 items!
+    function splitChunkByMultipleAmounts(chunk) {
+      const s = stripThousandsCommas(chunk).trim();
+      if (!s) return [];
+      const scan = stripTechModelTokensForAmount(s);
+      const priceRx = /(?:^|[\sبـ])(?:\d+(?:\.\d+)?(?:\s*[+\-*/×÷]\s*\d+(?:\.\d+)?)+|\d+(?:\.\d+)?\s*(?:مليون|ألف|الف|آلاف|الاف|تالاف|تلاف|k\b)(?:\s*و(?:نص|نصف|ربع|غبع))?|\d+(?:\.\d+)?\s*(?:أوراق|اوراق|ورقات|ورقة|ورقه|وغة|وغه)|(?:مليونين|مليون)\s*و(?:نص|نصف|ربع|غبع)|(?:نص|نصف|ربع|غبع)\s*(?:مليون|ورقة|ورقه|وغة|وغه)|ورقتين|وغتين|(?:ورقة|ورقه)\s*ونص|خمستالاف|خمستلاف|اربعتالاف|اربعتلاف|اغبعتالاف|تلتالاف|(?:عشرين|عشغين|ثلاثين|تلاثين|اربعين|خمسين|ستين|سبعين|مية|ميت|خمسطعش|خمسطاش|طناعش|خمسة?\s*وعشرين)\s*(?:ألف|الف)|(?:ثلاثة?|تلاثة?|اربعة?|خمسة?|ستة?|سبعة?|ثمانية?|تسعة?|عشرة?)\s*(?:آلاف|الاف)|ألفين\s*ونص|ألفين|الفين|ألف\s*ونص|الف\s*ونص|حمرة|حمره|\d+(?:\.\d+)?)(?:\s*(?:دينار|ديناغ|د\.ع|دولار|دولاغ|\$))?(?=$|\s)/gi;
+
+      const spans = [];
+      let m;
+      while ((m = priceRx.exec(scan)) !== null) {
+        let start = m.index;
+        while (start < m.index + m[0].length && /[\s]/.test(scan[start])) start++;
+        spans.push({ start, end: m.index + m[0].length });
+      }
+      if (spans.length <= 1) return [s];
+
+      // Determine whether chunk is item-first ("كهرباء 4000 بنزين 50000") or price-first ("صرفت 4000 كهرباء 50000 بنزين")
+      const beforeFirst = s.slice(0, spans[0].start)
+        .replace(/^(صغفت|صرفت|صفت|صفحت|صغبت|دفعت|انطيت|أعطيت|اخذت|أخذت|شتغيت|اشتريت|جبت|شريت|استلمت|اجاني|دخل|قبضت|نزل|بـ|ب)\s*/gi, '')
+        .trim();
+
+      const pieces = [];
+      if (beforeFirst.length >= 2) {
+        // Item-first: cut right AFTER each price span!
+        let cursor = 0;
+        for (let i = 0; i < spans.length; i++) {
+          const endPos = (i === spans.length - 1) ? s.length : spans[i].end;
+          const part = s.slice(cursor, endPos).trim();
+          if (part) pieces.push(part);
+          cursor = spans[i].end;
+        }
+      } else {
+        // Price-first: cut right BEFORE each subsequent price span!
+        for (let i = 0; i < spans.length; i++) {
+          const startPos = (i === 0) ? 0 : spans[i].start;
+          const endPos = (i === spans.length - 1) ? s.length : spans[i + 1].start;
+          const part = s.slice(startPos, endPos).trim();
+          if (part) pieces.push(part);
+        }
+      }
+
+      // Guard: only accept split if EVERY piece has BOTH a positive amount AND meaningful item text (prevents splitting "2 esp32 10000"!)
+      const hasMeaningfulWords = (txt) => {
+        const cleaned = cleanDescription(txt).replace(/[0-9٠-٩\s.,+\-*/×÷$]+/g, '');
+        return cleaned.length >= 2;
+      };
+      if (pieces.length >= 2 && pieces.every(p => parseMoslawiAmountAndCurrency(p).amount > 0 && hasMeaningfulWords(p))) {
+        return pieces;
+      }
+      return [s];
+    }
+
     function parseMoslawiUtterance(fullText, forceType = null) {
-      const clean = String(fullText || '').trim();
+      const clean = stripThousandsCommas(String(fullText || '').trim());
       if (!clean) return [];
       const normAll = normalizeArabic(clean);
       const isDebtLend = /(دينت|ديّنت|سلفّت|سلفت|انطيت دين|الو يمي|إلو يمي|الي يمو|إلي يمو)/.test(normAll);
@@ -2275,9 +2465,14 @@ ${list}`;
         return amount > 0 ? [{ kind: 'debt', dir: isDebtLend ? 'to_me' : 'i_owe', person, amount, currency, note: clean }] : [];
       }
 
-      const parts = clean.split(/\s+و(?=\S)/);
+      // 1. Split on explicit separators (newlines, Arabic comma،, "ثم", "وبعدين", "وهم", "وكذلك", or " و")
+      const rawChunks = clean
+        .split(/(?:\n|[،;]|(?:\s+(?:ثم|وبعدين|وبعدها|وهم|وكذلك)\s+)|(?:\s+و(?=\S)))/)
+        .map(s => s.trim())
+        .filter(Boolean);
+
       const mergedParts = [];
-      for (const p of parts) {
+      for (const p of rawChunks) {
         if (mergedParts.length > 0) {
           const isFractionCont = /^(نص|نصف|ربع|غبع)(\s|$)/.test(normalizeArabic(p));
           const prevAmt = parseMoslawiAmountAndCurrency(mergedParts[mergedParts.length - 1]).amount;
@@ -2290,14 +2485,21 @@ ${list}`;
         mergedParts.push(p);
       }
 
-      return mergedParts.map(seg => {
+      // 2. Further split any chunk that contains 2+ items without "و" (e.g. "كهرباء 4000 دينار بنزين 50000")
+      const finalSegments = [];
+      for (const seg of mergedParts) {
+        for (const sub of splitChunkByMultipleAmounts(seg)) finalSegments.push(sub);
+      }
+
+      return finalSegments.map(seg => {
         const segNorm = normalizeArabic(seg);
         const detectedIncome = /(راتب|راتبي|معاش|استلمت|قبضت|اجاني|دخل|ايراد|إيراد|مكافاه|مكافاة|حافز|بعت|ربح|حولولي)/.test(segNorm);
         const txType = (forceType === 'income' || detectedIncome) ? 'income' : 'expense';
         const { amount, currency } = parseMoslawiAmountAndCurrency(seg);
-        const categoryId = detectCategorySmart(seg, txType);
+        const det = detectCategoryDetailed(seg, txType);
+        const categoryId = det.categoryId;
         const desc = cleanDescription(seg) || getCategory(categoryId).name;
-        return { kind: 'transaction', type: txType, amount, currency, categoryId, desc };
+        return { kind: 'transaction', type: txType, amount, currency, categoryId, desc, matched: det.matched };
       }).filter(item => item.amount > 0);
     }
 
@@ -2791,6 +2993,21 @@ ${incCatsList}
     function fillMoslawiDemo(phrase) { haptic(14); document.getElementById('voiceTranscriptInput').value = phrase; livePreviewVoiceParse(); }
     function livePreviewVoiceParse() { parsedVoiceDrafts = parseMoslawiUtterance(document.getElementById('voiceTranscriptInput').value); renderVoicePreviewCards(); }
 
+    function acceptVoiceSuggestedCategory(idx) {
+      const item = parsedVoiceDrafts[idx];
+      if (!item) return;
+      const sug = suggestNewCategoryForText(item.desc, item.type || 'expense');
+      if (!sug) return;
+      const created = createSuggestedCategory(sug);
+      if (!created) return;
+      item.categoryId = created.id;
+      item.matched = true;
+      haptic(22);
+      renderVoicePreviewCards();
+      renderCategoriesTab();
+      showToast(`تم إنشاء قسم «${created.name}» وتوجيهه ✓`, false);
+    }
+
     function renderVoicePreviewCards() {
       const box = document.getElementById('voiceParsePreview');
       if (!parsedVoiceDrafts.length) { box.classList.add('hidden'); return; }
@@ -2804,9 +3021,18 @@ ${incCatsList}
         }
         const cat = getCategory(item.categoryId);
         const isInc = item.type === 'income';
-        return `<div class="surface-card p-3 flex items-center justify-between gap-2 stagger-item" style="--i:${idx};">
-          <div class="flex items-center gap-2.5">${renderIconBadge(cat, 36)}<div><div class="text-xs font-extrabold">${escapeHtml(item.desc)}</div><div class="text-[11px] font-bold ${isInc ? 'text-emerald-400' : 'text-sky-400'}">${isInc ? 'إيراد: ' : 'مصروف: '}${cat.name}</div></div></div>
-          <div class="text-sm font-black tabular-nums ${isInc ? 'text-emerald-400' : 'text-rose-400'}">${isInc ? '+' : '-'}${formatMoney(item.amount, item.currency)}</div>
+        const sug = (!item.matched && (item.categoryId === 'other' || item.categoryId === 'inc_other'))
+          ? suggestNewCategoryForText(item.desc, item.type || 'expense')
+          : null;
+        return `<div class="surface-card p-3 stagger-item" style="--i:${idx};">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">${renderIconBadge(cat, 38)}<div class="min-w-0"><div class="text-sm font-extrabold truncate">${escapeHtml(item.desc)}</div><div class="text-xs font-bold ${isInc ? 'text-emerald-400' : 'text-sky-400'}">${isInc ? 'إيراد: ' : ''}${cat.name}</div></div></div>
+            <div class="text-base font-black tabular-nums shrink-0 ${isInc ? 'text-emerald-400' : 'text-rose-400'}">${isInc ? '+' : '-'}${formatMoney(item.amount, item.currency)}</div>
+          </div>
+          ${sug ? `<div class="mt-2 pt-2 flex items-center justify-between gap-2" style="border-top:1px solid var(--border-soft);">
+            <span class="text-xs font-extrabold text-sky-400 truncate">قسم جديد مقترح: «${escapeHtml(sug.name)}»</span>
+            <button type="button" onclick="acceptVoiceSuggestedCategory(${idx})" class="px-3 py-1 rounded-xl bg-sky-500 text-white text-xs font-black border-0 cursor-pointer shrink-0">+ إنشاء</button>
+          </div>` : ''}
         </div>`;
       }).join('');
     }
@@ -3249,11 +3475,53 @@ ${incCatsList}
     }
 
     // ==================== MANUAL SHEET + BUILT-IN CALCULATOR KEYPAD ====================
+    let manualPendingSuggestion = null;
+    function hideManualSuggestionBar() {
+      manualPendingSuggestion = null;
+      const bar = document.getElementById('manualSuggestCatBar');
+      if (bar) { bar.classList.add('hidden'); bar.innerHTML = ''; }
+    }
+    function renderManualSuggestCatBar(suggestion) {
+      const bar = document.getElementById('manualSuggestCatBar');
+      if (!bar) return;
+      if (!suggestion) { hideManualSuggestionBar(); return; }
+      manualPendingSuggestion = suggestion;
+      bar.classList.remove('hidden');
+      bar.innerHTML = `
+        <div class="suggest-cat-bar">
+          <div class="flex items-center gap-2.5 min-w-0">
+            ${renderIconBadge(suggestion.icon, 36, suggestion.colorId)}
+            <div class="min-w-0">
+              <div class="text-[11px] font-extrabold text-sky-400">قسم جديد مقترح</div>
+              <div class="text-sm font-black truncate">«${escapeHtml(suggestion.name)}»</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="acceptManualSuggestedCategory()" class="px-3 py-1.5 rounded-xl bg-sky-500 text-white text-xs font-black border-0 cursor-pointer">+ إنشاء</button>
+            <button type="button" onclick="hideManualSuggestionBar()" class="w-7 h-7 rounded-xl border-0 cursor-pointer flex items-center justify-center text-xs font-black" style="background:var(--bg-surface-2);color:var(--text-muted);">✕</button>
+          </div>
+        </div>`;
+    }
+    function acceptManualSuggestedCategory() {
+      if (!manualPendingSuggestion) return;
+      const created = createSuggestedCategory(manualPendingSuggestion);
+      if (!created) return;
+      haptic(24);
+      manualSelectedCat = created.id;
+      manualUserPickedCat = true;
+      hideManualSuggestionBar();
+      renderManualCatPicker(true);
+      renderCategoriesTab();
+      document.getElementById('manualSmartBadge').textContent = `✓ تم إنشاء: ${created.name}`;
+      showToast(`تم إنشاء قسم «${created.name}» واختياره ✓`, false);
+    }
+
     window.openManualSheet = function(defaultType = 'expense', defaultCatId = null) {
       haptic(14);
       clearTimeout(manualAiTimer);
+      hideManualSuggestionBar();
       document.getElementById('editTxId').value = '';
-      document.getElementById('manualSheetTitle').textContent = defaultType === 'income' ? '➕ إضافة راتب / إيراد' : 'معاملة جديدة';
+      document.getElementById('manualSheetTitle').textContent = defaultType === 'income' ? 'إضافة راتب / إيراد' : 'معاملة جديدة';
       manualCalcExpr = '';
       manualCurrency = state.displayCurrency;
       manualUserPickedCat = Boolean(defaultCatId);
@@ -3268,6 +3536,7 @@ ${incCatsList}
     function openEditTransaction(id) {
       const tx = state.transactions.find(t => t.id === id); if (!tx) return;
       clearTimeout(manualAiTimer);
+      hideManualSuggestionBar();
       document.getElementById('editTxId').value = tx.id;
       document.getElementById('manualSheetTitle').textContent = 'تعديل الحركة';
       manualCalcExpr = String(tx.amount);
@@ -3386,7 +3655,7 @@ ${incCatsList}
       if (manualType === 'expense') {
         e.className = 'py-1.5 rounded-xl text-xs font-black border-0 cursor-pointer bg-rose-500 text-white'; e.style.color = '';
         i.className = 'py-1.5 rounded-xl text-xs font-black border-0 cursor-pointer bg-transparent'; i.style.color = 'var(--text-muted)';
-        if (descEl) descEl.placeholder = 'على ماذا؟ مثلاً: esp32، بورد رافع، غداء...';
+        if (descEl) descEl.placeholder = 'الوصف (غاز، esp32، بنزين، غداء...)';
         if (saveBtn) saveBtn.classList.remove('income-mode');
       } else {
         i.className = 'py-1.5 rounded-xl text-xs font-black border-0 cursor-pointer bg-emerald-500 text-white'; i.style.color = '';
@@ -3402,38 +3671,67 @@ ${incCatsList}
       }
       renderManualCatPicker();
       renderCalcDisplay();
+      if (descEl && descEl.value.trim().length >= 2 && !manualUserPickedCat) autoSuggestManualCategory();
     }
     function selectManualCategory(cid) {
       haptic(10);
       manualSelectedCat = cid;
       manualUserPickedCat = true;
+      hideManualSuggestionBar();
       document.getElementById('manualSmartBadge').textContent = '';
-      renderManualCatPicker();
+      renderManualCatPicker(true);
     }
-    function renderManualCatPicker() {
+    function renderManualCatPicker(scrollToSelected = false) {
       const cats = state.categories.filter(c => (c.type || 'expense') === manualType);
       const accent = manualType === 'income' ? '#10b981' : '#0ea5e9';
       const accentBg = manualType === 'income' ? 'rgba(16,185,129,0.18)' : 'rgba(14,165,233,0.18)';
-      document.getElementById('manualCategoryPicker').innerHTML = cats.map(c => {
+      const wrap = document.getElementById('manualCategoryPicker');
+      wrap.innerHTML = cats.map(c => {
         const a = manualSelectedCat === c.id;
-        return `<button type="button" onclick="selectManualCategory('${c.id}')" class="manual-cat-chip" style="background:${a ? accentBg : 'var(--bg-surface)'};border-color:${a ? accent : 'var(--border-soft)'};">${renderIconBadge(c, 26)}<span>${escapeHtml(c.name)}</span></button>`;
+        return `<button type="button" ${a ? 'id="manualCatChipActive"' : ''} onclick="selectManualCategory('${c.id}')" class="manual-cat-chip" style="background:${a ? accentBg : 'var(--bg-surface)'};border-color:${a ? accent : 'var(--border-soft)'};">${renderIconBadge(c, 26)}<span>${escapeHtml(c.name)}</span></button>`;
       }).join('');
+      if (scrollToSelected) {
+        const activeChip = document.getElementById('manualCatChipActive');
+        if (activeChip && activeChip.scrollIntoView) {
+          try { activeChip.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch {}
+        }
+      }
     }
     function autoSuggestManualCategory() {
       const desc = document.getElementById('manualDesc').value;
       const badgeEl = document.getElementById('manualSmartBadge');
-      if (desc.trim().length < 2) { badgeEl.textContent = ''; return; }
-      const d = detectCategorySmart(desc, manualType);
-      if (d && d !== 'other' && d !== 'inc_other') {
-        if (d !== manualSelectedCat) {
-          manualSelectedCat = d;
-          manualUserPickedCat = false;
-          renderManualCatPicker();
-        }
-        badgeEl.textContent = `✓ تلقائي: ${getCategory(d).name}`;
+      if (desc.trim().length < 2) {
+        badgeEl.textContent = '';
+        hideManualSuggestionBar();
         return;
       }
-      // Fallback to live Gemini AI if key is configured!
+      const det = detectCategoryDetailed(desc, manualType);
+      if (det.matched) {
+        hideManualSuggestionBar();
+        if (det.categoryId !== manualSelectedCat) {
+          manualSelectedCat = det.categoryId;
+          manualUserPickedCat = false;
+          renderManualCatPicker(true);
+        }
+        badgeEl.textContent = `✓ تلقائي: ${getCategory(det.categoryId).name}`;
+        return;
+      }
+
+      // Unmatched / genuinely new item: NEVER leave it wrongly stuck on "أكل وشرب" (food)!
+      const fallbackId = manualType === 'income'
+        ? (state.categories.some(c => c.id === 'inc_other') ? 'inc_other' : 'inc_salary')
+        : 'other';
+      if (!manualUserPickedCat && manualSelectedCat !== fallbackId) {
+        manualSelectedCat = fallbackId;
+        renderManualCatPicker(true);
+      }
+
+      // Proactively suggest creating a brand-new smart category!
+      const sug = suggestNewCategoryForText(desc, manualType);
+      renderManualSuggestCatBar(sug);
+      badgeEl.textContent = sug ? 'شيء جديد — اقترحتلك قسم!' : '';
+
+      // Also check live Gemini AI if key is configured
       clearTimeout(manualAiTimer);
       if ((state.geminiApiKey || '').trim().length > 10) {
         badgeEl.textContent = '✨ جاري التصنيف الذكي...';
@@ -3441,28 +3739,33 @@ ${incCatsList}
         manualAiTimer = setTimeout(async () => {
           const aiCat = await classifyWithGeminiLive(snapDesc, manualType);
           if (document.getElementById('manualDesc').value !== snapDesc || manualUserPickedCat) return;
-          if (aiCat) {
+          if (aiCat && aiCat !== 'other' && aiCat !== 'inc_other') {
             manualSelectedCat = aiCat;
-            renderManualCatPicker();
+            hideManualSuggestionBar();
+            renderManualCatPicker(true);
             badgeEl.textContent = `✨ تصنيف ذكي: ${getCategory(aiCat).name}`;
           } else {
-            badgeEl.textContent = '';
+            badgeEl.textContent = manualPendingSuggestion ? 'شيء جديد — اقترحتلك قسم!' : '';
           }
         }, 550);
-      } else {
-        badgeEl.textContent = '';
       }
     }
     function saveManualTransaction() {
       const evaluated = safeEvalMath(manualCalcExpr);
       const amount = evaluated !== null ? evaluated : parseFloat(document.getElementById('manualAmount').value);
       const currency = manualCurrency || document.getElementById('manualCurrency').value || 'IQD';
-      const selectedCat = getCategory(manualSelectedCat);
       const rawDesc = document.getElementById('manualDesc').value.trim();
-      const desc = rawDesc || selectedCat.name;
       const date = document.getElementById('manualDate').value || todayISO(0), editId = document.getElementById('editTxId').value;
       if (!amount || amount <= 0) { showToast('اكتب مبلغ صحيح بالحاسبة', false); return; }
-      const finalCatId = manualSelectedCat || (manualType === 'income' ? 'inc_salary' : 'other');
+
+      // Final smart auto-routing check right on Save if the user didn't manually tap a category chip!
+      let finalCatId = manualSelectedCat || (manualType === 'income' ? 'inc_salary' : 'other');
+      if (!editId && !manualUserPickedCat && rawDesc.length >= 2) {
+        const det = detectCategoryDetailed(rawDesc, manualType);
+        finalCatId = det.categoryId;
+      }
+      const selectedCat = getCategory(finalCatId);
+      const desc = rawDesc || selectedCat.name;
 
       // Learn the user's words automatically so next time it classifies offline!
       if (rawDesc && finalCatId !== 'other' && finalCatId !== 'inc_other') {
@@ -3478,6 +3781,7 @@ ${incCatsList}
         triggerSaveBurst(manualType === 'income');
         showToast(manualType === 'income' ? `تمت إضافة الإيراد بقسم «${selectedCat.name}» ✓` : `تمت إضافة المصروف بقسم «${selectedCat.name}» ✓`, false);
       }
+      hideManualSuggestionBar();
       haptic(22); saveState(); renderAll(); closeSheet('manualSheet');
     }
     function deleteTransaction(id, btnEl) {
