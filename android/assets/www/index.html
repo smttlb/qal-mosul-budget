@@ -1527,7 +1527,7 @@
 
   <script>
     const APP_NAME = 'جيبي';
-    const APP_VERSION = 'v5.0';
+    const APP_VERSION = 'v5.1';
     const APP_AUTHOR = 'تصميم وإعداد سيف محي الدين';
 
     // ==================== 12 VIBRANT GRADIENT COLOR PALETTES ====================
@@ -1962,6 +1962,16 @@
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
     function todayISO(offset = 0) { const d = new Date(); d.setDate(d.getDate() + offset); return formatLocalISO(d); }
+    function normalizeISODate(raw) {
+      if (!raw) return todayISO(0);
+      const s = String(raw).trim()
+        .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+        .replace(/[\/\.]/g, '-')
+        .slice(0, 10);
+      const m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+      if (!m) return todayISO(0);
+      return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+    }
 
     const DEFAULT_STATE = {
       userName: 'سيف',
@@ -2357,7 +2367,10 @@
           addedTxIds.push(id);
         }
       }
-      if (addedTxIds.length) ensureVisibleCycleForDate(todayISO(0));
+      if (addedTxIds.length) {
+        const firstTx = bubbleDrafts.find(x => x.kind !== 'debt');
+        revealSavedTransaction(todayISO(0), firstTx ? (firstTx.type || bubbleModeType) : bubbleModeType, firstTx ? firstTx.categoryId : null);
+      }
       haptic(28);
       triggerSaveBurst(!addedDebtIds.length && bubbleDrafts[0]?.type === 'income');
       saveState(); renderAll(); closeQuickBubblePop();
@@ -3083,7 +3096,7 @@ ${catsList}
       if (key === 'jumana') {
         receiptData = {
           store: 'جمانة للتسوق العائلي',
-          date: '2026-12-26',
+          date: todayISO(0),
           currency: 'IQD',
           grandTotal: 17000,
           items: [
@@ -3099,7 +3112,7 @@ ${catsList}
       } else if (key === 'spicy') {
         receiptData = {
           store: 'Spicy House — حي الجوسق',
-          date: '2026-12-31',
+          date: todayISO(0),
           currency: 'IQD',
           grandTotal: 28000,
           items: [
@@ -3113,7 +3126,7 @@ ${catsList}
       } else {
         receiptData = {
           store: 'Today Mall (تودي مول)',
-          date: '2026-12-31',
+          date: todayISO(0),
           currency: 'IQD',
           grandTotal: 51500,
           items: [
@@ -3195,6 +3208,7 @@ ${catsList}
       const checked = receiptData.items.filter(i => i.checked && i.amount > 0);
       if (!checked.length) { showToast('اختر مادة وحدة على الأقل', false); return; }
 
+      const recDate = normalizeISODate(receiptData.date);
       const addedIds = [];
       if (receiptSaveMode === 'grouped') {
         const groups = {};
@@ -3212,7 +3226,7 @@ ${catsList}
             currency: receiptData.currency,
             categoryId: cid,
             desc: `${receiptData.store}: ${g.names.slice(0, 3).join('، ')}${g.names.length > 3 ? '...' : ''}`,
-            date: receiptData.date,
+            date: recDate,
             source: 'receipt'
           });
           addedIds.push(id);
@@ -3223,13 +3237,13 @@ ${catsList}
           state.transactions.unshift({
             id, type: 'expense', amount: item.amount, currency: receiptData.currency,
             categoryId: item.categoryId, desc: `${item.name} (${receiptData.store})`,
-            date: receiptData.date, source: 'receipt'
+            date: recDate, source: 'receipt'
           });
           addedIds.push(id);
         }
       }
 
-      ensureVisibleCycleForDate(receiptData.date || todayISO(0));
+      revealSavedTransaction(recDate, 'expense', null);
       haptic(34);
       triggerSaveBurst(false);
       saveState();
@@ -3572,7 +3586,10 @@ ${incCats}
       if (!item) return;
       cancelVoiceAutoCommit();
       if (field === 'amount') {
-        item.amount = Math.max(0, parseFloat(val) || 0);
+        const cleanVal = String(val || '')
+          .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+          .replace(/[,،\s]/g, '');
+        item.amount = Math.max(0, parseFloat(cleanVal) || 0);
         updateVoiceCommitButtonLabel();
       } else if (field === 'desc') {
         item.desc = val;
@@ -3678,7 +3695,10 @@ ${incCats}
           addedTxIds.push(id);
         }
       }
-      if (addedTxIds.length) ensureVisibleCycleForDate(todayISO(0));
+      if (addedTxIds.length) {
+        const firstTx = validItems.find(x => x.kind !== 'debt');
+        revealSavedTransaction(todayISO(0), firstTx ? (firstTx.type === 'income' ? 'income' : 'expense') : 'expense', firstTx ? firstTx.categoryId : null);
+      }
       haptic(30); saveState(); renderAll(); closeVoiceStudio();
       triggerSaveBurst(validItems[0]?.type === 'income');
       const msg = addedDebtIds.length ? 'تم تسجيل الدين ✓'
@@ -3827,10 +3847,26 @@ ${incCats}
       renderCategoriesTab();
     }
 
-    function ensureVisibleCycleForDate(isoDate) {
-      if (selectedCycleOffset < 0) {
-        const cur = getCycleInfo(0);
-        if (isoDate >= cur.startISO && isoDate <= cur.endISO) selectedCycleOffset = 0;
+    function findCycleOffsetForDate(isoDate, refDate = new Date()) {
+      const target = normalizeISODate(isoDate);
+      const cur = getCycleInfo(0, refDate);
+      if (target >= cur.startISO) return 0;
+      for (let off = -1; off >= -48; off--) {
+        const c = getCycleInfo(off, refDate);
+        if (target >= c.startISO && target <= c.endISO) return off;
+        if (target > c.endISO) break;
+      }
+      return 0;
+    }
+
+    function revealSavedTransaction(isoDate, txType = null, categoryId = null) {
+      selectedCycleOffset = findCycleOffsetForDate(isoDate);
+      if (txType && homeTypeFilter !== 'all' && homeTypeFilter !== txType) {
+        homeTypeFilter = 'all';
+        homeCatFilter = 'all';
+      }
+      if (categoryId && homeCatFilter !== 'all' && homeCatFilter !== categoryId) {
+        homeCatFilter = 'all';
       }
     }
 
@@ -3870,9 +3906,10 @@ ${incCats}
       const byCat = {}, byIncomeCat = {}, cycleTransactions = [];
 
       for (const tx of state.transactions) {
-        const txDate = tx.date || todayISO(0);
+        const txDate = normalizeISODate(tx.date);
         const iqd = toIQD(tx.amount, tx.currency);
-        if (txDate >= cycle.startISO && txDate <= cycle.endISO) {
+        const inCycle = (txDate >= cycle.startISO && txDate <= cycle.endISO) || (cycle.isCurrent && txDate > cycle.endISO);
+        if (inCycle) {
           cycleTransactions.push(tx);
           if (tx.type === 'income') {
             extraIncomeIQD += iqd;
@@ -4004,7 +4041,7 @@ ${incCats}
         if (homeTypeFilter !== 'all' && t.type !== homeTypeFilter) return false;
         if (homeCatFilter !== 'all' && t.categoryId !== homeCatFilter) return false;
         return true;
-      }).sort((a, b) => b.date.localeCompare(a.date));
+      }).sort((a, b) => normalizeISODate(b.date).localeCompare(normalizeISODate(a.date)));
 
       const txContainer = document.getElementById('transactionsList');
       if (!list.length) {
@@ -4612,10 +4649,22 @@ ${incCats}
     }
     function saveManualTransaction() {
       const evaluated = safeEvalMath(manualCalcExpr);
-      const amount = evaluated !== null ? evaluated : parseFloat(document.getElementById('manualAmount').value);
-      const currency = manualCurrency || document.getElementById('manualCurrency').value || 'IQD';
-      const rawDesc = document.getElementById('manualDesc').value.trim();
-      const date = document.getElementById('manualDate').value || todayISO(0), editId = document.getElementById('editTxId').value;
+      let amount = evaluated !== null ? evaluated : parseFloat(document.getElementById('manualAmount').value);
+      let currency = manualCurrency || document.getElementById('manualCurrency').value || 'IQD';
+      let rawDesc = document.getElementById('manualDesc').value.trim();
+      const date = normalizeISODate(document.getElementById('manualDate').value);
+      const editId = document.getElementById('editTxId').value;
+
+      // Smart fallback: if user typed "غداء 5000" or "بنزين 10 آلاف" inside Description without tapping the calculator!
+      if ((!amount || amount <= 0) && rawDesc) {
+        const parsedFromDesc = parseMoslawiUtterance(rawDesc, manualType).find(x => x.kind !== 'debt' && Number(x.amount) > 0);
+        if (parsedFromDesc) {
+          amount = Number(parsedFromDesc.amount);
+          currency = parsedFromDesc.currency || currency;
+          if (!manualUserPickedCat && parsedFromDesc.categoryId) manualSelectedCat = parsedFromDesc.categoryId;
+          rawDesc = (parsedFromDesc.desc || rawDesc).trim();
+        }
+      }
       if (!amount || amount <= 0) { showToast('اكتب مبلغ صحيح بالحاسبة', false); return; }
 
       // Final smart auto-routing check right on Save if the user didn't manually tap a category chip!
@@ -4641,7 +4690,7 @@ ${incCats}
         triggerSaveBurst(manualType === 'income');
         showToast(manualType === 'income' ? `تمت إضافة الإيراد بقسم «${selectedCat.name}» ✓` : `تمت إضافة المصروف بقسم «${selectedCat.name}» ✓`, false);
       }
-      ensureVisibleCycleForDate(date);
+      revealSavedTransaction(date, manualType, finalCatId);
       hideManualSuggestionBar();
       haptic(22); saveState(); renderAll(); closeSheet('manualSheet');
     }
@@ -4854,8 +4903,9 @@ ${incCats}
     function applyRecurring(id) {
       const r = state.recurring.find(x => x.id === id); if (!r) return;
       const rType = r.type === 'income' ? 'income' : 'expense';
-      state.transactions.unshift({ id: 'tx_' + Date.now(), type: rType, amount: r.amount, currency: r.currency, categoryId: r.categoryId || (rType === 'income' ? 'inc_salary' : 'bills'), desc: r.name, date: todayISO(0), source: 'manual' });
-      ensureVisibleCycleForDate(todayISO(0));
+      const rCatId = r.categoryId || (rType === 'income' ? 'inc_salary' : 'bills');
+      state.transactions.unshift({ id: 'tx_' + Date.now(), type: rType, amount: r.amount, currency: r.currency, categoryId: rCatId, desc: r.name, date: todayISO(0), source: 'manual' });
+      revealSavedTransaction(todayISO(0), rType, rCatId);
       haptic(22); triggerSaveBurst(rType === 'income'); saveState(); renderAll();
       showToast(rType === 'income' ? `نزل «${r.name}» بالإيرادات ✓` : `تم تسجيل «${r.name}» ✓`, false);
     }
@@ -4923,7 +4973,7 @@ ${incCats}
     function cycleDisplayCurrency() { haptic(12); state.displayCurrency = state.displayCurrency === 'IQD' ? 'USD' : 'IQD'; saveState(); renderAll(); showToast(state.displayCurrency === 'IQD' ? 'العرض بالدينار (د.ع)' : 'العرض بالدولار ($)', false); }
     function openBalanceAuditSheet() { const f = computeFinancials(0); document.getElementById('auditAppBalance').textContent = formatMoney(f.remainingIQD, 'IQD'); document.getElementById('auditActualInput').value = ''; document.getElementById('auditDiffBox').classList.add('hidden'); openSheet('auditSheet'); }
     function previewAuditDiff() { const f = computeFinancials(0), actual = parseFloat(document.getElementById('auditActualInput').value), box = document.getElementById('auditDiffBox'); if (isNaN(actual)) { box.classList.add('hidden'); return; } const diff = actual - f.remainingIQD; box.classList.remove('hidden'); if (Math.abs(diff) < 1) { box.style.background = 'rgba(16,185,129,0.14)'; box.style.color = '#34d399'; box.textContent = 'حسابك مضبوط 100% ✓'; } else if (diff < 0) { box.style.background = 'rgba(244,63,94,0.14)'; box.style.color = '#fb7185'; box.textContent = `فرق مصروف غير مسجّل: ${formatMoney(Math.abs(diff), 'IQD')}`; } else { box.style.background = 'rgba(14,165,233,0.14)'; box.style.color = '#38bdf8'; box.textContent = `زيادة بالكاش: ${formatMoney(diff, 'IQD')}`; } }
-    function applyAuditAdjustment() { const f = computeFinancials(0), actual = parseFloat(document.getElementById('auditActualInput').value); if (isNaN(actual)) return; const diff = actual - f.remainingIQD; if (Math.abs(diff) >= 1) { state.transactions.unshift({ id: 'tx_audit_' + Date.now(), type: diff < 0 ? 'expense' : 'income', amount: Math.round(Math.abs(diff)), currency: 'IQD', categoryId: diff < 0 ? 'other' : 'inc_other', desc: 'تسوية تدقيق الرصيد', date: todayISO(0), source: 'manual' }); ensureVisibleCycleForDate(todayISO(0)); saveState(); renderAll(); } closeSheet('auditSheet'); showToast('تمت مطابقة الرصيد ✓', false); }
+    function applyAuditAdjustment() { const f = computeFinancials(0), actual = parseFloat(document.getElementById('auditActualInput').value); if (isNaN(actual)) return; const diff = actual - f.remainingIQD; if (Math.abs(diff) >= 1) { const tType = diff < 0 ? 'expense' : 'income', tCat = diff < 0 ? 'other' : 'inc_other'; state.transactions.unshift({ id: 'tx_audit_' + Date.now(), type: tType, amount: Math.round(Math.abs(diff)), currency: 'IQD', categoryId: tCat, desc: 'تسوية تدقيق الرصيد', date: todayISO(0), source: 'manual' }); revealSavedTransaction(todayISO(0), tType, tCat); saveState(); renderAll(); } closeSheet('auditSheet'); showToast('تمت مطابقة الرصيد ✓', false); }
     function openProfileEditSheet() { document.getElementById('profileNameInput').value = state.userName; openSheet('profileSheet'); }
     function saveProfileName() { const n = document.getElementById('profileNameInput').value.trim(); if (!n) return; state.userName = n; saveState(); renderAll(); closeSheet('profileSheet'); showToast('تم تحديث الاسم ✓', false); }
     function toggleAutoSave() { state.autoSaveVoice = !state.autoSaveVoice; saveState(); applyThemeAndMeta(); }
