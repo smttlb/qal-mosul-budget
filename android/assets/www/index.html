@@ -1177,7 +1177,10 @@
         <button onclick="fillMoslawiDemo('ديّنت مصطفى نص ورقة')" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border cursor-pointer" style="background:var(--bg-surface);border-color:var(--border-soft);color:var(--text-main);">ديّنت مصطفى نص ورقة</button>
       </div>
 
-      <button onclick="commitVoiceParsed()" class="w-full py-3.5 rounded-2xl text-white font-black text-sm border-0 cursor-pointer" style="background:linear-gradient(135deg,#10b981,#0284c7);">تسجيل مباشر بالقسم المخصص ✓</button>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="restartVoiceFresh()" class="px-4 py-3.5 rounded-2xl border font-black text-sm cursor-pointer shrink-0" style="background:var(--bg-surface);border-color:var(--border-strong);color:var(--text-main);">إعادة</button>
+        <button id="voiceCommitBtn" type="button" onclick="commitVoiceParsed()" class="flex-1 py-3.5 rounded-2xl text-white font-black text-sm border-0 cursor-pointer" style="background:linear-gradient(135deg,#10b981,#0284c7);">تأكيد وإضافة ✓</button>
+      </div>
     </div>
   </div>
 
@@ -1443,7 +1446,7 @@
 
   <script>
     const APP_NAME = 'جيبي';
-    const APP_VERSION = 'v4.2';
+    const APP_VERSION = 'v4.3';
     const APP_AUTHOR = 'تصميم وإعداد سيف محي الدين';
 
     // ==================== 12 VIBRANT GRADIENT COLOR PALETTES ====================
@@ -1587,7 +1590,8 @@
       usdRatePer100: 150000,
       theme: 'dark',
       latinDigits: true,
-      autoSaveVoice: true,
+      autoSaveVoice: false,
+      voiceConfirmV43: true,
       pinEnabled: false,
       pinCode: '1234',
       voiceEngine: 'builtin',
@@ -1675,7 +1679,14 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return structuredClone(DEFAULT_STATE);
-        const st = { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+        const parsedRaw = JSON.parse(raw);
+        const st = { ...structuredClone(DEFAULT_STATE), ...parsedRaw };
+
+        // v4.3 safety migration: NEVER auto-add voice items without explicit user confirmation!
+        if (!parsedRaw.voiceConfirmV43) {
+          st.autoSaveVoice = false;
+          st.voiceConfirmV43 = true;
+        }
 
         // Seamless upgrade from v1/v2/v3/v3.2 emojis -> crisp Duotone Vector Icons!
         st.categories = (st.categories || []).map(c => ({
@@ -2948,10 +2959,10 @@ ${incCats}
         hideSilenceBarAnim();
         if (!voiceTimerInterval) startVoiceTimer();
         const hasTxt = document.getElementById('voiceTranscriptInput').value.trim().length > 0;
-        setVoiceUiState('listening', hasTxt ? 'كمّل كلامك... أو اضغط الحمراء للتثبيت الفوري' : 'أسمعك الآن... احجي بمصلاويك على راحتك');
+        setVoiceUiState('listening', hasTxt ? 'كمّل كلامك... أو اضغط الدائرة للتحليل والمراجعة' : 'أسمعك الآن... احجي بمصلاويك على راحتك');
       } else if (st === 'countdown') {
         if (!voiceTimerInterval) startVoiceTimer();
-        setVoiceUiState('countdown', 'اسكت ثانيتين ويحلل ويثبّت — أو كمّل كلامك');
+        setVoiceUiState('countdown', 'اسكت ثانيتين للتحليل وعرض الأصناف — أو كمّل كلامك');
         startSilenceBarAnim();
       } else if (st === 'recording_ai') {
         hideSilenceBarAnim();
@@ -2960,7 +2971,7 @@ ${incCats}
       } else if (st === 'processing') {
         hideSilenceBarAnim();
         stopVoiceTimer();
-        setVoiceUiState('processing', '⚡ جاري التحليل السريع وتوزيع الأصناف...');
+        setVoiceUiState('processing', '⚡ جاري التحليل وتجهيز الأصناف للمراجعة...');
       }
     };
     window.onNativeVoiceRms = function(level) { animateVoiceSpectrum(Math.max(0.08, Math.min(1, Number(level) || 0.1))); };
@@ -3002,10 +3013,10 @@ ${incCats}
             commitVoiceParsed();
           }, 420);
         } else {
-          setVoiceUiState('idle', 'تم فهم كلامك وتوزيع الأصناف ✓ اضغط تسجيل');
+          setVoiceUiState('idle', `راجع الأصناف (${toDisplayDigits(finalDrafts.length)}) واضغط «تأكيد وإضافة» ✓`);
         }
       } else {
-        setVoiceUiState('idle', 'ما لكيت مبلغ واضح — عدّل النص أو اضغط الدائرة واحجي');
+        setVoiceUiState('idle', 'ما لكيت مبلغ واضح — عدّل النص أو اضغط «إعادة»');
       }
     };
     window.onNativeAudioReady = function(b64, mime) { hideSilenceBarAnim(); stopVoiceTimer(); resetSpectrum(); processAudioWithGemini(b64, mime); };
@@ -3032,11 +3043,26 @@ ${incCats}
       openSheet('voiceSheet');
       document.getElementById('voiceTranscriptInput').value = '';
       document.getElementById('voiceParsePreview').classList.add('hidden');
-      parsedVoiceDrafts = []; updateVoiceModeLabels(); resetSpectrum();
+      parsedVoiceDrafts = []; updateVoiceCommitButtonLabel(); updateVoiceModeLabels(); resetSpectrum();
       document.getElementById('voiceTimerText').textContent = '00:00';
       if (autoStart) setTimeout(() => startActiveVoiceEngine(), 90);
       else setVoiceUiState('idle', 'اضغط الدائرة واحجي بمصلاويك');
     };
+
+    function restartVoiceFresh() {
+      haptic(18);
+      cancelVoiceAutoCommit();
+      hideSilenceBarAnim();
+      stopVoiceTimer(); resetSpectrum();
+      if (window.QalAndroid && window.QalAndroid.cancelVoice) window.QalAndroid.cancelVoice();
+      if (speechRec) { try { speechRec.stop(); } catch {} speechRec = null; }
+      voiceActiveState = 'idle';
+      document.getElementById('voiceTranscriptInput').value = '';
+      parsedVoiceDrafts = [];
+      renderVoicePreviewCards();
+      document.getElementById('voiceTimerText').textContent = '00:00';
+      setTimeout(() => startActiveVoiceEngine(), 110);
+    }
 
     function closeVoiceStudio() {
       cancelVoiceAutoCommit();
@@ -3067,7 +3093,7 @@ ${incCats}
           document.getElementById('voiceTranscriptInput').value = t.trim();
           livePreviewVoiceParse();
           clearTimeout(webSilenceTimer);
-          setVoiceUiState('countdown', 'اسكت ثانيتين ويحلل ويثبّت — أو كمّل كلامك');
+          setVoiceUiState('countdown', 'اسكت ثانيتين للتحليل وعرض الأصناف — أو كمّل كلامك');
           startSilenceBarAnim();
           webSilenceTimer = setTimeout(() => { try { speechRec && speechRec.stop(); } catch {} }, 2100);
         };
@@ -3101,7 +3127,7 @@ ${incCats}
       orb.classList.toggle('recording', isActive);
       document.querySelectorAll('#voiceSpectrum .spec-bar').forEach(b => b.classList.toggle('rec-color', isActive));
       if (st === 'countdown') {
-        pill.textContent = '⏳ يثبّت بعد لحظة...';
+        pill.textContent = '⏳ يحلل بعد لحظة...';
         pill.style.background = 'rgba(16,185,129,0.22)'; pill.style.color = '#6ee7b7';
         icon.innerHTML = `<polyline points="20 6 9 17 4 12" stroke="#fff" stroke-width="3" fill="none"/>`;
       } else if (isActive) {
@@ -3112,7 +3138,7 @@ ${incCats}
         pill.textContent = '⚡ جاري التحليل...'; pill.style.background = 'rgba(16,185,129,0.22)'; pill.style.color = '#6ee7b7';
         icon.innerHTML = `<circle cx="12" cy="12" r="7" stroke="#fff" stroke-width="2.5" stroke-dasharray="28" stroke-dashoffset="10"/>`;
       } else {
-        pill.textContent = 'جاهز'; pill.style.background = 'rgba(56,189,248,0.2)'; pill.style.color = '#7dd3fc';
+        pill.textContent = 'جاهز للمراجعة'; pill.style.background = 'rgba(56,189,248,0.2)'; pill.style.color = '#7dd3fc';
         icon.innerHTML = `<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/>`;
       }
     }
@@ -3136,6 +3162,42 @@ ${incCats}
     function fillMoslawiDemo(phrase) { cancelVoiceAutoCommit(); haptic(14); document.getElementById('voiceTranscriptInput').value = phrase; livePreviewVoiceParse(); }
     function livePreviewVoiceParse() { parsedVoiceDrafts = parseMoslawiUtterance(document.getElementById('voiceTranscriptInput').value); renderVoicePreviewCards(); }
 
+    function updateVoiceCommitButtonLabel() {
+      const btn = document.getElementById('voiceCommitBtn');
+      if (!btn) return;
+      const validCount = parsedVoiceDrafts.filter(i => Number(i.amount) > 0).length;
+      if (validCount > 0) {
+        btn.textContent = validCount === 1 ? 'تأكيد وإضافة (1) ✓' : `تأكيد وإضافة (${toDisplayDigits(validCount)}) ✓`;
+        btn.style.opacity = '1';
+      } else {
+        btn.textContent = 'تأكيد وإضافة ✓';
+        btn.style.opacity = '0.55';
+      }
+    }
+
+    function updateVoiceDraftField(idx, field, val) {
+      const item = parsedVoiceDrafts[idx];
+      if (!item) return;
+      cancelVoiceAutoCommit();
+      if (field === 'amount') {
+        item.amount = Math.max(0, parseFloat(val) || 0);
+        updateVoiceCommitButtonLabel();
+      } else if (field === 'desc') {
+        item.desc = val;
+      } else if (field === 'categoryId') {
+        item.categoryId = val;
+        item.matched = true;
+        renderVoicePreviewCards();
+      }
+    }
+
+    function removeVoiceDraft(idx) {
+      cancelVoiceAutoCommit();
+      haptic(14);
+      parsedVoiceDrafts.splice(idx, 1);
+      renderVoicePreviewCards();
+    }
+
     function acceptVoiceSuggestedCategory(idx) {
       const item = parsedVoiceDrafts[idx];
       if (!item) return;
@@ -3153,24 +3215,45 @@ ${incCats}
 
     function renderVoicePreviewCards() {
       const box = document.getElementById('voiceParsePreview');
-      if (!parsedVoiceDrafts.length) { box.classList.add('hidden'); return; }
+      updateVoiceCommitButtonLabel();
+      if (!parsedVoiceDrafts.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
       box.classList.remove('hidden');
       box.innerHTML = parsedVoiceDrafts.map((item, idx) => {
         if (item.kind === 'debt') {
           return `<div class="surface-card p-3 flex items-center justify-between gap-2 stagger-item" style="--i:${idx};">
-            <div class="flex items-center gap-2.5"><div class="w-9 h-9 rounded-xl bg-emerald-500 text-white flex items-center justify-center font-black">د</div><div><div class="text-xs font-extrabold">${item.dir === 'to_me' ? 'دين إلك يم' : 'دين عليك لـ'} ${escapeHtml(item.person)}</div><div class="text-[11px]" style="color:var(--text-muted);">قسم الديون</div></div></div>
-            <div class="text-sm font-black text-emerald-400 tabular-nums">${formatMoney(item.amount, item.currency)}</div>
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-xl bg-emerald-500 text-white flex items-center justify-center font-black shrink-0">د</div>
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold truncate">${item.dir === 'to_me' ? 'دين إلك يم' : 'دين عليك لـ'} ${escapeHtml(item.person)}</div>
+                <div class="text-[11px]" style="color:var(--text-muted);">قسم الديون</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="text-sm font-black text-emerald-400 tabular-nums">${formatMoney(item.amount, item.currency)}</div>
+              <button type="button" onclick="removeVoiceDraft(${idx})" class="w-7 h-7 rounded-xl bg-rose-500/15 text-rose-400 font-black text-xs border-0 cursor-pointer flex items-center justify-center">✕</button>
+            </div>
           </div>`;
         }
         const cat = getCategory(item.categoryId);
         const isInc = item.type === 'income';
+        const poolCats = state.categories.filter(c => (c.type || 'expense') === (isInc ? 'income' : 'expense'));
         const sug = (!item.matched && (item.categoryId === 'other' || item.categoryId === 'inc_other'))
           ? suggestNewCategoryForText(item.desc, item.type || 'expense')
           : null;
         return `<div class="surface-card p-3 stagger-item" style="--i:${idx};">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5 min-w-0">${renderIconBadge(cat, 38)}<div class="min-w-0"><div class="text-sm font-extrabold truncate">${escapeHtml(item.desc)}</div><div class="text-xs font-bold ${isInc ? 'text-emerald-400' : 'text-sky-400'}">${isInc ? 'إيراد: ' : ''}${cat.name}</div></div></div>
-            <div class="text-base font-black tabular-nums shrink-0 ${isInc ? 'text-emerald-400' : 'text-rose-400'}">${isInc ? '+' : '-'}${formatMoney(item.amount, item.currency)}</div>
+          <div class="flex items-center gap-2 mb-2">
+            ${renderIconBadge(cat, 38)}
+            <input type="text" value="${escapeHtml(item.desc)}" oninput="updateVoiceDraftField(${idx}, 'desc', this.value)" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl text-sm font-extrabold border" style="background:var(--bg-surface-2);border-color:var(--border-soft);color:var(--text-main);outline:none;" />
+            <button type="button" onclick="removeVoiceDraft(${idx})" class="w-8 h-8 rounded-xl bg-rose-500/15 text-rose-400 font-black text-xs border-0 cursor-pointer flex items-center justify-center shrink-0" title="حذف الصنف">✕</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <select onchange="updateVoiceDraftField(${idx}, 'categoryId', this.value)" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl text-xs font-black border" style="background:var(--bg-surface-2);border-color:var(--border-soft);color:${isInc ? '#34d399' : '#38bdf8'};outline:none;">
+              ${poolCats.map(c => `<option value="${c.id}" ${c.id === item.categoryId ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
+            </select>
+            <div class="flex items-center gap-1 shrink-0">
+              <input type="number" value="${item.amount}" oninput="updateVoiceDraftField(${idx}, 'amount', this.value)" class="px-2 py-1.5 rounded-xl text-sm font-black tabular-nums text-center border ${isInc ? 'text-emerald-400' : 'text-rose-400'}" style="width:94px;background:var(--bg-surface-2);border-color:var(--border-soft);outline:none;" />
+              <span class="text-xs font-black" style="color:var(--text-muted);">${item.currency === 'USD' ? '$' : 'د.ع'}</span>
+            </div>
           </div>
           ${sug ? `<div class="mt-2 pt-2 flex items-center justify-between gap-2" style="border-top:1px solid var(--border-soft);">
             <span class="text-xs font-extrabold text-sky-400 truncate">قسم جديد مقترح: «${escapeHtml(sug.name)}»</span>
@@ -3184,26 +3267,30 @@ ${incCats}
       cancelVoiceAutoCommit();
       const txt = document.getElementById('voiceTranscriptInput').value.trim();
       if (!parsedVoiceDrafts.length && txt) parsedVoiceDrafts = parseMoslawiUtterance(txt);
-      if (!parsedVoiceDrafts.length) { showToast('اذكر المبلغ والغرض (مثلاً: صغفت 5 آلاف أكل أو نزل راتبي مليون)', false); return; }
+      const validItems = parsedVoiceDrafts.filter(i => Number(i.amount) > 0);
+      if (!validItems.length) { showToast('لا توجد أصناف صالحة للإضافة — عدّل أو أعد التسجيل', false); return; }
       const addedTxIds = [], addedDebtIds = [];
-      for (const item of parsedVoiceDrafts) {
+      for (const item of validItems) {
         if (item.kind === 'debt') {
           const id = 'd_' + Date.now() + Math.random().toString(36).slice(2, 5);
-          state.debts.unshift({ id, dir: item.dir, person: item.person, amount: item.amount, currency: item.currency, paid: 0, note: item.note || txt, dueDate: '' });
+          state.debts.unshift({ id, dir: item.dir, person: item.person, amount: Number(item.amount), currency: item.currency, paid: 0, note: item.note || txt, dueDate: '' });
           addedDebtIds.push(id);
         } else {
           const txType = item.type === 'income' ? 'income' : 'expense';
           const fallbackCat = txType === 'income' ? 'inc_salary' : 'other';
+          const finalCatId = item.categoryId || fallbackCat;
+          const finalDesc = (item.desc || '').trim() || getCategory(finalCatId).name;
+          if (finalDesc && finalCatId !== 'other' && finalCatId !== 'inc_other') learnPhraseForCategory(finalDesc, finalCatId);
           const id = 'tx_' + Date.now() + Math.random().toString(36).slice(2, 5);
-          state.transactions.unshift({ id, type: txType, amount: Number(item.amount), currency: item.currency || 'IQD', categoryId: item.categoryId || fallbackCat, desc: item.desc || txt, date: todayISO(0), source: 'voice' });
+          state.transactions.unshift({ id, type: txType, amount: Number(item.amount), currency: item.currency || 'IQD', categoryId: finalCatId, desc: finalDesc, date: todayISO(0), source: 'voice' });
           addedTxIds.push(id);
         }
       }
       haptic(30); saveState(); renderAll(); closeVoiceStudio();
-      triggerSaveBurst(parsedVoiceDrafts[0]?.type === 'income');
+      triggerSaveBurst(validItems[0]?.type === 'income');
       const msg = addedDebtIds.length ? 'تم تسجيل الدين ✓'
-        : addedTxIds.length > 1 ? `تم تسجيل ${toDisplayDigits(addedTxIds.length)} حركات ✓`
-        : `انحفظت بقسم «${getCategory(parsedVoiceDrafts[0].categoryId).name}» ✓`;
+        : addedTxIds.length > 1 ? `تمت إضافة ${toDisplayDigits(addedTxIds.length)} أصناف ✓`
+        : `انحفظت بقسم «${getCategory(validItems[0].categoryId).name}» ✓`;
       showToast(msg, true, () => {
         state.transactions = state.transactions.filter(t => !addedTxIds.includes(t.id));
         state.debts = state.debts.filter(d => !addedDebtIds.includes(d.id));
