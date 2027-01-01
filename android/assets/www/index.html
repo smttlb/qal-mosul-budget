@@ -294,10 +294,17 @@
       box-shadow: var(--shadow-card);
     }
 
-    /* Swipeable Transaction Card */
+    /* Swipeable Transaction Card (Clean 2-Tier Fintech Hierarchy) */
+    .tx-day-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 6px 4px 7px; margin-top: 4px;
+    }
+    .tx-day-header:first-child { margin-top: 0; padding-top: 2px; }
+    .tx-day-label { font-size: 12px; font-weight: 800; color: var(--text-muted); letter-spacing: 0.1px; }
+    .tx-day-sum { font-size: 12px; font-weight: 800; color: var(--text-faint); font-variant-numeric: tabular-nums; }
     .tx-swipe-wrap {
-      position: relative; overflow: hidden; border-radius: 22px; margin-bottom: 11px;
-      transition: max-height 0.34s ease, opacity 0.28s ease, margin 0.34s ease; max-height: 116px;
+      position: relative; overflow: hidden; border-radius: 22px; margin-bottom: 10px;
+      transition: max-height 0.34s ease, opacity 0.28s ease, margin 0.34s ease; max-height: 170px;
     }
     .tx-swipe-wrap.removing { max-height: 0 !important; opacity: 0; margin-bottom: 0; }
     .tx-swipe-actions {
@@ -307,8 +314,24 @@
     }
     .tx-card-inner {
       position: relative; z-index: 2; background: var(--bg-surface); border: 1px solid var(--border-soft);
-      border-radius: 22px; padding: 13px 14px; display: flex; align-items: center; gap: 13px;
+      border-radius: 22px; padding: 13px 14px; display: flex; align-items: center; gap: 12px;
       transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1); touch-action: pan-y; cursor: grab; user-select: none;
+    }
+    .tx-title {
+      font-size: 15.5px; font-weight: 800; color: var(--text-main); line-height: 1.3;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .tx-amount {
+      font-size: 16px; font-weight: 900; line-height: 1.25; white-space: nowrap; flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .tx-subtitle {
+      font-size: 12.5px; font-weight: 600; color: var(--text-muted); line-height: 1.48;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .tx-source-tag {
+      display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 8px;
+      font-size: 10px; font-weight: 800; white-space: nowrap; flex-shrink: 0;
     }
     .tx-card-inner:active .vec-badge { transform: scale(0.92) rotate(-4deg); }
     .tx-card-inner.dragging { transition: none; }
@@ -1450,7 +1473,7 @@
 
   <script>
     const APP_NAME = 'جيبي';
-    const APP_VERSION = 'v4.4';
+    const APP_VERSION = 'v4.5';
     const APP_AUTHOR = 'تصميم وإعداد سيف محي الدين';
 
     // ==================== 12 VIBRANT GRADIENT COLOR PALETTES ====================
@@ -3792,27 +3815,99 @@ ${incCats}
         return;
       }
 
-      txContainer.innerHTML = list.map((tx, idx) => {
-        const cat = getCategory(tx.categoryId), isInc = tx.type === 'income';
-        const badge = tx.source === 'voice' ? `<span class="px-1.5 py-0.5 rounded-md bg-sky-500/15 text-sky-400 text-[10px] font-black">صوتي</span>`
-          : tx.source === 'receipt' ? `<span class="px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-400 text-[10px] font-black">فاتورة</span>` : '';
-        return `<div class="tx-swipe-wrap stagger-item" style="--i:${Math.min(idx, 8)};" data-id="${tx.id}">
-          <div class="tx-swipe-actions">
-            <button onclick="openEditTransaction('${tx.id}')" class="text-white text-xs font-black bg-transparent border-0 cursor-pointer px-2">تعديل</button>
-            <button onclick="deleteTransaction('${tx.id}', this)" class="text-white text-xs font-black bg-transparent border-0 cursor-pointer px-2">حذف</button>
-          </div>
-          <div class="tx-card-inner" data-tx-id="${tx.id}">
-            ${renderIconBadge(cat, 48)}
-            <div class="flex-1 min-w-0">
-              <div class="flex items-center gap-1.5"><span class="text-base font-black truncate">${escapeHtml(tx.desc)}</span>${badge}</div>
-              <div class="text-xs font-bold flex items-center gap-1.5 mt-0.5" style="color:var(--text-muted);"><span>${cat.name}</span><span>•</span><span class="tabular-nums">${toDisplayDigits(tx.date)}</span></div>
-            </div>
-            <div class="text-left shrink-0">
-              <div class="text-base font-black tabular-nums ${isInc ? 'text-emerald-400' : 'text-rose-400'}">${isInc ? '+' : '-'}${formatMoney(tx.amount, tx.currency)}</div>
-              ${tx.currency !== state.displayCurrency ? `<div class="text-xs font-bold tabular-nums" style="color:var(--text-faint);">≈ ${formatMoney(fromIQD(toIQD(tx.amount, tx.currency), state.displayCurrency), state.displayCurrency)}</div>` : ''}
-            </div>
-          </div>
+      const ARABIC_MONTHS = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
+      const formatDayHeading = (iso) => {
+        if (!iso) return '';
+        const t0 = todayISO(0), t1 = todayISO(-1);
+        const parts = String(iso).split('-');
+        const mIdx = (parseInt(parts[1], 10) || 1) - 1;
+        const dayNum = parseInt(parts[2], 10) || '';
+        const niceDate = parts.length === 3 && ARABIC_MONTHS[mIdx]
+          ? `${toDisplayDigits(dayNum)} ${ARABIC_MONTHS[mIdx]}`
+          : toDisplayDigits(iso);
+        if (iso === t0) return `اليوم · ${niceDate}`;
+        if (iso === t1) return `أمس · ${niceDate}`;
+        const curYear = t0.slice(0, 4);
+        return parts[0] && parts[0] !== curYear ? `${niceDate} ${toDisplayDigits(parts[0])}` : niceDate;
+      };
+
+      const splitTxTitleAndDetail = (tx, cat) => {
+        const raw = String(tx.desc || '').trim();
+        if (!raw) return { title: cat.name, detail: '' };
+        // Receipt or structured "Store: items..." format -> Store as crisp title, category + items softly underneath!
+        const colonIdx = raw.indexOf(':');
+        if (colonIdx > 0 && colonIdx < 28 && raw.length > colonIdx + 2) {
+          const head = raw.slice(0, colonIdx).trim();
+          const rest = raw.slice(colonIdx + 1).trim();
+          return { title: head, detail: `${cat.name} · ${rest}` };
+        }
+        // Long descriptive note -> Category as clear anchor title, full note softly underneath (up to 2 airy lines!)
+        if (raw.length > 24 && raw !== cat.name) {
+          return { title: cat.name, detail: raw };
+        }
+        // Standard concise item -> Item as bold title, Category softly underneath!
+        return { title: raw, detail: raw === cat.name ? '' : cat.name };
+      };
+
+      // Group transactions by date for a clean, uncluttered fintech feed (Apple Wallet / Revolut / Atlas style)
+      const grouped = [];
+      const groupMap = new Map();
+      for (const tx of list) {
+        const dKey = tx.date || todayISO(0);
+        if (!groupMap.has(dKey)) {
+          const grp = { date: dKey, items: [], netIQD: 0 };
+          groupMap.set(dKey, grp);
+          grouped.push(grp);
+        }
+        const g = groupMap.get(dKey);
+        g.items.push(tx);
+        g.netIQD += tx.type === 'income' ? toIQD(tx.amount, tx.currency) : -toIQD(tx.amount, tx.currency);
+      }
+
+      let globalIdx = 0;
+      txContainer.innerHTML = grouped.map(grp => {
+        const daySign = grp.netIQD > 0 ? '+' : grp.netIQD < 0 ? '-' : '';
+        const daySumStr = `${daySign}${formatCompactIQD(Math.abs(grp.netIQD))}`;
+        const headerHtml = `<div class="tx-day-header">
+          <span class="tx-day-label">${formatDayHeading(grp.date)}</span>
+          <span class="tx-day-sum" dir="ltr">${daySumStr}</span>
         </div>`;
+
+        const cardsHtml = grp.items.map(tx => {
+          const idx = globalIdx++;
+          const cat = getCategory(tx.categoryId), isInc = tx.type === 'income';
+          const { title, detail } = splitTxTitleAndDetail(tx, cat);
+          const sourceTag = tx.source === 'voice'
+            ? `<span class="tx-source-tag" style="background:rgba(14,165,233,0.14);color:#38bdf8;">صوتي</span>`
+            : tx.source === 'receipt'
+            ? `<span class="tx-source-tag" style="background:rgba(245,158,11,0.15);color:#fbbf24;">فاتورة</span>`
+            : '';
+          const altCurHtml = tx.currency !== state.displayCurrency
+            ? `<span class="text-[11px] font-bold tabular-nums whitespace-nowrap" style="color:var(--text-faint);" dir="ltr">≈ ${formatMoney(fromIQD(toIQD(tx.amount, tx.currency), state.displayCurrency), state.displayCurrency)}</span>`
+            : '';
+
+          return `<div class="tx-swipe-wrap stagger-item" style="--i:${Math.min(idx, 8)};" data-id="${tx.id}">
+            <div class="tx-swipe-actions">
+              <button onclick="openEditTransaction('${tx.id}')" class="text-white text-xs font-black bg-transparent border-0 cursor-pointer px-2">تعديل</button>
+              <button onclick="deleteTransaction('${tx.id}', this)" class="text-white text-xs font-black bg-transparent border-0 cursor-pointer px-2">حذف</button>
+            </div>
+            <div class="tx-card-inner" data-tx-id="${tx.id}">
+              ${renderIconBadge(cat, 46)}
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2.5">
+                  <div class="tx-title min-w-0 flex-1">${escapeHtml(title)}</div>
+                  <div class="tx-amount ${isInc ? 'text-emerald-400' : 'text-rose-400'}" dir="ltr">${isInc ? '+' : '-'}${formatMoney(tx.amount, tx.currency)}</div>
+                </div>
+                ${(detail || sourceTag || altCurHtml) ? `<div class="flex items-start justify-between gap-2 mt-1">
+                  <div class="tx-subtitle flex-1 min-w-0">${escapeHtml(detail)}</div>
+                  ${(sourceTag || altCurHtml) ? `<div class="flex items-center gap-1.5 shrink-0">${altCurHtml}${sourceTag}</div>` : ''}
+                </div>` : ''}
+              </div>
+            </div>
+          </div>`;
+        }).join('');
+
+        return headerHtml + cardsHtml;
       }).join('');
       attachSwipeHandlers();
     }
