@@ -58,7 +58,7 @@ if [ ! -f "$KEYSTORE" ]; then
     -dname "CN=Jaibi Mosul Budget, OU=Mobile, O=Jaibi, L=Mosul, S=Nineveh, C=IQ" >/dev/null 2>&1
 fi
 
-OUT_APK="$BUILD_DIR/out/Jaibi-v3.2.apk"
+OUT_APK="$BUILD_DIR/out/Jaibi-v4.0.apk"
 "$APKSIGNER" sign \
   --ks "$KEYSTORE" \
   --ks-key-alias qal_key \

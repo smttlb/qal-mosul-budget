@@ -1,5 +1,5 @@
-const CACHE_NAME = 'qal-budget-cache-v1';
-const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
+const CACHE_NAME = 'jaibi-cache-v4';
+const ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './fonts/Cairo.ttf'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

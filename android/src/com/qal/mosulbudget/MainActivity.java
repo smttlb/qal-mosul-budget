@@ -202,7 +202,7 @@ public class MainActivity extends Activity {
             if ("voice".equals(action)) {
                 evalJs("window.openVoiceSheet && window.openVoiceSheet(true);");
             } else if ("add".equals(action)) {
-                evalJs("window.openQuickBubblePop && window.openQuickBubblePop();");
+                evalJs("window.openManualSheet && window.openManualSheet('expense');");
             } else if ("receipt".equals(action)) {
                 evalJs("window.openReceiptSheet && window.openReceiptSheet();");
             }

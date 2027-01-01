@@ -5,54 +5,65 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0a0f14" />
   <title>جيبي — ميزانيتك الذكية</title>
+  <link rel="manifest" href="manifest.json" />
   <style>
+    @font-face {
+      font-family: 'Cairo';
+      src: url('fonts/Cairo.ttf') format('truetype');
+      font-weight: 200 1000;
+      font-style: normal;
+      font-display: swap;
+    }
+
     :root {
-      --bg-page: #070b10;
-      --bg-shell: #0a0f14;
-      --bg-surface: #121b26;
-      --bg-surface-2: #192534;
-      --bg-glass: rgba(13, 20, 29, 0.88);
+      --bg-page: #060a0f;
+      --bg-shell: #0a1017;
+      --bg-surface: #121c28;
+      --bg-surface-2: #1a2838;
+      --bg-glass: rgba(11, 18, 27, 0.9);
       --border-soft: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.15);
-      --text-main: #f3f7fb;
-      --text-muted: #93a4b8;
-      --text-faint: #64758a;
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text-main: #f6f9fd;
+      --text-muted: #93a6bc;
+      --text-faint: #64788e;
       --brand-primary: #0ea5e9;
       --brand-emerald: #10b981;
       --brand-amber: #f59e0b;
       --brand-coral: #f43f5e;
-      --shadow-card: 0 14px 34px rgba(0, 0, 0, 0.38);
-      --shadow-float: 0 14px 36px rgba(14, 165, 233, 0.42);
+      --shadow-card: 0 14px 34px rgba(0, 0, 0, 0.4);
+      --shadow-float: 0 16px 38px rgba(14, 165, 233, 0.48);
     }
 
     html[data-theme="light"] {
-      --bg-page: #e8eff5;
-      --bg-shell: #f6f9fc;
+      --bg-page: #e6eef5;
+      --bg-shell: #f5f9fc;
       --bg-surface: #ffffff;
-      --bg-surface-2: #ebf1f6;
-      --bg-glass: rgba(246, 249, 252, 0.92);
+      --bg-surface-2: #eaf1f7;
+      --bg-glass: rgba(245, 249, 252, 0.94);
       --border-soft: rgba(15, 23, 42, 0.08);
-      --border-strong: rgba(15, 23, 42, 0.14);
-      --text-main: #0f172a;
+      --border-strong: rgba(15, 23, 42, 0.15);
+      --text-main: #0b1320;
       --text-muted: #475569;
       --text-faint: #64748b;
-      --shadow-card: 0 10px 28px rgba(15, 23, 42, 0.08);
-      --shadow-float: 0 12px 30px rgba(14, 165, 233, 0.34);
+      --shadow-card: 0 10px 28px rgba(15, 23, 42, 0.09);
+      --shadow-float: 0 14px 32px rgba(14, 165, 233, 0.36);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    button, input, select, textarea { font-family: inherit; }
+    button, input, select, textarea { font-family: 'Cairo', system-ui, sans-serif; }
 
     body {
       margin: 0;
       padding: 0;
       background: var(--bg-page);
       color: var(--text-main);
-      font-family: 'Segoe UI', Tahoma, 'SF Pro Arabic', system-ui, -apple-system, sans-serif;
-      font-size: 14px;
-      line-height: 1.5;
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.45;
       overflow-x: hidden;
       min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
     }
 
     /* ==================== UTILITY CLASSES (100% OFFLINE) ==================== */
@@ -73,6 +84,7 @@
     .justify-end { justify-content: flex-end; }
     .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     .grid-cols-7 { grid-template-columns: repeat(7, minmax(0, 1fr)); }
     .col-span-2 { grid-column: span 2 / span 2; }
@@ -91,35 +103,35 @@
     .mx-auto { margin-left: auto; margin-right: auto; }
     .mt-0\.5 { margin-top: 2px; } .mt-1 { margin-top: 4px; } .mt-1\.5 { margin-top: 6px; } .mt-2 { margin-top: 8px; } .mt-3 { margin-top: 12px; }
     .mb-0\.5 { margin-bottom: 2px; } .mb-1 { margin-bottom: 4px; } .mb-2 { margin-bottom: 8px; } .mb-2\.5 { margin-bottom: 10px; } .mb-3 { margin-bottom: 12px; } .mb-4 { margin-bottom: 16px; } .mb-5 { margin-bottom: 20px; } .mb-6 { margin-bottom: 24px; } .mb-8 { margin-bottom: 32px; }
-    .w-1\.5 { width: 6px; } .w-2\.5 { width: 10px; } .w-4 { width: 16px; } .w-5 { width: 20px; } .w-6 { width: 24px; } .w-7 { width: 28px; } .w-8 { width: 32px; } .w-9 { width: 36px; } .w-10 { width: 40px; } .w-11 { width: 44px; } .w-12 { width: 48px; } .w-16 { width: 64px; } .w-full { width: 100%; }
-    .h-1\.5 { height: 6px; } .h-2\.5 { height: 10px; } .h-4 { height: 16px; } .h-6 { height: 24px; } .h-7 { height: 28px; } .h-8 { height: 32px; } .h-9 { height: 36px; } .h-10 { height: 40px; } .h-11 { height: 44px; } .h-12 { height: 48px; } .h-16 { height: 64px; } .h-28 { height: 112px; } .h-full { height: 100%; }
+    .w-1\.5 { width: 6px; } .w-2\.5 { width: 10px; } .w-4 { width: 16px; } .w-5 { width: 20px; } .w-6 { width: 24px; } .w-7 { width: 28px; } .w-8 { width: 32px; } .w-9 { width: 36px; } .w-10 { width: 42px; } .w-11 { width: 46px; } .w-12 { width: 52px; } .w-16 { width: 64px; } .w-full { width: 100%; }
+    .h-1\.5 { height: 6px; } .h-2\.5 { height: 10px; } .h-4 { height: 16px; } .h-6 { height: 24px; } .h-7 { height: 28px; } .h-8 { height: 32px; } .h-9 { height: 36px; } .h-10 { height: 42px; } .h-11 { height: 46px; } .h-12 { height: 52px; } .h-16 { height: 64px; } .h-28 { height: 112px; } .h-full { height: 100%; }
     .relative { position: relative; } .sticky { position: sticky; } .top-0 { top: 0; } .z-30 { z-index: 30; }
     .overflow-hidden { overflow: hidden; } .overflow-x-auto { overflow-x: auto; } .whitespace-nowrap { white-space: nowrap; }
     .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .cursor-pointer { cursor: pointer; } .underline { text-decoration: underline; } .opacity-65 { opacity: 0.65; }
-    .text-\[10px\] { font-size: 10px; } .text-\[11px\] { font-size: 11px; } .text-xs { font-size: 12px; } .text-sm { font-size: 14px; } .text-base { font-size: 16px; } .text-lg { font-size: 18px; } .text-xl { font-size: 20px; } .text-2xl { font-size: 25px; } .text-3xl { font-size: 30px; }
-    .font-medium { font-weight: 500; } .font-semibold { font-weight: 600; } .font-bold { font-weight: 700; } .font-extrabold { font-weight: 800; } .font-black { font-weight: 900; } .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-    .leading-none { line-height: 1; } .leading-tight { line-height: 1.25; } .leading-relaxed { line-height: 1.625; }
+    .text-\[10px\] { font-size: 11px; } .text-\[11px\] { font-size: 12px; } .text-xs { font-size: 13px; } .text-sm { font-size: 15px; } .text-base { font-size: 17px; } .text-lg { font-size: 20px; } .text-xl { font-size: 23px; } .text-2xl { font-size: 28px; } .text-3xl { font-size: 36px; }
+    .font-medium { font-weight: 600; } .font-semibold { font-weight: 700; } .font-bold { font-weight: 800; } .font-extrabold { font-weight: 800; } .font-black { font-weight: 900; } .font-mono { font-family: 'Cairo', monospace; font-weight: 800; }
+    .leading-none { line-height: 1; } .leading-tight { line-height: 1.2; } .leading-relaxed { line-height: 1.55; }
     .tracking-tight { letter-spacing: -0.02em; } .text-center { text-align: center; } .text-right { text-align: right; } .text-left { text-align: left; }
-    .rounded-md { border-radius: 6px; } .rounded-lg { border-radius: 8px; } .rounded-xl { border-radius: 12px; } .rounded-2xl { border-radius: 16px; } .rounded-3xl { border-radius: 24px; } .rounded-t-xl { border-top-left-radius: 12px; border-top-right-radius: 12px; } .rounded-full { border-radius: 9999px; }
+    .rounded-md { border-radius: 7px; } .rounded-lg { border-radius: 10px; } .rounded-xl { border-radius: 14px; } .rounded-2xl { border-radius: 18px; } .rounded-3xl { border-radius: 26px; } .rounded-t-xl { border-top-left-radius: 12px; border-top-right-radius: 12px; } .rounded-full { border-radius: 9999px; }
     .border { border-width: 1px; border-style: solid; } .border-0 { border: 0; } .border-2 { border-width: 2px; border-style: solid; }
-    .text-white { color: #fff; } .text-white\/75 { color: rgba(255,255,255,0.75); } .text-white\/80 { color: rgba(255,255,255,0.82); } .text-white\/90 { color: rgba(255,255,255,0.92); }
+    .text-white { color: #fff; } .text-white\/75 { color: rgba(255,255,255,0.78); } .text-white\/80 { color: rgba(255,255,255,0.85); } .text-white\/90 { color: rgba(255,255,255,0.94); }
     .text-sky-200 { color: #bae6fd; } .text-sky-300 { color: #7dd3fc; } .text-sky-400 { color: #38bdf8; }
-    .text-emerald-100 { color: #d1fae5; } .text-emerald-300 { color: #6ee7b7; } .text-emerald-400 { color: #34d399; }
+    .text-emerald-100 { color: #d1fae5; } .text-emerald-200 { color: #a7f3d0; } .text-emerald-300 { color: #6ee7b7; } .text-emerald-400 { color: #34d399; }
     .text-amber-200 { color: #fde68a; } .text-amber-400 { color: #fbbf24; }
     .text-rose-100 { color: #ffe4e6; } .text-rose-400 { color: #fb7185; }
     .text-slate-200 { color: #e2e8f0; } .text-slate-300 { color: #cbd5e1; } .text-slate-400 { color: #94a3b8; }
     .bg-transparent { background-color: transparent; } .bg-white { background-color: #fff; }
-    .bg-white\/10 { background-color: rgba(255,255,255,0.1); } .bg-white\/15 { background-color: rgba(255,255,255,0.16); } .bg-white\/20 { background-color: rgba(255,255,255,0.22); }
-    .bg-black\/20 { background-color: rgba(0,0,0,0.22); } .bg-black\/25 { background-color: rgba(0,0,0,0.28); }
-    .bg-sky-400 { background-color: #38bdf8; } .bg-sky-500 { background-color: #0ea5e9; } .bg-sky-500\/15 { background-color: rgba(14,165,233,0.16); } .bg-sky-500\/20 { background-color: rgba(14,165,233,0.22); }
-    .bg-emerald-400 { background-color: #34d399; } .bg-emerald-500 { background-color: #10b981; } .bg-emerald-500\/15 { background-color: rgba(16,185,129,0.16); } .bg-emerald-500\/20 { background-color: rgba(16,185,129,0.22); }
-    .bg-amber-300 { background-color: #fcd34d; } .bg-amber-500\/15 { background-color: rgba(245,158,11,0.16); }
-    .bg-rose-500 { background-color: #f43f5e; } .bg-rose-500\/15 { background-color: rgba(244,63,94,0.16); }
+    .bg-white\/10 { background-color: rgba(255,255,255,0.12); } .bg-white\/15 { background-color: rgba(255,255,255,0.18); } .bg-white\/20 { background-color: rgba(255,255,255,0.24); }
+    .bg-black\/20 { background-color: rgba(0,0,0,0.24); } .bg-black\/25 { background-color: rgba(0,0,0,0.3); }
+    .bg-sky-400 { background-color: #38bdf8; } .bg-sky-500 { background-color: #0ea5e9; } .bg-sky-500\/15 { background-color: rgba(14,165,233,0.18); } .bg-sky-500\/20 { background-color: rgba(14,165,233,0.24); }
+    .bg-emerald-400 { background-color: #34d399; } .bg-emerald-500 { background-color: #10b981; } .bg-emerald-500\/15 { background-color: rgba(16,185,129,0.18); } .bg-emerald-500\/20 { background-color: rgba(16,185,129,0.24); }
+    .bg-amber-300 { background-color: #fcd34d; } .bg-amber-500\/15 { background-color: rgba(245,158,11,0.18); }
+    .bg-rose-500 { background-color: #f43f5e; } .bg-rose-500\/15 { background-color: rgba(244,63,94,0.18); }
     .bg-slate-500\/50 { background-color: rgba(100,116,139,0.5); }
     .tabular-nums { font-variant-numeric: tabular-nums; }
 
-    /* ==================== APP SHELL & ANIMATIONS ==================== */
+    /* ==================== APP SHELL & FLAGSHIP MOTION ==================== */
     .app-stage {
       max-width: 460px;
       margin: 0 auto;
@@ -128,7 +140,7 @@
       position: relative;
       display: flex;
       flex-direction: column;
-      box-shadow: 0 0 70px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 0 70px rgba(0, 0, 0, 0.48);
     }
     @media (min-width: 640px) {
       .app-stage {
@@ -140,24 +152,71 @@
       }
     }
 
+    /* Premium Glossy Duotone Vector Badge */
+    .vec-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.28), inset 0 1.5px 1px rgba(255, 255, 255, 0.36);
+      transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .vec-badge::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.26) 0%, transparent 52%);
+      pointer-events: none;
+    }
+
     .view-panel { display: none; }
     .view-panel.active {
       display: block;
-      animation: panelSpring 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: panelSpring 0.46s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     @keyframes panelSpring {
-      from { opacity: 0; transform: translateY(18px) scale(0.985); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+      0% { opacity: 0; transform: translateY(24px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     @keyframes cardCascade {
-      from { opacity: 0; transform: translateY(16px) scale(0.96); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+      0% { opacity: 0; transform: translateY(22px) scale(0.92); }
+      65% { opacity: 1; transform: translateY(-3px) scale(1.015); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
     }
     .stagger-item {
       opacity: 0;
-      animation: cardCascade 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-      animation-delay: calc(var(--i, 0) * 45ms);
+      animation: cardCascade 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation-delay: calc(var(--i, 0) * 55ms);
+    }
+
+    @keyframes numPop {
+      0% { transform: scale(0.88); }
+      55% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+    .num-pop { animation: numPop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+    /* Sparkle / Confetti Celebration Burst on Save */
+    #fxBurstLayer {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .fx-particle {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      animation: burstFly 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes burstFly {
+      0% { opacity: 1; transform: translate(0, 0) scale(1.2) rotate(0deg); }
+      100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0.2) rotate(var(--rot)); }
     }
 
     /* ==================== 3D PARALLAX SWIPEABLE HERO CARDS ==================== */
@@ -167,48 +226,52 @@
       overflow-x: auto;
       scroll-snap-type: x mandatory;
       scroll-behavior: smooth;
-      padding: 6px 18px 16px;
+      padding: 6px 16px 16px;
       scrollbar-width: none;
       perspective: 1100px;
     }
     .hero-carousel::-webkit-scrollbar { display: none; }
 
     .hero-card {
-      flex: 0 0 calc(100% - 14px);
+      flex: 0 0 calc(100% - 10px);
       scroll-snap-align: center;
-      border-radius: 28px;
+      border-radius: 30px;
       padding: 20px;
       color: #ffffff;
       position: relative;
       overflow: hidden;
-      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.42);
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.46);
       transform-style: preserve-3d;
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, filter 0.3s ease;
     }
-    .hero-card.card-inactive { transform: scale(0.93) rotateY(4deg); opacity: 0.72; }
+    .hero-card.card-inactive { transform: scale(0.91) rotateY(7deg); opacity: 0.66; }
     .hero-card:active { transform: scale(0.975); }
     .hero-card::before {
-      content: ""; position: absolute; width: 210px; height: 210px; top: -65px; left: -45px;
-      border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,0.28) 0%, transparent 70%);
-      animation: auroraFloat 7s ease-in-out infinite alternate; pointer-events: none;
+      content: ""; position: absolute; width: 240px; height: 240px; top: -75px; left: -55px;
+      border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,0.34) 0%, transparent 68%);
+      animation: auroraFloat 5.5s ease-in-out infinite alternate; pointer-events: none;
     }
     .hero-card::after {
-      content: ""; position: absolute; inset: 0;
-      background: linear-gradient(120deg, rgba(255,255,255,0.16) 0%, transparent 38%, rgba(255,255,255,0.06) 100%);
-      pointer-events: none;
+      content: ""; position: absolute; width: 190px; height: 190px; bottom: -75px; right: -45px;
+      border-radius: 50%; background: radial-gradient(circle, rgba(56,189,248,0.32) 0%, transparent 70%);
+      animation: auroraFloat2 6.8s ease-in-out infinite alternate; pointer-events: none;
     }
     @keyframes auroraFloat {
       0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(35px, 24px) scale(1.18); }
+      100% { transform: translate(45px, 28px) scale(1.24); }
     }
-    .hero-salary { background: linear-gradient(135deg, #054d3b 0%, #0d9488 48%, #0284c7 100%); }
-    .hero-pulse { background: linear-gradient(135deg, #0a3554 0%, #0369a1 52%, #06b6d4 100%); }
-    .hero-topcats { background: linear-gradient(135deg, #8a2c0f 0%, #d97706 54%, #e11d48 100%); }
+    @keyframes auroraFloat2 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-36px, -24px) scale(1.2); }
+    }
+    .hero-salary { background: linear-gradient(135deg, #044a38 0%, #0d9488 46%, #0284c7 100%); }
+    .hero-pulse { background: linear-gradient(135deg, #082e4c 0%, #0284c7 52%, #06b6d4 100%); }
+    .hero-topcats { background: linear-gradient(135deg, #7c240c 0%, #d97706 50%, #e11d48 100%); }
 
     .week-bar-col {
       transform-origin: bottom;
-      animation: barRise 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-      animation-delay: calc(var(--b, 0) * 55ms);
+      animation: barRise 0.72s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      animation-delay: calc(var(--b, 0) * 60ms);
       transform: scaleY(0);
     }
     @keyframes barRise { to { transform: scaleY(1); } }
@@ -216,319 +279,237 @@
     .surface-card {
       background: var(--bg-surface);
       border: 1px solid var(--border-soft);
-      border-radius: 22px;
+      border-radius: 24px;
       box-shadow: var(--shadow-card);
     }
 
     /* Swipeable Transaction Card */
     .tx-swipe-wrap {
-      position: relative; overflow: hidden; border-radius: 20px; margin-bottom: 10px;
-      transition: max-height 0.32s ease, opacity 0.28s ease, margin 0.32s ease; max-height: 110px;
+      position: relative; overflow: hidden; border-radius: 22px; margin-bottom: 11px;
+      transition: max-height 0.34s ease, opacity 0.28s ease, margin 0.34s ease; max-height: 116px;
     }
     .tx-swipe-wrap.removing { max-height: 0 !important; opacity: 0; margin-bottom: 0; }
     .tx-swipe-actions {
       position: absolute; inset: 0; display: flex; justify-content: space-between; align-items: center;
-      padding: 0 16px; background: linear-gradient(90deg, #e11d48 0%, #e11d48 50%, #0284c7 50%, #0284c7 100%);
-      border-radius: 20px;
+      padding: 0 18px; background: linear-gradient(90deg, #e11d48 0%, #e11d48 50%, #0284c7 50%, #0284c7 100%);
+      border-radius: 22px;
     }
     .tx-card-inner {
       position: relative; z-index: 2; background: var(--bg-surface); border: 1px solid var(--border-soft);
-      border-radius: 20px; padding: 13px 14px; display: flex; align-items: center; gap: 12px;
-      transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1); touch-action: pan-y; cursor: grab; user-select: none;
+      border-radius: 22px; padding: 13px 14px; display: flex; align-items: center; gap: 13px;
+      transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1); touch-action: pan-y; cursor: grab; user-select: none;
     }
+    .tx-card-inner:active .vec-badge { transform: scale(0.92) rotate(-4deg); }
     .tx-card-inner.dragging { transition: none; }
 
     .cat-card {
-      background: var(--bg-surface); border: 1px solid var(--border-soft); border-radius: 24px; padding: 15px;
+      background: var(--bg-surface); border: 1px solid var(--border-soft); border-radius: 26px; padding: 16px;
       transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.24s ease; cursor: pointer;
     }
-    .cat-card:hover { transform: translateY(-3px); }
-    .cat-card:active { transform: scale(0.95); }
+    .cat-card:hover { transform: translateY(-4px); }
+    .cat-card:active { transform: scale(0.94); }
+    .cat-card:active .vec-badge { transform: scale(1.08) rotate(-5deg); }
 
-    .progress-track { height: 8px; border-radius: 999px; background: var(--bg-surface-2); overflow: hidden; }
-    .progress-fill { height: 100%; border-radius: 999px; transition: width 0.85s cubic-bezier(0.22, 1, 0.36, 1); }
+    .progress-track { height: 9px; border-radius: 999px; background: var(--bg-surface-2); overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 999px; transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
 
-    /* ==================== BOTTOM NAV + MORPHING CENTER ORB ==================== */
+    /* ==================== BOTTOM NAV + BREATHING MORPHING ORB ==================== */
     .bottom-nav {
       position: sticky;
       bottom: 0;
       z-index: 40;
       background: var(--bg-glass);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
       border-top: 1px solid var(--border-soft);
       padding: 8px 10px 14px;
       display: grid;
-      grid-template-columns: 1fr 1fr 82px 1fr 1fr;
+      grid-template-columns: 1fr 1fr 84px 1fr 1fr;
       align-items: center;
       gap: 4px;
     }
     .nav-btn {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 4px; padding: 7px 4px; border-radius: 16px; color: var(--text-muted);
-      background: transparent; border: none; cursor: pointer;
-      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); font-size: 12px; font-weight: 700;
+      gap: 3px; padding: 7px 4px; border-radius: 18px; color: var(--text-muted);
+      background: transparent; border: none; cursor: pointer; position: relative;
+      transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1); font-size: 12px; font-weight: 800;
     }
-    .nav-btn.active { color: var(--brand-primary); background: rgba(14, 165, 233, 0.14); transform: translateY(-2px); }
-    .nav-btn:active { transform: scale(0.9); }
+    .nav-btn svg { transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .nav-btn.active { color: var(--brand-primary); background: rgba(14, 165, 233, 0.15); transform: translateY(-3px); }
+    .nav-btn.active svg { transform: scale(1.18); }
+    .nav-btn.active::after {
+      content: ""; position: absolute; top: 0; width: 22px; height: 3px; border-radius: 99px;
+      background: linear-gradient(90deg, #38bdf8, #10b981);
+    }
+    .nav-btn:active { transform: scale(0.88); }
 
     .mic-orb-wrap {
       display: flex;
       flex-direction: column;
       align-items: center;
-      margin-top: -36px;
+      margin-top: -38px;
       position: relative;
       user-select: none;
     }
+    @keyframes orbBreathe {
+      0%, 100% { box-shadow: 0 14px 34px rgba(14, 165, 233, 0.45), 0 0 0 0 rgba(56, 189, 248, 0.36); }
+      50% { box-shadow: 0 18px 42px rgba(16, 185, 129, 0.52), 0 0 0 10px rgba(56, 189, 248, 0); }
+    }
     .mic-orb {
-      width: 68px;
-      height: 68px;
+      width: 72px;
+      height: 72px;
       border-radius: 50%;
       border: 4px solid var(--bg-shell);
-      background: linear-gradient(145deg, #38bdf8 0%, #0284c7 52%, #10b981 100%);
+      background: linear-gradient(145deg, #38bdf8 0%, #0284c7 50%, #10b981 100%);
       color: #fff;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: var(--shadow-float);
-      transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s ease, box-shadow 0.3s ease;
+      animation: orbBreathe 2.8s ease-in-out infinite;
+      transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s ease;
       position: relative;
       touch-action: none;
     }
     .mic-orb.mode-quick {
-      background: linear-gradient(145deg, #10b981 0%, #059669 52%, #f59e0b 100%);
-      box-shadow: 0 14px 36px rgba(16, 185, 129, 0.45);
+      background: linear-gradient(145deg, #10b981 0%, #059669 48%, #f59e0b 100%);
     }
-    .mic-orb.pressing {
-      transform: scale(0.88);
-    }
-    .mic-orb.morph-spin {
-      animation: orbFlip 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
+    .mic-orb.pressing { transform: scale(0.86); animation: none; }
+    .mic-orb.morph-spin { animation: orbFlip 0.48s cubic-bezier(0.34, 1.56, 0.64, 1); }
     @keyframes orbFlip {
-      0% { transform: scale(0.82) rotate(-35deg); }
-      55% { transform: scale(1.12) rotate(12deg); }
+      0% { transform: scale(0.78) rotate(-45deg); }
+      55% { transform: scale(1.16) rotate(14deg); }
       100% { transform: scale(1) rotate(0deg); }
     }
-    /* Circular Hold Progress Ring */
     .orb-hold-ring {
-      position: absolute;
-      inset: -8px;
-      pointer-events: none;
-      transform: rotate(-90deg);
+      position: absolute; inset: -8px; pointer-events: none; transform: rotate(-90deg);
     }
     .orb-hold-ring circle {
-      fill: none;
-      stroke: #fbbf24;
-      stroke-width: 3.5;
-      stroke-linecap: round;
-      stroke-dasharray: 245;
-      stroke-dashoffset: 245;
-      transition: stroke-dashoffset 0.26s linear;
+      fill: none; stroke: #fbbf24; stroke-width: 4; stroke-linecap: round;
+      stroke-dasharray: 245; stroke-dashoffset: 245; transition: stroke-dashoffset 0.24s linear;
     }
-    .mic-orb.pressing .orb-hold-ring circle {
-      stroke-dashoffset: 0;
-    }
+    .mic-orb.pressing .orb-hold-ring circle { stroke-dashoffset: 0; }
 
     /* ==================== ELASTIC BUBBLE POP ("بوووووق!") QUICK BOX ==================== */
     .bubble-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 58;
-      background: rgba(5, 10, 16, 0.56);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-      padding: 0 16px 104px;
+      position: fixed; inset: 0; z-index: 64;
+      background: rgba(5, 10, 16, 0.62); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      display: none; align-items: flex-end; justify-content: center; padding: 0 16px 104px;
     }
-    .bubble-backdrop.open {
-      display: flex;
-      animation: fadeOverlay 0.2s ease forwards;
-    }
+    .bubble-backdrop.open { display: flex; animation: fadeOverlay 0.2s ease forwards; }
     @keyframes fadeOverlay { from { opacity: 0; } to { opacity: 1; } }
 
     .bubble-pop-card {
-      width: 100%;
-      max-width: 420px;
-      background: linear-gradient(160deg, rgba(18, 29, 42, 0.98) 0%, rgba(12, 22, 33, 0.98) 100%);
-      border: 1.5px solid rgba(16, 185, 129, 0.4);
-      border-radius: 28px;
-      padding: 16px;
-      position: relative;
-      box-shadow: 0 24px 54px rgba(0, 0, 0, 0.6), 0 0 32px rgba(16, 185, 129, 0.2);
-      transform-origin: center bottom;
-      animation: bubbleBoooq 0.48s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      width: 100%; max-width: 420px;
+      background: linear-gradient(160deg, rgba(18, 29, 42, 0.99) 0%, rgba(12, 22, 33, 0.99) 100%);
+      border: 1.5px solid rgba(16, 185, 129, 0.45); border-radius: 28px; padding: 16px; position: relative;
+      box-shadow: 0 24px 54px rgba(0, 0, 0, 0.62), 0 0 36px rgba(16, 185, 129, 0.22);
+      transform-origin: center bottom; animation: bubbleBoooq 0.48s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
     }
     html[data-theme="light"] .bubble-pop-card {
-      background: #ffffff;
-      border-color: rgba(16, 185, 129, 0.45);
-      box-shadow: 0 20px 48px rgba(15, 23, 42, 0.2);
+      background: #ffffff; border-color: rgba(16, 185, 129, 0.48); box-shadow: 0 20px 48px rgba(15, 23, 42, 0.22);
     }
     @keyframes bubbleBoooq {
-      0% { opacity: 0; transform: translateY(46px) scale(0.22); }
-      55% { opacity: 1; transform: translateY(-8px) scale(1.05); }
+      0% { opacity: 0; transform: translateY(50px) scale(0.2); }
+      55% { opacity: 1; transform: translateY(-10px) scale(1.06); }
       78% { transform: translateY(3px) scale(0.98); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
-    /* Speech Bubble Tail pointing to Center Orb */
     .bubble-pop-card::after {
-      content: "";
-      position: absolute;
-      bottom: -10px;
-      left: 50%;
-      transform: translateX(-50%) rotate(45deg);
-      width: 18px;
-      height: 18px;
-      background: inherit;
-      border-right: 1.5px solid rgba(16, 185, 129, 0.4);
-      border-bottom: 1.5px solid rgba(16, 185, 129, 0.4);
+      content: ""; position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%) rotate(45deg);
+      width: 18px; height: 18px; background: inherit;
+      border-right: 1.5px solid rgba(16, 185, 129, 0.45); border-bottom: 1.5px solid rgba(16, 185, 129, 0.45);
     }
 
     /* ==================== VOICE STUDIO & SHEETS ==================== */
     .voice-studio-orb {
-      width: 96px; height: 96px; border-radius: 50%;
+      width: 98px; height: 98px; border-radius: 50%;
       background: radial-gradient(circle at 32% 30%, #67e8f9 0%, #0284c7 52%, #059669 100%);
       color: #fff; display: flex; align-items: center; justify-content: center;
       border: 0; cursor: pointer; position: relative; z-index: 3;
-      box-shadow: 0 0 36px rgba(14, 165, 233, 0.55); transition: transform 0.1s ease-out;
+      box-shadow: 0 0 38px rgba(14, 165, 233, 0.58); transition: transform 0.1s ease-out;
     }
     .voice-studio-orb.recording {
       background: radial-gradient(circle at 32% 30%, #fb7185 0%, #e11d48 58%, #be123c 100%);
-      box-shadow: 0 0 42px rgba(244, 63, 94, 0.65);
+      box-shadow: 0 0 46px rgba(244, 63, 94, 0.68);
     }
     .voice-halo { position: absolute; border-radius: 50%; pointer-events: none; transition: transform 0.08s linear; }
-    .voice-halo-1 { width: 124px; height: 124px; background: radial-gradient(circle, rgba(56,189,248,0.28), transparent 70%); }
-    .voice-halo-2 { width: 158px; height: 158px; border: 1.5px solid rgba(56, 189, 248, 0.25); }
+    .voice-halo-1 { width: 128px; height: 128px; background: radial-gradient(circle, rgba(56,189,248,0.3), transparent 70%); }
+    .voice-halo-2 { width: 164px; height: 164px; border: 1.5px solid rgba(56, 189, 248, 0.28); }
     .spec-bar { width: 5px; min-height: 8px; height: 10px; border-radius: 99px; background: linear-gradient(180deg, #38bdf8, #10b981); transition: height 0.07s ease-out; }
     .spec-bar.rec-color { background: linear-gradient(180deg, #fb7185, #f59e0b); }
 
     .sheet-backdrop {
-      position: fixed; inset: 0; z-index: 60; background: rgba(4, 9, 15, 0.72);
-      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      position: fixed; inset: 0; z-index: 60; background: rgba(4, 9, 15, 0.74);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
       display: none; align-items: flex-end; justify-content: center; opacity: 0; transition: opacity 0.24s ease;
     }
     .sheet-backdrop.open { display: flex; opacity: 1; }
     .sheet-panel {
-      width: 100%; max-width: 460px; max-height: 92vh; overflow-y: auto;
-      background: var(--bg-shell); border-top-left-radius: 30px; border-top-right-radius: 30px;
-      border-top: 1px solid var(--border-strong); padding: 14px 18px 26px;
-      transform: translateY(55px) scale(0.98); transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
-      box-shadow: 0 -20px 50px rgba(0, 0, 0, 0.55);
+      width: 100%; max-width: 460px; max-height: 94vh; overflow-y: auto;
+      background: var(--bg-shell); border-top-left-radius: 32px; border-top-right-radius: 32px;
+      border-top: 1px solid var(--border-strong); padding: 14px 16px 24px;
+      transform: translateY(65px) scale(0.96); transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 -22px 54px rgba(0, 0, 0, 0.58);
     }
     .sheet-backdrop.open .sheet-panel { transform: translateY(0) scale(1); }
 
-    /* ==================== BIG HERO AMOUNT + BUILT-IN CALCULATOR KEYPAD ==================== */
-    .manual-sheet-panel {
-      padding: 12px 14px 18px;
-      max-height: 95vh;
-    }
+    /* ==================== MASSIVE HERO AMOUNT + BUILT-IN CALCULATOR KEYPAD ==================== */
+    .manual-sheet-panel { padding: 12px 14px 18px; max-height: 96vh; }
     .calc-amount-stage {
-      text-align: center;
-      padding: 6px 8px 10px;
-      cursor: pointer;
-      user-select: none;
+      text-align: center; padding: 6px 8px 8px; cursor: pointer; user-select: none;
     }
     .calc-amount-hero {
-      font-size: 40px;
-      font-weight: 900;
-      letter-spacing: -0.02em;
-      line-height: 1.1;
-      transition: font-size 0.15s ease, color 0.18s ease;
+      font-size: 48px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.05;
+      transition: font-size 0.15s ease, color 0.18s ease, transform 0.12s ease;
     }
-    .calc-amount-hero.compact { font-size: 30px; }
+    .calc-amount-hero.compact { font-size: 36px; }
     .calc-expr-line {
-      min-height: 18px;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--brand-primary);
-      direction: ltr;
-      margin-top: 3px;
+      min-height: 20px; font-size: 14px; font-weight: 800; color: var(--brand-primary);
+      direction: ltr; margin-top: 2px;
     }
     .calc-pad {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 8px;
-      direction: ltr;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-soft);
-      border-radius: 24px;
-      padding: 10px;
-      user-select: none;
-      -webkit-user-select: none;
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px;
+      direction: ltr; background: var(--bg-surface); border: 1px solid var(--border-soft);
+      border-radius: 26px; padding: 10px; user-select: none; -webkit-user-select: none;
     }
     .calc-key {
-      height: 54px;
-      border-radius: 16px;
-      border: 1px solid var(--border-soft);
-      background: var(--bg-surface-2);
-      color: var(--text-main);
-      font-size: 22px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: transform 0.08s ease, background 0.12s ease;
+      height: 58px; border-radius: 18px; border: 1px solid var(--border-soft);
+      background: var(--bg-surface-2); color: var(--text-main);
+      font-size: 25px; font-weight: 900; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,0.22);
+      transition: transform 0.08s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.12s ease;
       -webkit-tap-highlight-color: transparent;
     }
-    .calc-key:active { transform: scale(0.91); background: rgba(56, 189, 248, 0.25); }
-    .calc-key.zero3 { font-size: 18px; font-weight: 900; letter-spacing: 0.5px; color: var(--brand-primary); }
+    .calc-key:active { transform: scale(0.89) translateY(2px); background: rgba(56, 189, 248, 0.28); box-shadow: none; }
+    .calc-key.zero3 { font-size: 20px; font-weight: 900; letter-spacing: 0.5px; color: var(--brand-primary); }
     .calc-key.op {
-      background: rgba(56, 189, 248, 0.13);
-      border-color: rgba(56, 189, 248, 0.24);
-      color: #38bdf8;
-      font-size: 24px;
+      background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.28); color: #38bdf8; font-size: 27px;
     }
     .calc-key.del {
-      background: rgba(244, 63, 94, 0.13);
-      border-color: rgba(244, 63, 94, 0.24);
-      color: #fb7185;
-      font-size: 20px;
+      background: rgba(244, 63, 94, 0.16); border-color: rgba(244, 63, 94, 0.28); color: #fb7185; font-size: 22px;
     }
     .calc-key.eq {
-      background: rgba(245, 158, 11, 0.16);
-      border-color: rgba(245, 158, 11, 0.3);
-      color: #fbbf24;
-      font-size: 24px;
+      background: rgba(245, 158, 11, 0.2); border-color: rgba(245, 158, 11, 0.34); color: #fbbf24; font-size: 27px;
     }
     .calc-key.save-tall {
-      grid-row: span 2;
-      height: auto;
+      grid-row: span 2; height: auto;
       background: linear-gradient(155deg, #0ea5e9 0%, #10b981 100%);
-      border: 0;
-      color: #ffffff;
-      font-size: 16px;
-      font-weight: 900;
-      flex-direction: column;
-      gap: 2px;
-      box-shadow: 0 10px 24px rgba(14, 165, 233, 0.35);
+      border: 0; color: #ffffff; font-size: 17px; font-weight: 900;
+      flex-direction: column; gap: 2px; box-shadow: 0 12px 26px rgba(14, 165, 233, 0.42);
     }
     .calc-key.save-tall.income-mode {
       background: linear-gradient(155deg, #10b981 0%, #059669 100%);
-      box-shadow: 0 10px 24px rgba(16, 185, 129, 0.38);
+      box-shadow: 0 12px 26px rgba(16, 185, 129, 0.42);
     }
     .manual-cat-chip {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 10px 6px 12px;
-      border-radius: 16px;
-      border: 1.5px solid var(--border-soft);
-      background: var(--bg-surface);
-      color: var(--text-main);
-      font-size: 12px;
-      font-weight: 800;
-      white-space: nowrap;
-      cursor: pointer;
-      flex-shrink: 0;
-      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+      display: flex; align-items: center; gap: 7px; padding: 6px 10px 6px 12px;
+      border-radius: 18px; border: 1.5px solid var(--border-soft); background: var(--bg-surface);
+      color: var(--text-main); font-size: 13px; font-weight: 800; white-space: nowrap;
+      cursor: pointer; flex-shrink: 0; transition: transform 0.14s ease, border-color 0.15s ease, background 0.15s ease;
     }
-    .manual-cat-chip:active { transform: scale(0.95); }
+    .manual-cat-chip:active { transform: scale(0.93); }
 
-    /* Scan line animation for Receipt Scanner */
     @keyframes scanLaser {
       0%, 100% { top: 8%; opacity: 0.9; }
       50% { top: 88%; opacity: 0.5; }
@@ -536,11 +517,9 @@
     .receipt-scan-line {
       position: absolute; left: 8%; right: 8%; height: 3px; border-radius: 99px;
       background: linear-gradient(90deg, transparent, #38bdf8, #10b981, transparent);
-      box-shadow: 0 0 16px #38bdf8;
-      animation: scanLaser 1.6s ease-in-out infinite;
+      box-shadow: 0 0 16px #38bdf8; animation: scanLaser 1.6s ease-in-out infinite;
     }
 
-    /* PIN Lock Overlay */
     .pin-overlay {
       position: fixed; inset: 0; z-index: 90;
       background: linear-gradient(160deg, #06111a 0%, #0d2233 55%, #072926 100%);
@@ -550,52 +529,52 @@
     @keyframes shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
     .shake { animation: shake 0.36s ease; }
     .pin-key {
-      width: 68px; height: 68px; border-radius: 50%; background: rgba(255, 255, 255, 0.09);
-      border: 1px solid rgba(255, 255, 255, 0.14); color: #fff; font-size: 24px; font-weight: 700;
+      width: 72px; height: 72px; border-radius: 50%; background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16); color: #fff; font-size: 28px; font-weight: 900;
       display: flex; align-items: center; justify-content: center; cursor: pointer;
     }
-    .pin-key:active { transform: scale(0.88); background: rgba(56, 189, 248, 0.34); }
+    .pin-key:active { transform: scale(0.86); background: rgba(56, 189, 248, 0.38); }
 
     .toast-bar {
       position: fixed; top: 16px; left: 50%; transform: translateX(-50%) translateY(-140%);
       z-index: 95; max-width: 420px; width: calc(100% - 28px); background: #0d1724; color: #f8fafc;
-      border: 1px solid rgba(56,189,248,0.28); border-radius: 20px; padding: 12px 14px;
+      border: 1px solid rgba(56,189,248,0.34); border-radius: 22px; padding: 12px 15px;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.48); transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.52); transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     .toast-bar.show { transform: translateX(-50%) translateY(0); }
 
     .qal-input {
-      width: 100%; background: var(--bg-surface-2); border: 1px solid var(--border-soft);
-      color: var(--text-main); border-radius: 14px; padding: 11px 14px; font-size: 14px; outline: none;
+      width: 100%; background: var(--bg-surface-2); border: 1.5px solid var(--border-soft);
+      color: var(--text-main); border-radius: 16px; padding: 11px 14px; font-size: 15px; font-weight: 700; outline: none;
     }
-    .qal-input:focus { border-color: var(--brand-primary); box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.2); }
+    .qal-input:focus { border-color: var(--brand-primary); box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.22); }
 
     .qal-switch {
-      width: 46px; height: 26px; border-radius: 999px; background: var(--bg-surface-2);
+      width: 48px; height: 28px; border-radius: 999px; background: var(--bg-surface-2);
       border: 1px solid var(--border-strong); position: relative; cursor: pointer; flex-shrink: 0;
     }
     .qal-switch.on { background: var(--brand-emerald); border-color: var(--brand-emerald); }
     .qal-switch::after {
-      content: ""; position: absolute; top: 2px; right: 2px; width: 20px; height: 20px;
+      content: ""; position: absolute; top: 3px; right: 3px; width: 20px; height: 20px;
       border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.28);
-      transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     .qal-switch.on::after { transform: translateX(-20px); }
   </style>
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="icon.svg" />
-  <meta name="theme-color" content="#071018" />
 </head>
 <body>
+
+  <!-- Sparkle / Confetti Celebration Layer -->
+  <div id="fxBurstLayer"></div>
 
   <!-- Toast with Undo -->
   <div id="toastBar" class="toast-bar" role="status" aria-live="polite">
     <div class="flex items-center gap-2.5 min-w-0">
-      <span class="w-7 h-7 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 text-sm font-bold">✓</span>
-      <span id="toastText" class="text-xs font-bold truncate">تم الحفظ</span>
+      <span class="w-7 h-7 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 text-sm font-black">✓</span>
+      <span id="toastText" class="text-sm font-extrabold truncate">تم الحفظ</span>
     </div>
-    <button id="toastUndoBtn" class="hidden shrink-0 px-3 py-1.5 rounded-xl bg-sky-500/20 text-sky-300 text-xs font-extrabold border-0 cursor-pointer">تراجع</button>
+    <button id="toastUndoBtn" class="hidden shrink-0 px-3 py-1.5 rounded-xl bg-sky-500/20 text-sky-300 text-xs font-black border-0 cursor-pointer">تراجع</button>
   </div>
 
   <!-- PIN Lock Screen -->
@@ -607,8 +586,8 @@
         <rect x="59" y="51" width="24" height="10" rx="5" fill="#e0f2fe"/><circle cx="65" cy="56" r="2.2" fill="#0284c7"/>
       </svg>
     </div>
-    <h2 id="pinTitle" class="text-xl font-black mb-1">جيبي • <span id="pinUserName">سيف</span></h2>
-    <p id="pinSubtitle" class="text-xs text-slate-300 mb-6">دخل رمز القفل السريع (بدون إيميل)</p>
+    <h2 id="pinTitle" class="text-2xl font-black mb-1">جيبي • <span id="pinUserName">سيف</span></h2>
+    <p id="pinSubtitle" class="text-xs text-slate-300 mb-6">رمز القفل</p>
     <div id="pinDots" class="flex gap-4 mb-8">
       <span class="w-4 h-4 rounded-full border-2" style="border-color:rgba(56,189,248,0.6);"></span>
       <span class="w-4 h-4 rounded-full border-2" style="border-color:rgba(56,189,248,0.6);"></span>
@@ -619,90 +598,94 @@
       <button class="pin-key" onclick="pressPin('1')">1</button><button class="pin-key" onclick="pressPin('2')">2</button><button class="pin-key" onclick="pressPin('3')">3</button>
       <button class="pin-key" onclick="pressPin('4')">4</button><button class="pin-key" onclick="pressPin('5')">5</button><button class="pin-key" onclick="pressPin('6')">6</button>
       <button class="pin-key" onclick="pressPin('7')">7</button><button class="pin-key" onclick="pressPin('8')">8</button><button class="pin-key" onclick="pressPin('9')">9</button>
-      <button class="pin-key text-xs font-semibold text-slate-300" onclick="cancelPinMode()">إلغاء</button>
+      <button class="pin-key text-xs font-bold text-slate-300" onclick="cancelPinMode()">إلغاء</button>
       <button class="pin-key" onclick="pressPin('0')">0</button>
       <button class="pin-key text-base" onclick="backspacePin()">⌫</button>
     </div>
-    <p id="pinHint" class="text-xs text-slate-400">الرمز الافتراضي: <span class="font-mono text-sky-300">1234</span></p>
+    <p id="pinHint" class="text-xs text-slate-400">الرمز: <span class="font-mono text-sky-300">1234</span></p>
   </div>
 
   <!-- Main App Stage -->
   <div class="app-stage">
-    <!-- Top Header with New Jaibi Pocket-Wallet Logo + Dedicated Receipt Scanner Button -->
-    <header class="px-4 pt-3 pb-2.5 flex items-center justify-between gap-2 sticky top-0 z-30" style="background: var(--bg-glass); backdrop-filter: blur(18px);">
+    <!-- Minimal Premium Top Header -->
+    <header class="px-4 pt-3 pb-2.5 flex items-center justify-between gap-2 sticky top-0 z-30" style="background: var(--bg-glass); backdrop-filter: blur(20px);">
       <div class="flex items-center gap-2.5 min-w-0">
-        <!-- Custom Jaibi Logo (Pocket Wallet + Golden Coin) -->
-        <div class="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0" style="background:linear-gradient(135deg,#10b981,#0f766e,#0369a1);box-shadow:0 6px 18px rgba(16,185,129,0.36);">
-          <svg width="28" height="28" viewBox="0 0 108 108" fill="none">
+        <div class="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0" style="background:linear-gradient(135deg,#10b981,#0f766e,#0369a1);box-shadow:0 8px 20px rgba(16,185,129,0.38);">
+          <svg width="30" height="30" viewBox="0 0 108 108" fill="none">
             <circle cx="54" cy="24" r="10" fill="#fbbf24"/><circle cx="54" cy="24" r="5" fill="#fef3c7"/>
             <path d="M29 42c0-4.4 3.6-8 8-8h34c4.4 0 8 3.6 8 8v6H64c-4.4 0-8 3.6-8 8s3.6 8 8 8h15v6c0 4.4-3.6 8-8 8H37c-4.4 0-8-3.6-8-8V42z" fill="#fff"/>
             <rect x="59" y="51" width="24" height="10" rx="5" fill="#e0f2fe"/><circle cx="65" cy="56" r="2.2" fill="#0284c7"/>
           </svg>
         </div>
         <div class="min-w-0">
-          <h1 class="text-base font-black leading-tight truncate">جيبي • <span id="headerUserName" class="text-emerald-400">سيف</span></h1>
-          <span id="aiBadgeStatus" class="text-[11px] font-bold block truncate" style="color: var(--text-muted);">محرك الصوت الفوري</span>
+          <h1 class="text-lg font-black leading-tight truncate">جيبي <span id="headerUserName" class="text-emerald-400">سيف</span></h1>
+          <span id="aiBadgeStatus" class="text-[11px] font-bold block truncate" style="color: var(--text-muted);">v4.0</span>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <!-- DEDICATED RECEIPT / INVOICE SCANNER BUTTON -->
-        <button onclick="openReceiptSheet()" class="px-2.5 py-1.5 rounded-xl text-xs font-black text-white border-0 cursor-pointer flex items-center gap-1" style="background:linear-gradient(135deg,#f59e0b,#f43f5e);box-shadow:0 6px 16px rgba(244,63,94,0.34);" title="قراءة وتحليل الفواتير">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linejoin="round"><path d="M4 3h16v18l-2.5-1.8L15 21l-3-1.8L9 21l-2.5-1.8L4 21V3z"/><path d="M8 8h8M8 12h8M8 16h5" stroke-linecap="round"/></svg>
-          <span>فاتورة</span>
+        <!-- 1-TAP BIG CALCULATOR BUTTON -->
+        <button onclick="openManualSheet('expense')" class="w-10 h-10 rounded-xl text-white border-0 cursor-pointer flex items-center justify-center" style="background:linear-gradient(135deg,#0ea5e9,#10b981);box-shadow:0 6px 16px rgba(14,165,233,0.38);" title="إضافة بالحاسبة">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
         </button>
 
-        <button id="currencyToggleBtn" onclick="cycleDisplayCurrency()" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold border cursor-pointer" style="background: var(--bg-surface); border-color: var(--border-strong); color: var(--text-main);">د.ع ⇄ $</button>
+        <!-- DEDICATED RECEIPT SCANNER -->
+        <button onclick="openReceiptSheet()" class="w-10 h-10 rounded-xl text-white border-0 cursor-pointer flex items-center justify-center" style="background:linear-gradient(135deg,#f59e0b,#f43f5e);box-shadow:0 6px 16px rgba(244,63,94,0.34);" title="قراءة فاتورة">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linejoin="round"><path d="M4 3h16v18l-2.5-1.8L15 21l-3-1.8L9 21l-2.5-1.8L4 21V3z"/><path d="M8 8h8M8 12h8M8 16h5" stroke-linecap="round"/></svg>
+        </button>
 
-        <button onclick="lockAppNow()" class="w-9 h-9 rounded-xl flex items-center justify-center border cursor-pointer" style="background: var(--bg-surface); border-color: var(--border-soft); color: var(--text-muted);" title="قفل سريع">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <button id="currencyToggleBtn" onclick="cycleDisplayCurrency()" class="px-2.5 h-10 rounded-xl text-xs font-black border cursor-pointer" style="background: var(--bg-surface); border-color: var(--border-strong); color: var(--text-main);">د.ع</button>
+
+        <button onclick="lockAppNow()" class="w-10 h-10 rounded-xl flex items-center justify-center border cursor-pointer" style="background: var(--bg-surface); border-color: var(--border-soft); color: var(--text-muted);" title="قفل">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
         </button>
       </div>
     </header>
 
     <main class="flex-1 pb-6">
 
-      <!-- ==================== TAB 1: HOME (CLEAN — NO INLINE MANUAL INPUT BAR!) ==================== -->
+      <!-- ==================== TAB 1: HOME ==================== -->
       <section id="view-home" class="view-panel active">
         <!-- 3D Parallax Swipeable Hero Cards -->
         <div class="pt-1">
           <div id="heroCarousel" class="hero-carousel">
-            <!-- Slide 1: Salary Ring + Remaining + Safe Daily Spend -->
+            <!-- Slide 1: Balance Ring + Income/Expense/Daily -->
             <div class="hero-card hero-salary" data-slide="0">
               <div class="flex items-center justify-between gap-2 mb-3">
-                <div>
-                  <div class="text-xs text-white/80 font-semibold">المتبقي من راتبك الشهري</div>
-                  <div id="heroRemainingMain" class="text-3xl font-black tracking-tight tabular-nums mt-0.5">1,385,000 د.ع</div>
-                  <div id="heroRemainingAlt" class="text-xs text-white/80 tabular-nums">يعادل تقريباً $923</div>
+                <div class="min-w-0">
+                  <div class="text-xs text-white/80 font-extrabold">المتبقي</div>
+                  <div id="heroRemainingMain" class="text-3xl font-black tracking-tight tabular-nums leading-tight mt-0.5">0 د.ع</div>
+                  <div id="heroRemainingAlt" class="text-xs text-white/80 font-bold tabular-nums mt-0.5">$0</div>
                 </div>
-                <div class="relative shrink-0" style="width:66px;height:66px;">
-                  <svg width="66" height="66" viewBox="0 0 66 66" style="transform:rotate(-90deg);">
-                    <circle cx="33" cy="33" r="27" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="6" />
-                    <circle id="heroRingArc" cx="33" cy="33" r="27" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-dasharray="169.6" stroke-dashoffset="30" style="transition:stroke-dashoffset 0.9s cubic-bezier(0.22,1,0.36,1);" />
+                <div class="relative shrink-0" style="width:68px;height:68px;">
+                  <svg width="68" height="68" viewBox="0 0 66 66" style="transform:rotate(-90deg);">
+                    <circle cx="33" cy="33" r="27" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="6.5" />
+                    <circle id="heroRingArc" cx="33" cy="33" r="27" fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="169.6" stroke-dashoffset="30" style="transition:stroke-dashoffset 0.9s cubic-bezier(0.22,1,0.36,1);" />
                   </svg>
-                  <div id="heroRingPct" class="flex items-center justify-center text-xs font-black tabular-nums" style="position:absolute;inset:0;">86%</div>
+                  <div id="heroRingPct" class="flex items-center justify-center text-sm font-black tabular-nums" style="position:absolute;inset:0;">0%</div>
                 </div>
               </div>
 
               <div class="flex items-center justify-between gap-2 text-xs mb-3">
-                <button onclick="openAddIncomeQuick()" class="px-3 py-1.5 rounded-xl bg-white/20 text-white font-black border-0 cursor-pointer flex items-center gap-1">
-                  <span>💼</span><span>+ إضافة راتب / إيراد</span>
+                <button onclick="openAddIncomeQuick()" class="px-3.5 py-2 rounded-xl bg-white/20 text-white font-black border-0 cursor-pointer flex items-center gap-1.5">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+                  <span>+ راتب / إيراد</span>
                 </button>
-                <span id="heroMonthBadge" class="px-2.5 py-1.5 rounded-xl bg-black/20 font-bold">باقي 12 يوم</span>
+                <span id="heroMonthBadge" class="px-3 py-1.5 rounded-xl bg-black/20 font-black tabular-nums">12 يوم</span>
               </div>
 
               <div class="grid grid-cols-3 gap-2 text-center">
-                <button onclick="openAddIncomeQuick()" class="rounded-2xl bg-black/20 p-2 border-0 cursor-pointer text-center text-white">
-                  <div class="text-[11px] text-emerald-200 font-bold">+ الإيرادات</div>
-                  <div id="heroTotalIncome" class="text-xs font-black tabular-nums mt-0.5">0 د.ع</div>
+                <button onclick="openAddIncomeQuick()" class="rounded-2xl bg-black/20 p-2.5 border-0 cursor-pointer text-center text-white">
+                  <div class="text-[11px] text-emerald-200 font-extrabold">الإيرادات</div>
+                  <div id="heroTotalIncome" class="text-sm font-black tabular-nums mt-0.5">0</div>
                 </button>
-                <button onclick="setHomeTypeFilter('expense')" class="rounded-2xl bg-black/20 p-2 border-0 cursor-pointer text-center text-white">
-                  <div class="text-[11px] text-amber-200 font-bold">- المصروفات</div>
-                  <div id="heroTotalSpent" class="text-xs font-black tabular-nums mt-0.5 text-amber-200">0 د.ع</div>
+                <button onclick="setHomeTypeFilter('expense')" class="rounded-2xl bg-black/20 p-2.5 border-0 cursor-pointer text-center text-white">
+                  <div class="text-[11px] text-amber-200 font-extrabold">المصروفات</div>
+                  <div id="heroTotalSpent" class="text-sm font-black tabular-nums mt-0.5 text-amber-200">0</div>
                 </button>
-                <div class="rounded-2xl bg-white/20 p-2">
-                  <div class="text-[11px] text-white/90 font-bold">مصروفك اليومي</div>
-                  <div id="heroDailySafe" class="text-xs font-black tabular-nums mt-0.5">0 د.ع</div>
+                <div class="rounded-2xl bg-white/20 p-2.5">
+                  <div class="text-[11px] text-white/90 font-extrabold">اليومي</div>
+                  <div id="heroDailySafe" class="text-sm font-black tabular-nums mt-0.5">0</div>
                 </div>
               </div>
             </div>
@@ -711,26 +694,23 @@
             <div class="hero-card hero-pulse card-inactive" data-slide="1">
               <div class="flex items-center justify-between mb-3">
                 <div>
-                  <div class="text-xs text-white/80">نبض صرفك آخر 7 أيام</div>
-                  <div id="weeklyTotalText" class="text-xl font-black tabular-nums mt-0.5">0 د.ع</div>
+                  <div class="text-xs text-white/80 font-extrabold">آخر 7 أيام</div>
+                  <div id="weeklyTotalText" class="text-2xl font-black tabular-nums mt-0.5">0 د.ع</div>
                 </div>
-                <span class="px-2.5 py-1 rounded-xl bg-white/15 text-xs font-bold">اضغط عاليوم</span>
+                <span class="px-3 py-1 rounded-xl bg-white/15 text-xs font-black">الأسبوع</span>
               </div>
               <div id="weeklyChartBars" class="grid grid-cols-7 gap-2 items-end h-28 pt-2"></div>
-              <div id="weeklyHoverInfo" class="text-xs text-white/90 mt-2 text-center font-semibold">اختر أي عمود حتى تشوف تفاصيل يومه</div>
+              <div id="weeklyHoverInfo" class="text-xs text-white/90 mt-2 text-center font-extrabold">اضغط أي يوم للتفاصيل</div>
             </div>
 
             <!-- Slide 3: Animated SVG Donut Breakdown -->
             <div class="hero-card hero-topcats card-inactive" data-slide="2">
               <div class="flex items-center justify-between mb-3">
-                <div>
-                  <div class="text-xs text-white/80">وين راحت فلوسك هالشهر؟</div>
-                  <div class="text-lg font-black">أعلى الأقسام صرفاً</div>
-                </div>
-                <button onclick="switchTab('categories')" class="px-3 py-1.5 rounded-xl bg-white/20 text-white text-xs font-bold border-0 cursor-pointer">كل الأقسام</button>
+                <div class="text-lg font-black">أعلى الصرف</div>
+                <button onclick="switchTab('categories')" class="px-3 py-1.5 rounded-xl bg-white/20 text-white text-xs font-black border-0 cursor-pointer">الأقسام</button>
               </div>
               <div class="flex items-center gap-3">
-                <svg id="topCatsDonut" width="84" height="84" viewBox="0 0 84 84" class="shrink-0" style="transform:rotate(-90deg);"></svg>
+                <svg id="topCatsDonut" width="88" height="88" viewBox="0 0 84 84" class="shrink-0" style="transform:rotate(-90deg);"></svg>
                 <div id="heroTopCatsList" class="flex-1 min-w-0 space-y-2"></div>
               </div>
             </div>
@@ -743,14 +723,14 @@
           </div>
         </div>
 
-        <!-- Home Type Switcher (All | Expenses | Income) + Category Filter Strip -->
+        <!-- Home Type Switcher + Category Filter Strip -->
         <div class="px-4 mt-1 mb-3">
           <div class="flex items-center justify-between mb-2">
-            <h2 class="text-sm font-black">آخر الحركات</h2>
+            <h2 class="text-base font-black">الحركات</h2>
             <div class="flex items-center gap-1 p-1 rounded-xl" style="background:var(--bg-surface);">
-              <button id="homeTypeBtn-all" onclick="setHomeTypeFilter('all')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold border-0 cursor-pointer bg-sky-500 text-white">الكل</button>
-              <button id="homeTypeBtn-expense" onclick="setHomeTypeFilter('expense')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold border-0 cursor-pointer bg-transparent" style="color:var(--text-muted);">مصروفات</button>
-              <button id="homeTypeBtn-income" onclick="setHomeTypeFilter('income')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold border-0 cursor-pointer bg-transparent" style="color:var(--text-muted);">إيرادات</button>
+              <button id="homeTypeBtn-all" onclick="setHomeTypeFilter('all')" class="px-3 py-1 rounded-lg text-xs font-black border-0 cursor-pointer bg-sky-500 text-white">الكل</button>
+              <button id="homeTypeBtn-expense" onclick="setHomeTypeFilter('expense')" class="px-3 py-1 rounded-lg text-xs font-black border-0 cursor-pointer bg-transparent" style="color:var(--text-muted);">مصروفات</button>
+              <button id="homeTypeBtn-income" onclick="setHomeTypeFilter('income')" class="px-3 py-1 rounded-lg text-xs font-black border-0 cursor-pointer bg-transparent" style="color:var(--text-muted);">إيرادات</button>
             </div>
           </div>
           <div id="homeCatFilterStrip" class="flex gap-2 overflow-x-auto pb-1" style="scrollbar-width: none;"></div>
@@ -760,32 +740,25 @@
         <div id="transactionsList" class="px-4"></div>
       </section>
 
-      <!-- ==================== TAB 2: CATEGORIES (EXPENSES & INCOME!) ==================== -->
+      <!-- ==================== TAB 2: CATEGORIES ==================== -->
       <section id="view-categories" class="view-panel px-4 pt-3">
         <div class="flex items-center justify-between mb-3">
-          <div>
-            <h2 class="text-base font-black">الأقسام والميزانية الذكية</h2>
-            <p class="text-xs" style="color: var(--text-muted);">مصروفاتك وإيراداتك بأيقونات وألوان على ذوقك</p>
-          </div>
-          <button onclick="openCategoryStudio(null, activeCatTab)" class="px-3 py-2 rounded-2xl bg-sky-500 text-white text-xs font-extrabold border-0 cursor-pointer">+ قسم جديد</button>
+          <h2 class="text-xl font-black">الأقسام</h2>
+          <button onclick="openCategoryStudio(null, activeCatTab)" class="px-3.5 py-2 rounded-2xl bg-sky-500 text-white text-xs font-black border-0 cursor-pointer">+ قسم جديد</button>
         </div>
 
-        <!-- Expenses vs Income Category Tabs -->
         <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl mb-4" style="background:var(--bg-surface);">
-          <button id="catTabBtn-expense" onclick="setActiveCatTab('expense')" class="py-2.5 rounded-xl text-xs font-black border-0 cursor-pointer bg-rose-500 text-white">➖ أقسام المصروفات</button>
-          <button id="catTabBtn-income" onclick="setActiveCatTab('income')" class="py-2.5 rounded-xl text-xs font-black border-0 cursor-pointer bg-transparent" style="color:var(--text-muted);">➕ أقسام الإيرادات والراتب</button>
+          <button id="catTabBtn-expense" onclick="setActiveCatTab('expense')" class="py-2.5 rounded-xl text-sm font-black border-0 cursor-pointer bg-rose-500 text-white">المصروفات</button>
+          <button id="catTabBtn-income" onclick="setActiveCatTab('income')" class="py-2.5 rounded-xl text-sm font-black border-0 cursor-pointer bg-transparent" style="color:var(--text-muted);">الإيرادات</button>
         </div>
 
-        <div id="recurringCardBox" class="surface-card p-4 mb-4">
-          <div class="flex items-center justify-between mb-3">
-            <div class="flex items-center gap-2">
-              <span id="recurringHeaderIcon" class="w-8 h-8 rounded-xl flex items-center justify-center"></span>
-              <div>
-                <h3 class="text-sm font-extrabold">الثوابت والمتكررة الشهريّة</h3>
-                <p class="text-xs" style="color: var(--text-muted);">الراتب، المولدة، الإنترنت — تنزل بلمسة</p>
-              </div>
+        <div id="recurringCardBox" class="surface-card p-3.5 mb-4">
+          <div class="flex items-center justify-between mb-2.5">
+            <div class="flex items-center gap-2.5">
+              <span id="recurringHeaderIcon" class="flex items-center justify-center"></span>
+              <h3 class="text-sm font-black">الثوابت الشهرية</h3>
             </div>
-            <button onclick="openRecurringSheet()" class="px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-400 text-xs font-bold border-0 cursor-pointer">إدارة</button>
+            <button onclick="openRecurringSheet()" class="px-3 py-1 rounded-xl bg-emerald-500/15 text-emerald-400 text-xs font-black border-0 cursor-pointer">إدارة</button>
           </div>
           <div id="recurringChipsList" class="flex flex-wrap gap-2"></div>
         </div>
@@ -796,30 +769,27 @@
       <!-- ==================== TAB 3: DEBTS ==================== -->
       <section id="view-debts" class="view-panel px-4 pt-3">
         <div class="flex items-center justify-between mb-3">
-          <div>
-            <h2 class="text-base font-black">قسم الديون</h2>
-            <p class="text-xs" style="color: var(--text-muted);">إلك يمهم وعليك إلهم — بوضوح وبلا إحراج</p>
-          </div>
-          <button onclick="openAddDebtSheet()" class="px-3 py-2 rounded-2xl bg-emerald-500 text-white text-xs font-extrabold border-0 cursor-pointer">+ دين جديد</button>
+          <h2 class="text-xl font-black">الديون</h2>
+          <button onclick="openAddDebtSheet()" class="px-3.5 py-2 rounded-2xl bg-emerald-500 text-white text-xs font-black border-0 cursor-pointer">+ دين جديد</button>
         </div>
 
         <div class="grid grid-cols-2 gap-3 mb-4">
-          <div class="rounded-2xl p-3.5 text-white" style="background: linear-gradient(135deg, #047857, #10b981); box-shadow:0 10px 24px rgba(16,185,129,0.28);">
-            <div class="text-xs text-emerald-100">إلك يم الناس</div>
-            <div id="debtsOwedToMeTotal" class="text-lg font-black tabular-nums mt-1">0 د.ع</div>
-            <div id="debtsOwedToMeCount" class="text-[11px] text-emerald-100 mt-0.5">0 أشخاص</div>
+          <div class="rounded-2xl p-4 text-white" style="background: linear-gradient(135deg, #047857, #10b981); box-shadow:0 12px 26px rgba(16,185,129,0.3);">
+            <div class="text-xs text-emerald-100 font-extrabold">إلك</div>
+            <div id="debtsOwedToMeTotal" class="text-xl font-black tabular-nums mt-1">0 د.ع</div>
+            <div id="debtsOwedToMeCount" class="text-xs text-emerald-100 mt-0.5">0 أشخاص</div>
           </div>
-          <div class="rounded-2xl p-3.5 text-white" style="background: linear-gradient(135deg, #be123c, #f43f5e); box-shadow:0 10px 24px rgba(244,63,94,0.28);">
-            <div class="text-xs text-rose-100">عليك للناس</div>
-            <div id="debtsIOweTotal" class="text-lg font-black tabular-nums mt-1">0 د.ع</div>
-            <div id="debtsIOweCount" class="text-[11px] text-rose-100 mt-0.5">0 أشخاص</div>
+          <div class="rounded-2xl p-4 text-white" style="background: linear-gradient(135deg, #be123c, #f43f5e); box-shadow:0 12px 26px rgba(244,63,94,0.3);">
+            <div class="text-xs text-rose-100 font-extrabold">عليك</div>
+            <div id="debtsIOweTotal" class="text-xl font-black tabular-nums mt-1">0 د.ع</div>
+            <div id="debtsIOweCount" class="text-xs text-rose-100 mt-0.5">0 أشخاص</div>
           </div>
         </div>
 
         <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl mb-4" style="background: var(--bg-surface);">
-          <button id="debtTab-all" onclick="setDebtFilter('all')" class="py-2 rounded-xl text-xs font-extrabold border-0 cursor-pointer bg-sky-500 text-white">الكل</button>
-          <button id="debtTab-to_me" onclick="setDebtFilter('to_me')" class="py-2 rounded-xl text-xs font-extrabold border-0 cursor-pointer bg-transparent" style="color: var(--text-muted);">إلك يمهم</button>
-          <button id="debtTab-i_owe" onclick="setDebtFilter('i_owe')" class="py-2 rounded-xl text-xs font-extrabold border-0 cursor-pointer bg-transparent" style="color: var(--text-muted);">عليك إلهم</button>
+          <button id="debtTab-all" onclick="setDebtFilter('all')" class="py-2 rounded-xl text-xs font-black border-0 cursor-pointer bg-sky-500 text-white">الكل</button>
+          <button id="debtTab-to_me" onclick="setDebtFilter('to_me')" class="py-2 rounded-xl text-xs font-black border-0 cursor-pointer bg-transparent" style="color: var(--text-muted);">إلك</button>
+          <button id="debtTab-i_owe" onclick="setDebtFilter('i_owe')" class="py-2 rounded-xl text-xs font-black border-0 cursor-pointer bg-transparent" style="color: var(--text-muted);">عليك</button>
         </div>
 
         <div id="debtsList" class="space-y-3"></div>
@@ -1048,18 +1018,17 @@
     <div class="bubble-pop-card">
       <div class="flex items-center justify-between gap-2 mb-2.5">
         <div class="grid grid-cols-2 gap-1 p-1 rounded-xl flex-1" style="background:var(--bg-surface-2);">
-          <button id="bubbleTypeBtn-expense" onclick="setBubbleType('expense')" class="py-1.5 rounded-lg text-xs font-black border-0 cursor-pointer bg-rose-500 text-white">➖ مصروف</button>
-          <button id="bubbleTypeBtn-income" onclick="setBubbleType('income')" class="py-1.5 rounded-lg text-xs font-black border-0 cursor-pointer bg-transparent" style="color:var(--text-muted);">➕ إيراد / راتب</button>
+          <button id="bubbleTypeBtn-expense" onclick="setBubbleType('expense')" class="py-1.5 rounded-lg text-xs font-black border-0 cursor-pointer bg-rose-500 text-white">مصروف</button>
+          <button id="bubbleTypeBtn-income" onclick="setBubbleType('income')" class="py-1.5 rounded-lg text-xs font-black border-0 cursor-pointer bg-transparent" style="color:var(--text-muted);">إيراد</button>
         </div>
-        <button onclick="closeQuickBubblePop(); openManualSheet(bubbleModeType);" class="px-2.5 py-2 rounded-xl bg-sky-500/15 text-sky-400 text-[11px] font-extrabold border-0 cursor-pointer shrink-0">نموذج تفصيلي</button>
+        <button onclick="closeQuickBubblePop(); openManualSheet(bubbleModeType);" class="px-3 py-2 rounded-xl bg-sky-500/15 text-sky-400 text-xs font-black border-0 cursor-pointer shrink-0">الحاسبة</button>
       </div>
 
       <div class="flex items-center gap-2 mb-2.5">
-        <input id="bubbleSmartInput" type="text" class="qal-input text-sm font-bold" placeholder="مثلاً: أكل وشغب 12 ألف — أو: راتب مليون ونص..." oninput="previewBubbleSmartParse()" onkeydown="if(event.key==='Enter') commitBubbleSmartParse()" />
-        <button onclick="commitBubbleSmartParse()" class="px-4 py-3 rounded-2xl text-white text-xs font-black border-0 cursor-pointer shrink-0" style="background:linear-gradient(135deg,#10b981,#0284c7);">حفظ ✓</button>
+        <input id="bubbleSmartInput" type="text" class="qal-input text-sm font-bold" placeholder="esp32 10000 أو غداء 8 آلاف..." oninput="previewBubbleSmartParse()" onkeydown="if(event.key==='Enter') commitBubbleSmartParse()" />
+        <button onclick="commitBubbleSmartParse()" class="px-4 py-3 rounded-2xl text-white text-sm font-black border-0 cursor-pointer shrink-0" style="background:linear-gradient(135deg,#10b981,#0284c7);">حفظ ✓</button>
       </div>
 
-      <!-- Live Smart Auto-Category Preview inside the Bubble -->
       <div id="bubbleLivePreview" class="hidden space-y-1.5 mb-1"></div>
     </div>
   </div>
@@ -1260,29 +1229,32 @@
         <button id="typeBtn-income" onclick="setManualType('income')" class="py-1.5 rounded-xl text-xs font-black border-0 cursor-pointer bg-transparent" style="color: var(--text-muted);">دخل / راتب (+)</button>
       </div>
 
-      <!-- Smart Description Row (Auto-classifies Arabic/English/Technical items!) -->
+      <!-- Smart Description Row -->
       <div class="flex items-center gap-2 mb-2.5">
         <div class="relative flex-1">
-          <input id="manualDesc" type="text" class="qal-input text-sm font-bold" placeholder="على ماذا؟ مثلاً: esp32، بورد رافع، غداء..." onfocus="hideManualCalcPad()" oninput="autoSuggestManualCategory()" onkeydown="if(event.key==='Enter'){ this.blur(); showManualCalcPad(); }" />
+          <input id="manualDesc" type="text" class="qal-input text-sm font-bold" placeholder="الوصف (esp32، بورد رافع، غداء...)" onfocus="hideManualCalcPad()" oninput="autoSuggestManualCategory()" onkeydown="if(event.key==='Enter'){ this.blur(); showManualCalcPad(); }" />
         </div>
-        <button type="button" onclick="closeSheet('manualSheet'); openVoiceSheet(true);" class="w-11 h-11 rounded-2xl border-0 cursor-pointer flex items-center justify-center text-white shrink-0" style="background:linear-gradient(135deg,#0ea5e9,#0d9488);" title="إدخال صوتي">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+        <button type="button" onclick="closeSheet('manualSheet'); openQuickBubblePop(manualType);" class="w-11 h-11 rounded-2xl border cursor-pointer flex items-center justify-center text-amber-400 shrink-0" style="background:var(--bg-surface);border-color:var(--border-strong);" title="كتابة جملة سريعة">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </button>
+        <button type="button" onclick="closeSheet('manualSheet'); openVoiceSheet(true);" class="w-11 h-11 rounded-2xl border-0 cursor-pointer flex items-center justify-center text-white shrink-0" style="background:linear-gradient(135deg,#0ea5e9,#0d9488);" title="صوت">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
         </button>
       </div>
 
       <!-- Horizontal Smart Category Picker Strip -->
       <div class="mb-2.5">
         <div class="flex items-center justify-between mb-1.5 px-0.5">
-          <span class="text-[11px] font-bold" style="color: var(--text-muted);">القسم المختار:</span>
-          <span id="manualSmartBadge" class="text-[11px] font-extrabold text-sky-400"></span>
+          <span class="text-xs font-extrabold" style="color: var(--text-muted);">القسم</span>
+          <span id="manualSmartBadge" class="text-xs font-black text-sky-400"></span>
         </div>
         <div id="manualCategoryPicker" class="flex gap-2 overflow-x-auto pb-1" style="scrollbar-width:none;"></div>
       </div>
 
       <!-- Show Calculator Button (appears only while typing text) -->
       <div id="showCalcPadBar" class="hidden flex gap-2 mb-2">
-        <button type="button" onclick="showManualCalcPad()" class="flex-1 py-2.5 rounded-2xl border font-extrabold text-xs cursor-pointer" style="background:var(--bg-surface);border-color:var(--border-strong);color:var(--text-main);">🔢 إظهار كيبورد الحاسبة</button>
-        <button type="button" onclick="saveManualTransaction()" class="flex-1 py-2.5 rounded-2xl bg-sky-500 text-white font-black text-xs border-0 cursor-pointer">حفظ الحركة ✓</button>
+        <button type="button" onclick="showManualCalcPad()" class="flex-1 py-3 rounded-2xl border font-black text-sm cursor-pointer" style="background:var(--bg-surface);border-color:var(--border-strong);color:var(--text-main);">إظهار الحاسبة</button>
+        <button type="button" onclick="saveManualTransaction()" class="flex-1 py-3 rounded-2xl bg-sky-500 text-white font-black text-sm border-0 cursor-pointer">حفظ ✓</button>
       </div>
 
       <!-- BIG 5x4 Built-in Calculator Keypad (+ - × ÷ = 000 Save) -->
@@ -1304,7 +1276,7 @@
         <button type="button" class="calc-key" onclick="calcKeyPress('9')">9</button>
         <button type="button" class="calc-key op" onclick="calcKeyPress('*')">×</button>
         <button type="button" id="calcSaveBtn" class="calc-key save-tall" onclick="saveManualTransaction()">
-          <span style="font-size:20px;line-height:1;">✓</span>
+          <span style="font-size:22px;line-height:1;">✓</span>
           <span>حفظ</span>
         </button>
 
@@ -1320,16 +1292,15 @@
   <div id="salarySheet" class="sheet-backdrop" onclick="if(event.target===this) closeSheet('salarySheet')">
     <div class="sheet-panel">
       <div class="w-10 h-1.5 rounded-full mx-auto mb-4" style="background: var(--border-strong);"></div>
-      <h3 class="text-base font-black mb-1">إعدادات الراتب الشهري</h3>
-      <p class="text-xs mb-4" style="color: var(--text-muted);">راتبك بمكان واحد بدون خربطة الصناديق</p>
+      <h3 class="text-lg font-black mb-3">الراتب الثابت</h3>
       <div class="space-y-3 mb-5">
-        <div><label class="block text-xs font-bold mb-1" style="color: var(--text-muted);">مبلغ الراتب الشهري</label><input id="salaryAmountInput" type="number" class="qal-input text-lg font-extrabold tabular-nums" /></div>
+        <div><label class="block text-xs font-extrabold mb-1" style="color: var(--text-muted);">المبلغ الشهري</label><input id="salaryAmountInput" type="number" class="qal-input text-xl font-black tabular-nums" /></div>
         <div class="grid grid-cols-2 gap-2">
-          <div><label class="block text-xs font-bold mb-1" style="color: var(--text-muted);">العملة</label><select id="salaryCurrencyInput" class="qal-input font-bold"><option value="IQD">دينار عراقي (د.ع)</option><option value="USD">دولار أمريكي ($)</option></select></div>
-          <div><label class="block text-xs font-bold mb-1" style="color: var(--text-muted);">يوم استلام الراتب</label><input id="salaryDayInput" type="number" min="1" max="28" class="qal-input font-bold" /></div>
+          <div><label class="block text-xs font-extrabold mb-1" style="color: var(--text-muted);">العملة</label><select id="salaryCurrencyInput" class="qal-input font-bold"><option value="IQD">دينار (د.ع)</option><option value="USD">دولار ($)</option></select></div>
+          <div><label class="block text-xs font-extrabold mb-1" style="color: var(--text-muted);">يوم الاستلام</label><input id="salaryDayInput" type="number" min="1" max="28" class="qal-input font-black" /></div>
         </div>
       </div>
-      <button onclick="saveSalarySettings()" class="w-full py-3.5 rounded-2xl bg-emerald-500 text-white font-black text-sm border-0 cursor-pointer">حفظ الراتب</button>
+      <button onclick="saveSalarySettings()" class="w-full py-3.5 rounded-2xl bg-emerald-500 text-white font-black text-base border-0 cursor-pointer">حفظ</button>
     </div>
   </div>
 
@@ -1337,80 +1308,71 @@
   <div id="debtSheet" class="sheet-backdrop" onclick="if(event.target===this) closeSheet('debtSheet')">
     <div class="sheet-panel">
       <div class="w-10 h-1.5 rounded-full mx-auto mb-4" style="background: var(--border-strong);"></div>
-      <h3 class="text-base font-black mb-3">تسجيل دين جديد</h3>
+      <h3 class="text-lg font-black mb-3">دين جديد</h3>
       <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl mb-4" style="background: var(--bg-surface);">
-        <button id="debtDir-to_me" onclick="setDebtDir('to_me')" class="py-2.5 rounded-xl text-xs font-extrabold border-0 cursor-pointer bg-emerald-500 text-white">إلك يمّه (ديّنته)</button>
-        <button id="debtDir-i_owe" onclick="setDebtDir('i_owe')" class="py-2.5 rounded-xl text-xs font-extrabold border-0 cursor-pointer bg-transparent" style="color: var(--text-muted);">عليك إله (استدنت)</button>
+        <button id="debtDir-to_me" onclick="setDebtDir('to_me')" class="py-2.5 rounded-xl text-sm font-black border-0 cursor-pointer bg-emerald-500 text-white">إلك</button>
+        <button id="debtDir-i_owe" onclick="setDebtDir('i_owe')" class="py-2.5 rounded-xl text-sm font-black border-0 cursor-pointer bg-transparent" style="color: var(--text-muted);">عليك</button>
       </div>
       <div class="space-y-3 mb-5">
-        <input id="debtPersonInput" type="text" class="qal-input" placeholder="اسم الشخص..." />
-        <div class="grid grid-cols-3 gap-2"><input id="debtAmountInput" type="number" class="qal-input col-span-2 font-extrabold tabular-nums" placeholder="المبلغ" /><select id="debtCurrencyInput" class="qal-input font-bold"><option value="IQD">د.ع</option><option value="USD">$</option></select></div>
+        <input id="debtPersonInput" type="text" class="qal-input" placeholder="الاسم..." />
+        <div class="grid grid-cols-3 gap-2"><input id="debtAmountInput" type="number" class="qal-input col-span-2 text-lg font-black tabular-nums" placeholder="المبلغ" /><select id="debtCurrencyInput" class="qal-input font-bold"><option value="IQD">د.ع</option><option value="USD">$</option></select></div>
         <input id="debtNoteInput" type="text" class="qal-input" placeholder="ملاحظة..." />
         <input id="debtDueInput" type="date" class="qal-input" />
       </div>
-      <button onclick="saveNewDebt()" class="w-full py-3.5 rounded-2xl bg-emerald-500 text-white font-black text-sm border-0 cursor-pointer">حفظ الدين</button>
+      <button onclick="saveNewDebt()" class="w-full py-3.5 rounded-2xl bg-emerald-500 text-white font-black text-base border-0 cursor-pointer">حفظ الدين</button>
     </div>
   </div>
 
-  <!-- ==================== CATEGORY & ANDROID ICON STUDIO SHEET ==================== -->
+  <!-- ==================== 64-ICON PREMIUM DUOTONE VECTOR STUDIO SHEET ==================== -->
   <div id="catSheet" class="sheet-backdrop" onclick="if(event.target===this) closeSheet('catSheet')">
     <div class="sheet-panel">
       <div class="w-10 h-1.5 rounded-full mx-auto mb-3" style="background: var(--border-strong);"></div>
       <div class="flex items-center justify-between mb-3">
-        <h3 id="catStudioTitle" class="text-base font-black">استوديو الأقسام والأيقونات</h3>
-        <button onclick="closeSheet('catSheet')" class="w-8 h-8 rounded-full flex items-center justify-center border-0 cursor-pointer" style="background:var(--bg-surface-2);color:var(--text-muted);">✕</button>
+        <h3 id="catStudioTitle" class="text-lg font-black">تخصيص القسم</h3>
+        <button onclick="closeSheet('catSheet')" class="w-9 h-9 rounded-full flex items-center justify-center border-0 cursor-pointer" style="background:var(--bg-surface-2);color:var(--text-muted);">✕</button>
       </div>
 
       <input type="hidden" id="editCatId" value="" />
 
       <!-- Live Preview Banner -->
-      <div class="surface-card p-3 mb-3 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <div id="catStudioLiveBadge"></div>
-          <div class="min-w-0">
-            <div id="catStudioLiveName" class="text-sm font-black truncate">اسم القسم</div>
-            <div id="catStudioLiveType" class="text-[11px] font-bold text-rose-400">قسم مصروفات</div>
-          </div>
-        </div>
-        <!-- Direct Android Keyboard Emoji Input -->
-        <div class="shrink-0 text-center">
-          <input id="customEmojiInput" type="text" maxlength="12" class="qal-input text-center p-1" style="width:52px;height:44px;font-size:22px;border-radius:14px;" placeholder="✨" oninput="onCustomAndroidEmojiInput()" title="اختر أي أيقونة من كيبورد جهازك" />
-          <div class="text-[10px] mt-0.5" style="color:var(--text-faint);">من الكيبورد</div>
+      <div class="surface-card p-3.5 mb-3 flex items-center gap-3.5">
+        <div id="catStudioLiveBadge"></div>
+        <div class="min-w-0 flex-1">
+          <div id="catStudioLiveName" class="text-base font-black truncate">اسم القسم</div>
+          <div id="catStudioLiveType" class="text-xs font-extrabold text-rose-400">مصروفات</div>
         </div>
       </div>
 
       <!-- Expense vs Income Category Type Toggle -->
       <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl mb-3" style="background:var(--bg-surface);">
-        <button id="catStudioType-expense" onclick="setCatStudioType('expense')" class="py-2 rounded-xl text-xs font-black border-0 cursor-pointer bg-rose-500 text-white">➖ قسم مصروفات</button>
-        <button id="catStudioType-income" onclick="setCatStudioType('income')" class="py-2 rounded-xl text-xs font-black border-0 cursor-pointer bg-transparent" style="color:var(--text-muted);">➕ قسم إيرادات / راتب</button>
+        <button id="catStudioType-expense" onclick="setCatStudioType('expense')" class="py-2 rounded-xl text-xs font-black border-0 cursor-pointer bg-rose-500 text-white">مصروفات</button>
+        <button id="catStudioType-income" onclick="setCatStudioType('income')" class="py-2 rounded-xl text-xs font-black border-0 cursor-pointer bg-transparent" style="color:var(--text-muted);">إيرادات</button>
       </div>
 
       <div class="space-y-2.5 mb-3">
-        <input id="newCatName" type="text" class="qal-input font-bold" placeholder="اسم القسم (مثلاً: الراتب، جيم، قهوة، سفر...)" oninput="updateCatStudioPreview()" />
+        <input id="newCatName" type="text" class="qal-input font-black" placeholder="اسم القسم..." oninput="updateCatStudioPreview()" />
         <div class="grid grid-cols-2 gap-2">
-          <input id="newCatKeywords" type="text" class="qal-input text-xs" placeholder="كلمات الصوت (مفصولة بفاصلة)" />
-          <input id="newCatLimit" type="number" class="qal-input text-xs tabular-nums" value="0" placeholder="سقف شهري اختياري (0=مفتوح)" />
+          <input id="newCatKeywords" type="text" class="qal-input text-xs" placeholder="كلمات ذكية (بفاصلة)" />
+          <input id="newCatLimit" type="number" class="qal-input text-xs tabular-nums" value="0" placeholder="سقف شهري (0=مفتوح)" />
         </div>
       </div>
 
       <!-- 12 Gradient Color Swatches -->
       <div class="mb-3">
-        <label class="block text-xs font-bold mb-1.5" style="color: var(--text-muted);">لون الخلفية المتدرّج</label>
+        <label class="block text-xs font-extrabold mb-1.5" style="color: var(--text-muted);">اللون</label>
         <div id="catColorGrid" class="flex gap-2 overflow-x-auto pb-1" style="scrollbar-width:none;"></div>
       </div>
 
-      <!-- 120+ Categorized Native Android Color Icons -->
+      <!-- 64 Premium Duotone Vector Icons -->
       <div class="mb-4">
-        <div class="flex items-center justify-between mb-1.5">
-          <label class="text-xs font-bold" style="color: var(--text-muted);">أيقونات أندرويد (120+ أيقونة + أي إيموجي من كيبوردك)</label>
-        </div>
+        <label class="block text-xs font-extrabold mb-1.5" style="color: var(--text-muted);">الأيقونة</label>
         <div id="iconGroupTabs" class="flex gap-1.5 overflow-x-auto pb-2" style="scrollbar-width:none;"></div>
-        <div id="iconChoiceGrid" class="grid grid-cols-5 gap-2" style="max-height:190px;overflow-y:auto;padding:2px;"></div>
+        <div id="iconChoiceGrid" class="grid grid-cols-4 gap-2.5" style="max-height:220px;overflow-y:auto;padding:2px;"></div>
       </div>
 
       <div class="flex gap-2">
         <button id="deleteCatBtn" onclick="deleteEditingCategory()" class="hidden px-4 py-3.5 rounded-2xl bg-rose-500/15 text-rose-400 font-black text-sm border-0 cursor-pointer shrink-0">حذف</button>
-        <button onclick="saveCategoryStudio()" class="flex-1 py-3.5 rounded-2xl text-white font-black text-sm border-0 cursor-pointer" style="background:linear-gradient(135deg,#0ea5e9,#10b981);">حفظ القسم ✓</button>
+        <button onclick="saveCategoryStudio()" class="flex-1 py-3.5 rounded-2xl text-white font-black text-base border-0 cursor-pointer" style="background:linear-gradient(135deg,#0ea5e9,#10b981);">حفظ القسم ✓</button>
       </div>
     </div>
   </div>
@@ -1464,7 +1426,7 @@
 
   <script>
     const APP_NAME = 'جيبي';
-    const APP_VERSION = 'v3.2';
+    const APP_VERSION = 'v4.0';
     const APP_AUTHOR = 'تصميم وإعداد سيف محي الدين';
 
     // ==================== 12 VIBRANT GRADIENT COLOR PALETTES ====================
@@ -1483,43 +1445,120 @@
       { id: 'slate',   bg: 'linear-gradient(135deg, #64748b, #334155)', color: '#94a3b8' }
     ];
 
-    // ==================== 128 NATIVE ANDROID COLOR ICONS (8 CATEGORIES) ====================
-    const ANDROID_ICON_GROUPS = [
-      { id: 'money', label: '💰 مال وراتب', icons: ['💼','💵','💰','💳','🪙','🏦','💎','📈','🧾','🏷️','🤑','🏧','⚖️','🤝','💹','💸'] },
-      { id: 'food',  label: '🍔 أكل ومطاعم', icons: ['🍔','🥙','🍕','🍗','🍖','🥘','🍟','🥗','🍜','☕','🍵','🧃','🥤','🍰','🍫','🛒','🥖','🍎','🥩','🥛'] },
-      { id: 'home',  label: '🧼 بيت ومنظفات', icons: ['🧴','🧼','🧽','🧹','🧺','🧻','🫧','🚿','🛁','🏠','🛋️','🛏️','🪴','🔑','💡','⚡','🔌','🧯'] },
-      { id: 'tech',  label: '📱 تقنية', icons: ['📱','💻','🎧','🔌','🔋','🖥️','⌨️','🖱️','⌚','📷','📺','🎮','📡','💾','🖨️','🛠️'] },
-      { id: 'move',  label: '🚗 نقل وسفر', icons: ['🚗','🚕','⛽','🚌','✈️','🚲','🛵','🛞','🔧','🅿️','🛣️','🚂','🚢','🗺️','🧳','🏖️'] },
-      { id: 'health',label: '💊 صحة ورياضة', icons: ['💊','🩺','🏥','🦷','💉','🩹','👓','💈','✂️','💄','🏋️','⚽','🏊','🧘','🧴','❤️'] },
-      { id: 'shop',  label: '🛍️ تسوّق وهدايا', icons: ['🛍️','👕','👖','👟','👗','👜','🕶️','🎁','🎀','💐','💍','🧸','🎈','🎉','📦','✨'] },
-      { id: 'work',  label: '📚 عمل وعائلة', icons: ['🎓','📚','✏️','📝','🏢','👨‍👩‍👧‍👦','👶','🍼','🕌','🤲','⭐','🔥','🎯','🏆','📅','🔔'] }
+    // ==================== 64 PREMIUM DUOTONE VECTOR ICONS (NATIVE FINTECH STYLE) ====================
+    const DUO = 'rgba(255,255,255,0.24)';
+    const VECTOR_ICONS = {
+      // Money & Income (12)
+      briefcase:  `<rect x="2" y="7" width="20" height="14" rx="3" fill="${DUO}"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M2 13h20"/>`,
+      wallet:     `<path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" fill="${DUO}"/><path d="M16 12h5v4h-5a2 2 0 0 1 0-4z"/><circle cx="17.5" cy="14" r="0.8" fill="#fff"/>`,
+      banknote:   `<rect x="2" y="6" width="20" height="12" rx="2.5" fill="${DUO}"/><circle cx="12" cy="12" r="2.8"/><path d="M6 12h.01M18 12h.01"/>`,
+      coins:      `<circle cx="9" cy="10" r="6" fill="${DUO}"/><path d="M15.5 8.5a6 6 0 1 1-4.5 10.5"/><path d="M9 7.5v5M7.5 10h3"/>`,
+      creditcard: `<rect x="2" y="5" width="20" height="14" rx="2.5" fill="${DUO}"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="15" x2="10" y2="15"/>`,
+      bank:       `<path d="M3 10h18L12 3 3 10z" fill="${DUO}"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>`,
+      trending:   `<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>`,
+      piggy:      `<path d="M19 10c0-3.5-3.1-6-7-6s-7 2.5-7 6c0 2.4 1.3 4.4 3.3 5.4L8 19h3l.5-2h2l.5 2h3l-.3-3.6c1.4-.9 2.3-2.2 2.3-3.9z" fill="${DUO}"/><circle cx="15" cy="9.5" r="1" fill="#fff"/><path d="M2 10h2"/>`,
+      receipt:    `<path d="M4 3h16v18l-2.7-2-2.6 2-2.7-2-2.7 2-2.6-2L4 21V3z" fill="${DUO}"/><path d="M8 8h8M8 12h8M8 16h5"/>`,
+      percent:    `<line x1="19" y1="5" x2="5" y2="19"/><circle cx="7" cy="7" r="2.5" fill="${DUO}"/><circle cx="17" cy="17" r="2.5" fill="${DUO}"/>`,
+      gem:        `<polygon points="6 3 18 3 22 9 12 21 2 9" fill="${DUO}"/><path d="M2 9h20M12 21 8.5 9 12 3l3.5 6z"/>`,
+      gift:       `<rect x="3" y="8" width="18" height="4" rx="1" fill="${DUO}"/><path d="M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8M12 8v13"/><path d="M12 8H8.5a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8zM12 8h3.5a2.5 2.5 0 0 0 0-5C13 3 12 8 12 8z"/>`,
+
+      // Food & Drinks (10)
+      utensils:   `<path d="M4 3v7a3 3 0 0 0 3 3v8M7 3v7M10 3v7"/><path d="M16 3v18M16 3a4 4 0 0 1 4 4v5a2 2 0 0 1-2 2h-2" fill="${DUO}"/>`,
+      coffee:     `<path d="M4 8h12v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8z" fill="${DUO}"/><path d="M16 9h2a3 3 0 0 1 0 6h-2M7 4v2M11 4v2"/>`,
+      burger:     `<path d="M4 11a8 6 0 0 1 16 0H4z" fill="${DUO}"/><path d="M3 14h18M5 17h14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/>`,
+      pizza:      `<path d="M12 3 3 19a14 14 0 0 0 18 0L12 3z" fill="${DUO}"/><circle cx="10.5" cy="12" r="1.2" fill="#fff"/><circle cx="14" cy="15" r="1.2" fill="#fff"/>`,
+      cart:       `<circle cx="9" cy="20" r="1.5" fill="#fff"/><circle cx="18" cy="20" r="1.5" fill="#fff"/><path d="M2 3h3l2.4 11.5a2 2 0 0 0 2 1.5h8.8a2 2 0 0 0 2-1.6L22 7H6" fill="${DUO}"/>`,
+      cup:        `<path d="M6 7h12l-1.5 13a1.5 1.5 0 0 1-1.5 1H9a1.5 1.5 0 0 1-1.5-1L6 7z" fill="${DUO}"/><path d="M5 7h14M13 3l-1 4"/>`,
+      cake:       `<path d="M4 13h16v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-6z" fill="${DUO}"/><path d="M4 13c2-2 4 2 6 0s4 2 6 0 2 2 4 0M12 9V5"/>`,
+      apple:      `<path d="M12 7c-3-2-7 0-7 5 0 4.5 3 9 5.5 9 1 0 1.5-.5 1.5-.5s.5.5 1.5.5c2.5 0 5.5-4.5 5.5-9 0-5-4-7-7-5z" fill="${DUO}"/><path d="M12 7c0-2 1.5-4 3.5-4"/>`,
+      flame:      `<path d="M12 2c2 3.5 6 6.2 6 11a6 6 0 1 1-12 0c0-2.8 1.6-5.2 3-7 0 2 1.5 3 2.5 3C11 6.5 11.2 4 12 2z" fill="${DUO}"/>`,
+      store:      `<path d="M3 9l1.5-5h15L21 9" fill="${DUO}"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M5 12v8h14v-8M10 20v-5h4v5"/>`,
+
+      // Tech & Electronics (12)
+      cpu:        `<rect x="6" y="6" width="12" height="12" rx="2.5" fill="${DUO}"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>`,
+      bolt:       `<polygon points="13 2 4 14 12 14 11 22 20 10 12 10 13 2" fill="${DUO}"/>`,
+      smartphone: `<rect x="6" y="2" width="12" height="20" rx="2.5" fill="${DUO}"/><line x1="11" y1="18" x2="13" y2="18"/>`,
+      laptop:     `<rect x="4" y="4" width="16" height="11" rx="2" fill="${DUO}"/><path d="M2 19h20"/>`,
+      headphones: `<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="7" rx="2" fill="${DUO}"/><rect x="17" y="13" width="4" height="7" rx="2" fill="${DUO}"/>`,
+      monitor:    `<rect x="2" y="4" width="20" height="13" rx="2.5" fill="${DUO}"/><path d="M8 21h8M12 17v4"/>`,
+      wifi:       `<path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M2 9a15 15 0 0 1 20 0"/><circle cx="12" cy="19.5" r="1.2" fill="#fff"/>`,
+      battery:    `<rect x="2" y="7" width="18" height="10" rx="2" fill="${DUO}"/><line x1="22" y1="10" x2="22" y2="14"/><path d="M11 9.5 9 12h4l-2 2.5"/>`,
+      plug:       `<path d="M9 3v5M15 3v5M6 8h12v4a6 6 0 0 1-12 0V8z" fill="${DUO}"/><path d="M12 18v3"/>`,
+      camera:     `<path d="M3 8a2 2 0 0 1 2-2h3l1.5-2h5L16 6h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8z" fill="${DUO}"/><circle cx="12" cy="13" r="3.5"/>`,
+      gamepad:    `<rect x="2" y="7" width="20" height="11" rx="4" fill="${DUO}"/><path d="M6 12h4M8 10v4"/><circle cx="15.5" cy="11" r="0.9" fill="#fff"/><circle cx="17.5" cy="13.5" r="0.9" fill="#fff"/>`,
+      wrench:     `<path d="M14.7 6.3a4.5 4.5 0 0 0-5.8 5.8L4 17a2.1 2.1 0 1 0 3 3l4.9-4.9a4.5 4.5 0 0 0 5.8-5.8l-2.6 2.6-2.5-2.5 2.1-3.1z" fill="${DUO}"/>`,
+
+      // Home & Cleaning (10)
+      spray:      `<path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3z" fill="${DUO}"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2zM5 17l.6 1.4 1.4.6-1.4.6L5 21l-.6-1.4L3 19l1.4-.6L5 17z"/>`,
+      droplet:    `<path d="M12 3s6.5 7 6.5 11.5a6.5 6.5 0 1 1-13 0C5.5 10 12 3 12 3z" fill="${DUO}"/>`,
+      home:       `<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9.5z" fill="${DUO}"/><path d="M9.5 21v-6.5h5V21"/>`,
+      key:        `<circle cx="8" cy="14" r="4.5" fill="${DUO}"/><path d="M11.5 11 20 3M17 6l2.5 2.5M14.5 8.5l2 2"/>`,
+      lamp:       `<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5V16h8v-2.5A6 6 0 0 0 12 3z" fill="${DUO}"/>`,
+      sofa:       `<path d="M4 11V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3" fill="${DUO}"/><path d="M2 13a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-4zM5 18v2M19 18v2"/>`,
+      shield:     `<path d="M12 3 4 6.5v5.5c0 5 3.4 8.5 8 10 4.6-1.5 8-5 8-10V6.5L12 3z" fill="${DUO}"/><polyline points="9 12 11 14 15.5 9.5"/>`,
+      trash:      `<path d="M4 7h16M9 7V4h6v3M6 7l1 13a1.5 1.5 0 0 0 1.5 1h7a1.5 1.5 0 0 0 1.5-1l1-13" fill="${DUO}"/>`,
+      sun:        `<circle cx="12" cy="12" r="4.5" fill="${DUO}"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>`,
+      leaf:       `<path d="M20 4C11 4 5 9 5 18c0 0 9 2 14-3 3-3 1-11 1-11z" fill="${DUO}"/><path d="M5 19 14 10"/>`,
+
+      // Transport & Health (10)
+      car:        `<path d="M5 11l2-5h10l2 5" fill="${DUO}"/><rect x="3" y="11" width="18" height="6.5" rx="2" fill="${DUO}"/><circle cx="7" cy="17.5" r="2" fill="#fff"/><circle cx="17" cy="17.5" r="2" fill="#fff"/>`,
+      fuel:       `<path d="M4 20V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v15H4z" fill="${DUO}"/><path d="M15 9h2a2 2 0 0 1 2 2v5a2 2 0 0 0 2 2M7 7h5v4H7z"/>`,
+      plane:      `<path d="M21 16v-2l-8-5V4.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" fill="${DUO}"/>`,
+      bike:       `<circle cx="5.5" cy="16.5" r="3.5" fill="${DUO}"/><circle cx="18.5" cy="16.5" r="3.5" fill="${DUO}"/><path d="M5.5 16.5 10 9h5l3.5 7.5M10 9l-2-3M14.5 9l1.5-3h2"/>`,
+      map:        `<path d="M12 21s-6.5-5.8-6.5-11a6.5 6.5 0 1 1 13 0c0 5.2-6.5 11-6.5 11z" fill="${DUO}"/><circle cx="12" cy="10" r="2.5"/>`,
+      pill:       `<path d="M10.5 20.5 20.5 10.5a4.95 4.95 0 0 0-7-7l-10 10a4.95 4.95 0 0 0 7 7z" fill="${DUO}"/><line x1="8.5" y1="8.5" x2="15.5" y2="15.5"/>`,
+      heart:      `<path d="M12 20.5S3 15 3 8.8A4.8 4.8 0 0 1 12 6a4.8 4.8 0 0 1 9 2.8C21 15 12 20.5 12 20.5z" fill="${DUO}"/>`,
+      stethoscope:`<path d="M5 3v6a5 5 0 0 0 10 0V3M10 14v3a4 4 0 0 0 8 0v-3"/><circle cx="18" cy="12" r="2" fill="${DUO}"/>`,
+      dumbbell:   `<path d="M6.5 7v10M17.5 7v10M4 9v6M20 9v6M6.5 12h11"/>`,
+      tooth:      `<path d="M7 4c-2.5 0-4 2.2-4 5 0 3 1.5 5 2 8 .5 2.5 1.5 3.5 2.5 3.5 1.2 0 1.8-2 2.5-4h4c.7 2 1.3 4 2.5 4 1 0 2-1 2.5-3.5.5-3 2-5 2-8 0-2.8-1.5-5-4-5-1.8 0-3 .8-5 .8S8.8 4 7 4z" fill="${DUO}"/>`,
+
+      // Shopping, Lifestyle & Work (10)
+      bag:        `<path d="M5 8h14l-1.2 12a2 2 0 0 1-2 1.5H8.2a2 2 0 0 1-2-1.5L5 8z" fill="${DUO}"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>`,
+      shirt:      `<path d="M8 4 4 6.5 5.5 11 8 10v10h8V10l2.5 1L20 6.5 16 4a4 4 0 0 1-8 0z" fill="${DUO}"/>`,
+      scissors:   `<circle cx="6.5" cy="6.5" r="2.8" fill="${DUO}"/><circle cx="6.5" cy="17.5" r="2.8" fill="${DUO}"/><path d="M20 4 8.6 15.4M14 14l6 6M8.6 8.6 12 12"/>`,
+      watch:      `<circle cx="12" cy="12" r="5.5" fill="${DUO}"/><path d="M9 6.5 10 3h4l1 3.5M9 17.5 10 21h4l1-3.5M12 9.5V12l1.8 1.5"/>`,
+      glasses:    `<circle cx="6.5" cy="13" r="3.5" fill="${DUO}"/><circle cx="17.5" cy="13" r="3.5" fill="${DUO}"/><path d="M10 13h4M3 13l1-5M21 13l-1-5"/>`,
+      book:       `<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22V5.5z" fill="${DUO}"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>`,
+      grad:       `<polygon points="12 4 2 9 12 14 22 9 12 4" fill="${DUO}"/><path d="M6 11v5.5c0 1.5 2.7 3 6 3s6-1.5 6-3V11M22 9v6"/>`,
+      music:      `<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5" fill="${DUO}"/><circle cx="17.5" cy="16" r="2.5" fill="${DUO}"/>`,
+      star:       `<polygon points="12 3 14.9 8.9 21.4 9.8 16.7 14.4 17.8 20.8 12 17.8 6.2 20.8 7.3 14.4 2.6 9.8 9.1 8.9 12 3" fill="${DUO}"/>`,
+      box:        `<path d="M12 2.5 3 7.5v9l9 5 9-5v-9l-9-5z" fill="${DUO}"/><path d="M3 7.5 12 12.5l9-5M12 12.5v9"/>`
+    };
+
+    const VECTOR_ICON_GROUPS = [
+      { id: 'money',  label: 'المال والراتب',  icons: ['briefcase','wallet','banknote','coins','creditcard','bank','trending','piggy','receipt','percent','gem','gift'] },
+      { id: 'tech',   label: 'تقنية وهاردوير', icons: ['cpu','bolt','smartphone','laptop','headphones','monitor','wifi','battery','plug','camera','gamepad','wrench'] },
+      { id: 'food',   label: 'الأكل والشرب',   icons: ['utensils','coffee','burger','pizza','cart','cup','cake','apple','flame','store'] },
+      { id: 'home',   label: 'البيت والمنظفات',icons: ['spray','droplet','home','key','lamp','sofa','shield','trash','sun','leaf'] },
+      { id: 'health', label: 'النقل والصحة',   icons: ['car','fuel','plane','bike','map','pill','heart','stethoscope','dumbbell','tooth'] },
+      { id: 'shop',   label: 'تسوق وعمل',      icons: ['bag','shirt','scissors','watch','glasses','book','grad','music','star','box'] }
     ];
 
-    // Backward-compatible map for legacy v1/v2 icon keys
-    const LEGACY_ICON_TO_ANDROID = {
-      food:        { emoji: '🍔', colorId: 'orange' },
-      cleaning:    { emoji: '🧴', colorId: 'cyan' },
-      electronics: { emoji: '📱', colorId: 'blue' },
-      bills:       { emoji: '⚡', colorId: 'amber' },
-      transport:   { emoji: '🚗', colorId: 'emerald' },
-      health:      { emoji: '💊', colorId: 'rose' },
-      shopping:    { emoji: '🛍️', colorId: 'pink' },
-      home:        { emoji: '🏠', colorId: 'teal' },
-      income:      { emoji: '💼', colorId: 'emerald' },
-      gift:        { emoji: '🎁', colorId: 'coral' },
-      other:       { emoji: '📦', colorId: 'slate' }
+    // Automatic migration map from legacy v1/v2/v3/v3.2 string keys OR emojis -> crisp Vector keys
+    const LEGACY_TO_VECTOR = {
+      food: 'utensils', '🍔': 'utensils', '🥙': 'utensils', '🍕': 'pizza', '☕': 'coffee', '🛒': 'cart',
+      cleaning: 'spray', '🧴': 'spray', '🧼': 'droplet', '🫧': 'spray',
+      electronics: 'cpu', '📱': 'cpu', '💻': 'laptop', '🔌': 'plug', '🔋': 'battery', '🎧': 'headphones',
+      bills: 'bolt', '⚡': 'bolt', '🧾': 'receipt', '💡': 'lamp',
+      transport: 'car', '🚗': 'car', '🚕': 'car', '⛽': 'fuel', '✈️': 'plane',
+      health: 'pill', '💊': 'pill', '🩺': 'stethoscope', '🏥': 'heart', '🏋️': 'dumbbell',
+      shopping: 'bag', '🛍️': 'bag', '👕': 'shirt', '💈': 'scissors', '✂️': 'scissors',
+      home: 'home', '🏠': 'home', '🔑': 'key',
+      income: 'briefcase', '💼': 'briefcase', '💵': 'banknote', '💰': 'coins', '🏦': 'bank', '🏪': 'store', '📈': 'trending',
+      gift: 'gift', '🎁': 'gift',
+      other: 'box', '📦': 'box', '🎯': 'star', '✨': 'star'
     };
 
     const DEFAULT_INCOME_CATEGORIES = [
-      { id: 'inc_salary',    type: 'income', name: 'الراتب الشهري', icon: '💼', colorId: 'emerald', limitIQD: 0, keywords: ['راتب', 'راتبي', 'الراتب', 'معاش', 'راتب شهري', 'نزل الراتب', 'نزلت'] },
-      { id: 'inc_freelance', type: 'income', name: 'شغل إضافي',    icon: '💻', colorId: 'sky',     limitIQD: 0, keywords: ['شغل', 'عمل حر', 'مشروع', 'تصميم', 'برمجة', 'اضافي', 'إضافي', 'اوفر تايم', 'شغل خارجي'] },
-      { id: 'inc_sales',     type: 'income', name: 'تجارة ومبيعات', icon: '🏪', colorId: 'teal',    limitIQD: 0, keywords: ['بعت', 'بيع', 'مبيعات', 'تجارة', 'زبون', 'ربح', 'ارباح', 'أرباح'] },
-      { id: 'inc_bonus',     type: 'income', name: 'مكافأة وهدية',  icon: '🎁', colorId: 'amber',   limitIQD: 0, keywords: ['مكافاة', 'مكافأة', 'مكافاه', 'حافز', 'هدية', 'عيدية', 'علاوة'] },
-      { id: 'inc_refund',    type: 'income', name: 'تحويل واسترجاع',icon: '🏦', colorId: 'blue',    limitIQD: 0, keywords: ['تحويل', 'حولولي', 'رجعولي', 'غجعولي', 'استرجاع', 'قبضت', 'استلمت', 'اجاني'] },
-      { id: 'inc_other',     type: 'income', name: 'إيراد آخر',     icon: '💰', colorId: 'lime',    limitIQD: 0, keywords: ['ايراد', 'إيراد', 'دخل', 'فلوس'] }
+      { id: 'inc_salary',    type: 'income', name: 'الراتب الشهري',  icon: 'briefcase', colorId: 'emerald', limitIQD: 0, keywords: ['راتب', 'راتبي', 'الراتب', 'معاش', 'راتب شهري', 'نزل الراتب', 'نزلت'] },
+      { id: 'inc_freelance', type: 'income', name: 'شغل إضافي',     icon: 'laptop',    colorId: 'sky',     limitIQD: 0, keywords: ['شغل', 'عمل حر', 'مشروع', 'تصميم', 'برمجة', 'اضافي', 'إضافي', 'اوفر تايم', 'شغل خارجي'] },
+      { id: 'inc_sales',     type: 'income', name: 'تجارة ومبيعات',  icon: 'store',     colorId: 'teal',    limitIQD: 0, keywords: ['بعت', 'بيع', 'مبيعات', 'تجارة', 'زبون', 'ربح', 'ارباح', 'أرباح'] },
+      { id: 'inc_bonus',     type: 'income', name: 'مكافأة وهدية',   icon: 'gift',      colorId: 'amber',   limitIQD: 0, keywords: ['مكافاة', 'مكافأة', 'مكافاه', 'حافز', 'هدية', 'عيدية', 'علاوة'] },
+      { id: 'inc_refund',    type: 'income', name: 'تحويل واسترجاع', icon: 'bank',      colorId: 'blue',    limitIQD: 0, keywords: ['تحويل', 'حولولي', 'رجعولي', 'غجعولي', 'استرجاع', 'قبضت', 'استلمت', 'اجاني'] },
+      { id: 'inc_other',     type: 'income', name: 'إيراد آخر',      icon: 'coins',     colorId: 'lime',    limitIQD: 0, keywords: ['ايراد', 'إيراد', 'دخل', 'فلوس'] }
     ];
 
-    const STORAGE_KEY = 'qal_mosul_budget_v1'; // Preserved so v3.1 keeps all user data seamlessly!
+    const STORAGE_KEY = 'qal_mosul_budget_v1'; // Preserved so v4.0 keeps all user data seamlessly!
     function todayISO(offset = 0) { const d = new Date(); d.setDate(d.getDate() + offset); return d.toISOString().slice(0, 10); }
 
     const DEFAULT_STATE = {
@@ -1538,14 +1577,14 @@
       geminiApiKey: '',
       lastBackupAt: null,
       categories: [
-        { id: 'food',        type: 'expense', name: 'أكل وشرب',      icon: '🍔', colorId: 'orange',  limitIQD: 350000, keywords: ['اكل', 'أكل', 'شرب', 'شغب', 'شعب', 'شغاب', 'شاورما', 'فلافل', 'صمون', 'خبز', 'جبن', 'مسواك', 'مسواق', 'مخضر', 'مخضغ', 'لحم', 'قصاب', 'دجاج', 'كبة', 'كبه', 'قوزي', 'غدا', 'غداء', 'عشا', 'عشاء', 'ريوك', 'فطور', 'مطعم', 'قهوة', 'قهوه', 'شاي', 'جاي', 'عصير', 'مي', 'ماي', 'سوبرماركت', 'بقال', 'بقّال', 'فواكه', 'خضروات', 'حلويات', 'كعك', 'لبن', 'حليب', 'بيض', 'بيبسي', 'ماء', 'طعام', 'مشروب', 'جبس', 'كاكو', 'بسكت', 'بسكويت', 'بركر', 'حمص', 'بطاطا', 'صلصة', 'زيت', 'جلي', 'اندومي'] },
-        { id: 'cleaning',    type: 'expense', name: 'منظفات',        icon: '🧴', colorId: 'cyan',    limitIQD: 120000, keywords: ['منظفات', 'منظف', 'تايت', 'تايد', 'تيت', 'زاهي', 'قاصر', 'كلور', 'ديتول', 'صابون', 'شامبو', 'معجون', 'فرشة', 'كلينكس', 'كلينس', 'ورق', 'محارم', 'غسيل', 'مسحوق', 'معطر', 'ممسحة', 'تنظيف', 'حفاضات', 'سحبة'] },
-        { id: 'electronics', type: 'expense', name: 'إلكترونيات',    icon: '📱', colorId: 'blue',    limitIQD: 250000, keywords: ['الكترونيات', 'إلكترونيات', 'شاحن', 'شاحنة', 'سماعة', 'سماعه', 'كابل', 'كيبل', 'موبايل', 'تلفون', 'جهاز', 'لابتوب', 'حاسبة', 'كمبيوتر', 'فلاش', 'ماوس', 'كيبورد', 'شاشة', 'راوتر', 'بطارية', 'باوربانك', 'كفر', 'لاصق', 'صيانة', 'سمارت', 'ساعة', 'تابلت', 'ايباد', 'ايفون', 'هاتف'] },
-        { id: 'bills',       type: 'expense', name: 'فواتير وثوابت', icon: '⚡', colorId: 'amber',   limitIQD: 220000, keywords: ['مولدة', 'مولده', 'امبيرات', 'أمبيرات', 'كهرباء', 'كهغباء', 'انترنت', 'نت', 'اشتراك', 'إيجار', 'ايجار', 'فاتورة', 'رصيد', 'غصيد', 'كارت', 'زين', 'اسيا', 'آسيا', 'كورك', 'قسط', 'أقساط', 'وطنية'] },
-        { id: 'transport',   type: 'expense', name: 'نقل ومواصلات',  icon: '🚗', colorId: 'emerald', limitIQD: 150000, keywords: ['كروة', 'كغوة', 'كغوه', 'كوة', 'كوه', 'كروه', 'تكسي', 'تاكسي', 'كريم', 'بلي', 'بنزين', 'بانزين', 'دهن', 'سيارة', 'سياغة', 'توصيل', 'فيتر', 'بنشر', 'غسل سيارة', 'كراج', 'نقل'] },
-        { id: 'health',      type: 'expense', name: 'صحة وعلاج',     icon: '💊', colorId: 'rose',    limitIQD: 150000, keywords: ['صيدلية', 'علاج', 'دوا', 'دواء', 'دكتور', 'طبيب', 'عيادة', 'تحليل', 'اشعة', 'مستشفى', 'اسنان', 'أسنان', 'فيتامين', 'حبوب'] },
-        { id: 'shopping',    type: 'expense', name: 'شخصي وملابس',   icon: '🛍️', colorId: 'pink',    limitIQD: 200000, keywords: ['ملابس', 'قميص', 'بنطلون', 'حذاء', 'تكرم', 'حلاق', 'حلاقة', 'عطر', 'سوق', 'هدية', 'هدايا', 'سفرة', 'طلعة', 'تيشيرت', 'جاكيت'] },
-        { id: 'other',       type: 'expense', name: 'متنوع',         icon: '📦', colorId: 'slate',   limitIQD: 100000, keywords: ['متنوع', 'اخرى', 'أخرى', 'غراض', 'أغراض'] },
+        { id: 'food',        type: 'expense', name: 'أكل وشرب',      icon: 'utensils', colorId: 'orange',  limitIQD: 350000, keywords: ['اكل', 'أكل', 'شرب', 'شغب', 'شعب', 'شغاب', 'شاورما', 'فلافل', 'صمون', 'خبز', 'جبن', 'مسواك', 'مسواق', 'مخضر', 'مخضغ', 'لحم', 'قصاب', 'دجاج', 'كبة', 'كبه', 'قوزي', 'غدا', 'غداء', 'عشا', 'عشاء', 'ريوك', 'فطور', 'مطعم', 'قهوة', 'قهوه', 'شاي', 'جاي', 'عصير', 'مي', 'ماي', 'سوبرماركت', 'بقال', 'بقّال', 'فواكه', 'خضروات', 'حلويات', 'كعك', 'لبن', 'حليب', 'بيض', 'بيبسي', 'ماء', 'طعام', 'مشروب', 'جبس', 'كاكو', 'بسكت', 'بسكويت', 'بركر', 'حمص', 'بطاطا', 'صلصة', 'زيت', 'جلي', 'اندومي'] },
+        { id: 'cleaning',    type: 'expense', name: 'منظفات',        icon: 'spray',    colorId: 'cyan',    limitIQD: 120000, keywords: ['منظفات', 'منظف', 'تايت', 'تايد', 'تيت', 'زاهي', 'قاصر', 'كلور', 'ديتول', 'صابون', 'شامبو', 'معجون', 'فرشة', 'كلينكس', 'كلينس', 'ورق', 'محارم', 'غسيل', 'مسحوق', 'معطر', 'ممسحة', 'تنظيف', 'حفاضات', 'سحبة'] },
+        { id: 'electronics', type: 'expense', name: 'إلكترونيات',    icon: 'cpu',      colorId: 'blue',    limitIQD: 250000, keywords: ['الكترونيات', 'إلكترونيات', 'شاحن', 'شاحنة', 'سماعة', 'سماعه', 'كابل', 'كيبل', 'موبايل', 'تلفون', 'جهاز', 'لابتوب', 'حاسبة', 'كمبيوتر', 'فلاش', 'ماوس', 'كيبورد', 'شاشة', 'راوتر', 'بطارية', 'باوربانك', 'كفر', 'لاصق', 'صيانة', 'سمارت', 'ساعة', 'تابلت', 'ايباد', 'ايفون', 'هاتف'] },
+        { id: 'bills',       type: 'expense', name: 'فواتير وثوابت', icon: 'bolt',     colorId: 'amber',   limitIQD: 220000, keywords: ['مولدة', 'مولده', 'امبيرات', 'أمبيرات', 'كهرباء', 'كهغباء', 'انترنت', 'نت', 'اشتراك', 'إيجار', 'ايجار', 'فاتورة', 'رصيد', 'غصيد', 'كارت', 'زين', 'اسيا', 'آسيا', 'كورك', 'قسط', 'أقساط', 'وطنية'] },
+        { id: 'transport',   type: 'expense', name: 'نقل ومواصلات',  icon: 'car',      colorId: 'emerald', limitIQD: 150000, keywords: ['كروة', 'كغوة', 'كغوه', 'كوة', 'كوه', 'كروه', 'تكسي', 'تاكسي', 'كريم', 'بلي', 'بنزين', 'بانزين', 'دهن', 'سيارة', 'سياغة', 'توصيل', 'فيتر', 'بنشر', 'غسل سيارة', 'كراج', 'نقل'] },
+        { id: 'health',      type: 'expense', name: 'صحة وعلاج',     icon: 'pill',     colorId: 'rose',    limitIQD: 150000, keywords: ['صيدلية', 'علاج', 'دوا', 'دواء', 'دكتور', 'طبيب', 'عيادة', 'تحليل', 'اشعة', 'مستشفى', 'اسنان', 'أسنان', 'فيتامين', 'حبوب'] },
+        { id: 'shopping',    type: 'expense', name: 'شخصي وملابس',   icon: 'bag',      colorId: 'pink',    limitIQD: 200000, keywords: ['ملابس', 'قميص', 'بنطلون', 'حذاء', 'تكرم', 'حلاق', 'حلاقة', 'عطر', 'سوق', 'هدية', 'هدايا', 'سفرة', 'طلعة', 'تيشيرت', 'جاكيت'] },
+        { id: 'other',       type: 'expense', name: 'متنوع',         icon: 'box',      colorId: 'slate',   limitIQD: 100000, keywords: ['متنوع', 'اخرى', 'أخرى', 'غراض', 'أغراض'] },
         ...DEFAULT_INCOME_CATEGORIES
       ],
       recurring: [
@@ -1560,18 +1599,31 @@
       learnedKeywords: {}
     };
 
+    function resolveVectorIconKey(rawIcon, catId = '') {
+      if (rawIcon && VECTOR_ICONS[rawIcon]) return rawIcon;
+      if (rawIcon && LEGACY_TO_VECTOR[rawIcon]) return LEGACY_TO_VECTOR[rawIcon];
+      if (catId && LEGACY_TO_VECTOR[catId]) return LEGACY_TO_VECTOR[catId];
+      if (catId === 'inc_salary') return 'briefcase';
+      if (catId === 'inc_freelance') return 'laptop';
+      if (catId === 'inc_sales') return 'store';
+      if (catId === 'inc_bonus') return 'gift';
+      if (catId === 'inc_refund') return 'bank';
+      if (catId && catId.startsWith('inc_')) return 'coins';
+      return 'box';
+    }
+
     let state = loadState();
     let activeTab = 'home';
-    let homeTypeFilter = 'all'; // all | expense | income
+    let homeTypeFilter = 'all';
     let homeCatFilter = 'all';
-    let activeCatTab = 'expense'; // expense | income
+    let activeCatTab = 'expense';
     let debtFilter = 'all';
     let manualType = 'expense';
     let manualSelectedCat = 'food';
     let manualCurrency = 'IQD';
     let manualCalcExpr = '';
     let manualUserPickedCat = false;
-    let bubbleModeType = 'expense'; // expense | income
+    let bubbleModeType = 'expense';
     let debtSelectedDir = 'to_me';
     let lastUndoAction = null;
     let parsedVoiceDrafts = [];
@@ -1585,10 +1637,11 @@
     let pinMode = 'unlock';
     let pinBuffer = '';
     let selectedVoiceEngineTemp = state.voiceEngine || 'builtin';
+    let prevHeroRemaining = null;
 
-    // Category & Android Icon Studio State
+    // Category & Vector Icon Studio State
     let studioCatType = 'expense';
-    let studioIcon = '🎯';
+    let studioIcon = 'star';
     let studioColorId = 'sky';
     let studioIconGroup = 'money';
 
@@ -1607,32 +1660,23 @@
         if (!raw) return structuredClone(DEFAULT_STATE);
         const st = { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
 
-        // Upgrade legacy categories from v1/v2/v3 cleanly (add type, migrate SVG key -> Android color icon + gradient)
-        st.categories = (st.categories || []).map(c => {
-          const leg = LEGACY_ICON_TO_ANDROID[c.icon];
-          return {
-            ...c,
-            type: c.type || (c.id && c.id.startsWith('inc_') ? 'income' : 'expense'),
-            icon: leg ? leg.emoji : (c.icon || '📦'),
-            colorId: c.colorId || (leg ? leg.colorId : 'sky')
-          };
-        });
+        // Seamless upgrade from v1/v2/v3/v3.2 emojis -> crisp Duotone Vector Icons!
+        st.categories = (st.categories || []).map(c => ({
+          ...c,
+          type: c.type || (c.id && c.id.startsWith('inc_') ? 'income' : 'expense'),
+          icon: resolveVectorIconKey(c.icon, c.id),
+          colorId: c.colorId || 'sky'
+        }));
 
-        // Ensure Income Categories exist after upgrading from v2/v3!
-        const hasIncomeCat = st.categories.some(c => c.type === 'income');
-        if (!hasIncomeCat) {
+        if (!st.categories.some(c => c.type === 'income')) {
           st.categories = [...st.categories, ...structuredClone(DEFAULT_INCOME_CATEGORIES)];
         }
-
-        // Normalize legacy income transactions that used categoryId='income' -> 'inc_salary'
         st.transactions = (st.transactions || []).map(tx => {
           if (tx.type === 'income' && (!tx.categoryId || tx.categoryId === 'income')) {
             return { ...tx, categoryId: 'inc_salary' };
           }
           return tx;
         });
-
-        // Migrate legacy recurring items to have type
         st.recurring = (st.recurring || []).map(r => ({ ...r, type: r.type || 'expense' }));
         if (!st.learnedKeywords || typeof st.learnedKeywords !== 'object') st.learnedKeywords = {};
 
@@ -1642,7 +1686,52 @@
     function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
     function haptic(ms = 16) { try { window.QalAndroid && window.QalAndroid.haptic && window.QalAndroid.haptic(ms); } catch {} }
 
-    // ==================== CENTER MORPHING ORB GESTURE ====================
+    // ==================== FLAGSHIP MOTION HELPERS (COUNT-UP + CELEBRATION BURST) ====================
+    function triggerSaveBurst(isIncome = false) {
+      const layer = document.getElementById('fxBurstLayer');
+      if (!layer) return;
+      const colors = isIncome
+        ? ['#10b981', '#34d399', '#fbbf24', '#38bdf8', '#ffffff']
+        : ['#38bdf8', '#0ea5e9', '#10b981', '#fbbf24', '#fb7185'];
+      const cx = window.innerWidth / 2, cy = window.innerHeight * 0.42;
+      for (let i = 0; i < 20; i++) {
+        const p = document.createElement('span');
+        p.className = 'fx-particle';
+        const angle = (Math.PI * 2 * i) / 20 + (Math.random() - 0.5) * 0.4;
+        const dist = 65 + Math.random() * 110;
+        p.style.left = cx + 'px';
+        p.style.top = cy + 'px';
+        p.style.background = colors[i % colors.length];
+        p.style.setProperty('--tx', Math.round(Math.cos(angle) * dist) + 'px');
+        p.style.setProperty('--ty', Math.round(Math.sin(angle) * dist - 25) + 'px');
+        p.style.setProperty('--rot', Math.round((Math.random() - 0.5) * 420) + 'deg');
+        layer.appendChild(p);
+        setTimeout(() => p.remove(), 900);
+      }
+    }
+
+    function animateHeroAmount(el, fromVal, toVal, currency) {
+      if (!el) return;
+      if (typeof requestAnimationFrame !== 'function' || fromVal === null || Math.abs(toVal - fromVal) < 1) {
+        el.textContent = formatMoney(toVal, currency);
+        return;
+      }
+      el.classList.remove('num-pop');
+      void el.offsetWidth;
+      el.classList.add('num-pop');
+      const start = performance.now(), dur = 480;
+      const step = (now) => {
+        const p = Math.min(1, (now - start) / dur);
+        const eased = 1 - Math.pow(1 - p, 3);
+        const cur = fromVal + (toVal - fromVal) * eased;
+        el.textContent = formatMoney(cur, currency);
+        if (p < 1) requestAnimationFrame(step);
+        else el.textContent = formatMoney(toVal, currency);
+      };
+      requestAnimationFrame(step);
+    }
+
+    // ==================== CENTER MORPHING ORB GESTURE (DIRECT CALCULATOR IN + MODE!) ====================
     (function setupMorphingOrb() {
       const orb = document.getElementById('centerActionOrb');
       const startPress = (e) => {
@@ -1655,8 +1744,8 @@
           orb.classList.remove('pressing');
           haptic(32);
           if (orbMode === 'voice') openVoiceSheet(true);
-          else openQuickBubblePop();
-        }, 260);
+          else openManualSheet('expense');
+        }, 250);
       };
       const endPress = () => {
         clearTimeout(orbPressTimer);
@@ -1684,12 +1773,12 @@
 
       if (orbMode === 'quick') {
         orb.classList.add('mode-quick');
-        iconEl.innerHTML = `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`;
-        hintEl.textContent = 'مطوّل: اكتب';
+        iconEl.innerHTML = `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.9" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`;
+        hintEl.textContent = 'مطوّل: حاسبة';
         hintEl.style.color = '#34d399';
       } else {
         orb.classList.remove('mode-quick');
-        iconEl.innerHTML = `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>`;
+        iconEl.innerHTML = `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>`;
         hintEl.textContent = 'مطوّل: احجي';
         hintEl.style.color = 'var(--text-muted)';
       }
@@ -1854,7 +1943,9 @@
           addedTxIds.push(id);
         }
       }
-      haptic(28); saveState(); renderAll(); closeQuickBubblePop();
+      haptic(28);
+      triggerSaveBurst(!addedDebtIds.length && bubbleDrafts[0]?.type === 'income');
+      saveState(); renderAll(); closeQuickBubblePop();
       showToast(addedDebtIds.length ? 'انحفظ الدين ✓' : `انحفظت بقسم «${getCategory(bubbleDrafts[0].categoryId).name}» ✓`, true, () => {
         state.transactions = state.transactions.filter(t => !addedTxIds.includes(t.id));
         state.debts = state.debts.filter(d => !addedDebtIds.includes(d.id));
@@ -2533,6 +2624,7 @@ ${catsList}
       }
 
       haptic(34);
+      triggerSaveBurst(false);
       saveState();
       renderAll();
       closeSheet('receiptSheet');
@@ -2739,8 +2831,9 @@ ${incCatsList}
         }
       }
       haptic(30); saveState(); renderAll(); closeVoiceStudio();
+      triggerSaveBurst(parsedVoiceDrafts[0]?.type === 'income');
       const msg = addedDebtIds.length ? 'تم تسجيل الدين ✓'
-        : addedTxIds.length > 1 ? `تم تسجيل ${toDisplayDigits(addedTxIds.length)} حركات وتصنيفها ✓`
+        : addedTxIds.length > 1 ? `تم تسجيل ${toDisplayDigits(addedTxIds.length)} حركات ✓`
         : `انحفظت بقسم «${getCategory(parsedVoiceDrafts[0].categoryId).name}» ✓`;
       showToast(msg, true, () => {
         state.transactions = state.transactions.filter(t => !addedTxIds.includes(t.id));
@@ -2767,18 +2860,18 @@ ${incCatsList}
       if (selectedVoiceEngineTemp === 'gemini' && key.length < 10) { showToast('الصق مفتاح Gemini API أولاً', false); return; }
       state.voiceEngine = selectedVoiceEngineTemp; state.geminiApiKey = key;
       saveState(); updateVoiceModeLabels(); renderSettingsTab(); closeSheet('aiVoiceSheet');
-      showToast(key.length >= 10 ? 'تم تفعيل Gemini AI للصوت والفواتير ✨' : 'تم حفظ إعدادات الصوت ✓', false);
+      showToast(key.length >= 10 ? 'تم تفعيل Gemini AI ✓' : 'تم الحفظ ✓', false);
     }
     function updateVoiceModeLabels() {
       const isGemini = state.voiceEngine === 'gemini' && (state.geminiApiKey || '').trim().length > 10;
-      document.getElementById('aiBadgeStatus').textContent = isGemini ? '✨ Gemini AI مفعّل (صوت + فواتير)' : 'لمسة للتبديل • مطوّل للتسجيل';
+      document.getElementById('aiBadgeStatus').textContent = isGemini ? 'Gemini AI مفعّل' : APP_VERSION;
       document.getElementById('aiBadgeStatus').style.color = isGemini ? '#34d399' : 'var(--text-muted)';
-      document.getElementById('voiceModeBadge').textContent = isGemini ? '✨ Gemini AI — يفهم صوتك المصلاوي المباشر' : 'المحرك المدمج المطور';
+      document.getElementById('voiceModeBadge').textContent = isGemini ? 'Gemini AI — صوتي مباشر' : 'المحرك الفوري المطور';
       const sub = document.getElementById('settingsAiVoiceSub');
-      if (sub) sub.textContent = isGemini ? 'المُفعّل: ✨ Gemini 2.5 Flash (صوت + فواتير)' : 'المُفعّل: المحرك المدمج (أضف مفتاح Gemini للفواتير)';
+      if (sub) sub.textContent = isGemini ? 'Gemini 2.5 Flash مفعّل' : 'المحرك المدمج (أضف مفتاح Gemini للفواتير)';
     }
 
-    // ==================== RENDER ENGINE (NATIVE ANDROID COLOR ICONS + INCOME/EXPENSES) ====================
+    // ==================== RENDER ENGINE (64 DUOTONE VECTOR ICONS + BIG CAIRO NUMBERS) ====================
     function getPalette(colorId) {
       return COLOR_PALETTES.find(p => p.id === colorId) || COLOR_PALETTES[1];
     }
@@ -2795,20 +2888,25 @@ ${incCatsList}
       return state.categories.find(c => c.id === 'other') || state.categories[0];
     }
 
-    function renderIconBadge(catOrIcon, size = 40, customColorId = null) {
-      let emoji = '📦', colorId = customColorId || 'sky';
+    function renderVectorSvg(iconKey, px = 24) {
+      const key = resolveVectorIconKey(iconKey);
+      const inner = VECTOR_ICONS[key] || VECTOR_ICONS.box;
+      return `<svg width="${px}" height="${px}" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="position:relative;z-index:2;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.22));">${inner}</svg>`;
+    }
+
+    function renderIconBadge(catOrIcon, size = 46, customColorId = null) {
+      let iconKey = 'box', colorId = customColorId || 'sky';
       if (catOrIcon && typeof catOrIcon === 'object') {
-        const leg = LEGACY_ICON_TO_ANDROID[catOrIcon.icon];
-        emoji = leg ? leg.emoji : (catOrIcon.icon || '📦');
-        colorId = customColorId || catOrIcon.colorId || (leg ? leg.colorId : 'sky');
+        iconKey = resolveVectorIconKey(catOrIcon.icon, catOrIcon.id);
+        colorId = customColorId || catOrIcon.colorId || 'sky';
       } else if (typeof catOrIcon === 'string') {
-        const leg = LEGACY_ICON_TO_ANDROID[catOrIcon];
-        if (leg) { emoji = leg.emoji; colorId = customColorId || leg.colorId; }
-        else { emoji = catOrIcon || '📦'; colorId = customColorId || 'sky'; }
+        iconKey = resolveVectorIconKey(catOrIcon);
+        colorId = customColorId || 'sky';
       }
       const pal = getPalette(colorId);
-      const fontSize = Math.round(size * 0.56);
-      return `<div style="width:${size}px;height:${size}px;border-radius:${Math.round(size * 0.32)}px;background:${pal.bg};display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 8px 18px rgba(0,0,0,0.24);font-size:${fontSize}px;line-height:1;user-select:none;">${escapeHtml(emoji)}</div>`;
+      const svgSize = Math.round(size * 0.56);
+      const radius = Math.round(size * 0.33);
+      return `<div class="vec-badge" style="width:${size}px;height:${size}px;border-radius:${radius}px;background:${pal.bg};">${renderVectorSvg(iconKey, svgSize)}</div>`;
     }
 
     function renderAll() {
@@ -2822,7 +2920,7 @@ ${incCatsList}
       document.getElementById('settingsUserName').textContent = state.userName;
       document.getElementById('settingsAvatar').textContent = (state.userName || 'ج').charAt(0);
       document.getElementById('pinUserName').textContent = state.userName;
-      document.getElementById('currencyToggleBtn').textContent = state.displayCurrency === 'IQD' ? 'د.ع ⇄ $' : '$ ⇄ د.ع';
+      document.getElementById('currencyToggleBtn').textContent = state.displayCurrency === 'IQD' ? 'د.ع' : '$';
       document.getElementById('appFooterCredits').textContent = `تطبيق «${APP_NAME}» ${APP_VERSION} — ${APP_AUTHOR}`;
       document.getElementById('switchTheme').classList.toggle('on', state.theme === 'dark');
       document.getElementById('switchLatinDigits').classList.toggle('on', state.latinDigits);
@@ -2856,8 +2954,10 @@ ${incCatsList}
     function renderHome() {
       const f = computeFinancials(), cur = state.displayCurrency, altCur = cur === 'IQD' ? 'USD' : 'IQD';
       document.getElementById('heroMonthBadge').textContent = `باقي ${toDisplayDigits(f.daysLeft)} يوم`;
-      document.getElementById('heroRemainingMain').textContent = formatMoney(fromIQD(f.remainingIQD, cur), cur);
-      document.getElementById('heroRemainingAlt').textContent = `يعادل تقريباً ${formatMoney(fromIQD(f.remainingIQD, altCur), altCur)}`;
+      const curRemDisplay = fromIQD(f.remainingIQD, cur);
+      animateHeroAmount(document.getElementById('heroRemainingMain'), prevHeroRemaining, curRemDisplay, cur);
+      prevHeroRemaining = curRemDisplay;
+      document.getElementById('heroRemainingAlt').textContent = `≈ ${formatMoney(fromIQD(f.remainingIQD, altCur), altCur)}`;
 
       const remPct = f.totalIncomeIQD > 0 ? Math.max(0, Math.min(100, Math.round((f.remainingIQD / f.totalIncomeIQD) * 100))) : 0;
       const circ = 2 * Math.PI * 27;
@@ -2880,7 +2980,7 @@ ${incCatsList}
         const hPct = Math.max(12, Math.round((day.sum / maxDay) * 100)), isToday = idx === 6;
         return `<button onclick="haptic(12); selectWeekDay('${day.label}', ${Math.round(day.sum)})" class="flex flex-col items-center justify-end h-full gap-1.5 bg-transparent border-0 cursor-pointer p-0">
           <div class="w-full rounded-t-xl week-bar-col ${isToday ? 'bg-amber-300' : 'bg-white/20'}" style="--b:${idx};height:${hPct}%;${isToday ? 'box-shadow:0 0 14px rgba(252,211,77,0.45);' : ''}"></div>
-          <span class="text-[11px] font-bold ${isToday ? 'text-amber-200' : 'text-white/80'}">${day.label}</span>
+          <span class="text-xs font-extrabold ${isToday ? 'text-amber-200' : 'text-white/80'}">${day.label}</span>
         </button>`;
       }).join('');
 
@@ -2896,28 +2996,27 @@ ${incCatsList}
       document.getElementById('topCatsDonut').innerHTML = arcs;
       document.getElementById('heroTopCatsList').innerHTML = sortedCats.length ? sortedCats.map(([cid, val], idx) => {
         const cat = getCategory(cid), pct = f.totalSpentIQD > 0 ? Math.round((val / f.totalSpentIQD) * 100) : 0;
-        return `<div class="flex items-center justify-between gap-2 text-xs font-bold"><div class="flex items-center gap-1.5 min-w-0"><span style="width:9px;height:9px;border-radius:50%;background:${donutColors[idx]};flex-shrink:0;"></span><span class="truncate">${cat.name}</span></div><span class="tabular-nums shrink-0">${toDisplayDigits(pct)}%</span></div>`;
-      }).join('') : `<p class="text-xs text-white/80">سجّل أول حركة بالمايك أو الفاتورة!</p>`;
+        return `<div class="flex items-center justify-between gap-2 text-sm font-black"><div class="flex items-center gap-1.5 min-w-0"><span style="width:10px;height:10px;border-radius:50%;background:${donutColors[idx]};flex-shrink:0;"></span><span class="truncate">${cat.name}</span></div><span class="tabular-nums shrink-0">${toDisplayDigits(pct)}%</span></div>`;
+      }).join('') : `<p class="text-xs text-white/80 font-bold">لا توجد مصاريف بعد</p>`;
 
-      // Update Home Type Filter buttons (All | Expense | Income)
       ['all', 'expense', 'income'].forEach(k => {
         const btn = document.getElementById('homeTypeBtn-' + k);
         if (!btn) return;
         if (k === homeTypeFilter) {
           const activeBg = k === 'income' ? 'bg-emerald-500' : k === 'expense' ? 'bg-rose-500' : 'bg-sky-500';
-          btn.className = `px-2.5 py-1 rounded-lg text-[11px] font-extrabold border-0 cursor-pointer ${activeBg} text-white`;
+          btn.className = `px-3 py-1 rounded-lg text-xs font-black border-0 cursor-pointer ${activeBg} text-white`;
           btn.style.color = '';
         } else {
-          btn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold border-0 cursor-pointer bg-transparent';
+          btn.className = 'px-3 py-1 rounded-lg text-xs font-black border-0 cursor-pointer bg-transparent';
           btn.style.color = 'var(--text-muted)';
         }
       });
 
       const visibleCats = state.categories.filter(c => homeTypeFilter === 'all' || (c.type || 'expense') === homeTypeFilter);
-      const filterItems = [{ id: 'all', name: 'الكل', icon: '' }, ...visibleCats];
+      const filterItems = [{ id: 'all', name: 'الكل' }, ...visibleCats];
       document.getElementById('homeCatFilterStrip').innerHTML = filterItems.map(c => {
         const active = homeCatFilter === c.id;
-        return `<button onclick="haptic(10); setHomeCatFilter('${c.id}')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap border cursor-pointer" style="${active ? 'background:#0ea5e9;color:#fff;border-color:#0ea5e9;' : 'background:var(--bg-surface);border-color:var(--border-soft);color:var(--text-muted);'}">${c.icon ? c.icon + ' ' : ''}${c.name}</button>`;
+        return `<button onclick="haptic(10); setHomeCatFilter('${c.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-black whitespace-nowrap border cursor-pointer" style="${active ? 'background:#0ea5e9;color:#fff;border-color:#0ea5e9;' : 'background:var(--bg-surface);border-color:var(--border-soft);color:var(--text-muted);'}">${escapeHtml(c.name)}</button>`;
       }).join('');
 
       const list = state.transactions.filter(t => {
@@ -2928,31 +3027,28 @@ ${incCatsList}
 
       const txContainer = document.getElementById('transactionsList');
       if (!list.length) {
-        const emptyHint = homeTypeFilter === 'income'
-          ? 'اضغط زر «+ إضافة راتب / إيراد» بالأعلى أو كول بالمايك «نزل راتبي مليون ونص» 💼'
-          : 'اضغط مطوّل على الدائرة بالوسط للصوت، أو المسها لمسة للتبديل إلى (+) والكتابة السريعة، أو اضغط «فاتورة» 🧾';
-        txContainer.innerHTML = `<div class="surface-card p-6 text-center"><p class="text-sm font-black mb-1">ماكو حركات هنا بعد</p><p class="text-xs leading-relaxed" style="color:var(--text-muted);">${emptyHint}</p></div>`;
+        txContainer.innerHTML = `<div class="surface-card p-6 text-center"><p class="text-base font-black mb-1">لا توجد حركات</p><button onclick="openManualSheet(homeTypeFilter === 'income' ? 'income' : 'expense')" class="mt-2 px-5 py-2.5 rounded-2xl bg-sky-500 text-white text-sm font-black border-0 cursor-pointer">+ إضافة حركة</button></div>`;
         return;
       }
 
       txContainer.innerHTML = list.map((tx, idx) => {
         const cat = getCategory(tx.categoryId), isInc = tx.type === 'income';
-        const badge = tx.source === 'voice' ? `<span class="px-1.5 py-0.5 rounded-md bg-sky-500/15 text-sky-400 text-[10px] font-extrabold">صوتي</span>`
-          : tx.source === 'receipt' ? `<span class="px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-400 text-[10px] font-extrabold">فاتورة</span>` : '';
+        const badge = tx.source === 'voice' ? `<span class="px-1.5 py-0.5 rounded-md bg-sky-500/15 text-sky-400 text-[10px] font-black">صوتي</span>`
+          : tx.source === 'receipt' ? `<span class="px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-400 text-[10px] font-black">فاتورة</span>` : '';
         return `<div class="tx-swipe-wrap stagger-item" style="--i:${Math.min(idx, 8)};" data-id="${tx.id}">
           <div class="tx-swipe-actions">
-            <button onclick="openEditTransaction('${tx.id}')" class="text-white text-xs font-black bg-transparent border-0 cursor-pointer px-2">✎ تعديل</button>
-            <button onclick="deleteTransaction('${tx.id}', this)" class="text-white text-xs font-black bg-transparent border-0 cursor-pointer px-2">حذف 🗑</button>
+            <button onclick="openEditTransaction('${tx.id}')" class="text-white text-xs font-black bg-transparent border-0 cursor-pointer px-2">تعديل</button>
+            <button onclick="deleteTransaction('${tx.id}', this)" class="text-white text-xs font-black bg-transparent border-0 cursor-pointer px-2">حذف</button>
           </div>
           <div class="tx-card-inner" data-tx-id="${tx.id}">
-            ${renderIconBadge(cat, 42)}
+            ${renderIconBadge(cat, 48)}
             <div class="flex-1 min-w-0">
-              <div class="flex items-center gap-1.5"><span class="text-sm font-extrabold truncate">${escapeHtml(tx.desc)}</span>${badge}</div>
-              <div class="text-xs flex items-center gap-1.5 mt-0.5" style="color:var(--text-muted);"><span>${cat.name}</span><span>•</span><span class="tabular-nums">${toDisplayDigits(tx.date)}</span></div>
+              <div class="flex items-center gap-1.5"><span class="text-base font-black truncate">${escapeHtml(tx.desc)}</span>${badge}</div>
+              <div class="text-xs font-bold flex items-center gap-1.5 mt-0.5" style="color:var(--text-muted);"><span>${cat.name}</span><span>•</span><span class="tabular-nums">${toDisplayDigits(tx.date)}</span></div>
             </div>
             <div class="text-left shrink-0">
-              <div class="text-sm font-black tabular-nums ${isInc ? 'text-emerald-400' : 'text-rose-400'}">${isInc ? '+' : '-'}${formatMoney(tx.amount, tx.currency)}</div>
-              ${tx.currency !== state.displayCurrency ? `<div class="text-[11px] tabular-nums" style="color:var(--text-faint);">≈ ${formatMoney(fromIQD(toIQD(tx.amount, tx.currency), state.displayCurrency), state.displayCurrency)}</div>` : ''}
+              <div class="text-base font-black tabular-nums ${isInc ? 'text-emerald-400' : 'text-rose-400'}">${isInc ? '+' : '-'}${formatMoney(tx.amount, tx.currency)}</div>
+              ${tx.currency !== state.displayCurrency ? `<div class="text-xs font-bold tabular-nums" style="color:var(--text-faint);">≈ ${formatMoney(fromIQD(toIQD(tx.amount, tx.currency), state.displayCurrency), state.displayCurrency)}</div>` : ''}
             </div>
           </div>
         </div>`;
@@ -2960,7 +3056,7 @@ ${incCatsList}
       attachSwipeHandlers();
     }
 
-    function selectWeekDay(label, sumIQD) { document.getElementById('weeklyHoverInfo').textContent = `يوم ${label}: صرفت ${formatMoney(fromIQD(sumIQD, state.displayCurrency), state.displayCurrency)}`; }
+    function selectWeekDay(label, sumIQD) { document.getElementById('weeklyHoverInfo').textContent = `${label}: ${formatMoney(fromIQD(sumIQD, state.displayCurrency), state.displayCurrency)}`; }
 
     const heroCarouselEl = document.getElementById('heroCarousel');
     heroCarouselEl.addEventListener('scroll', () => {
@@ -3003,17 +3099,17 @@ ${incCatsList}
       const expBtn = document.getElementById('catTabBtn-expense');
       const incBtn = document.getElementById('catTabBtn-income');
       if (activeCatTab === 'income') {
-        incBtn.className = 'py-2.5 rounded-xl text-xs font-black border-0 cursor-pointer bg-emerald-500 text-white'; incBtn.style.color = '';
-        expBtn.className = 'py-2.5 rounded-xl text-xs font-black border-0 cursor-pointer bg-transparent'; expBtn.style.color = 'var(--text-muted)';
+        incBtn.className = 'py-2.5 rounded-xl text-sm font-black border-0 cursor-pointer bg-emerald-500 text-white'; incBtn.style.color = '';
+        expBtn.className = 'py-2.5 rounded-xl text-sm font-black border-0 cursor-pointer bg-transparent'; expBtn.style.color = 'var(--text-muted)';
       } else {
-        expBtn.className = 'py-2.5 rounded-xl text-xs font-black border-0 cursor-pointer bg-rose-500 text-white'; expBtn.style.color = '';
-        incBtn.className = 'py-2.5 rounded-xl text-xs font-black border-0 cursor-pointer bg-transparent'; incBtn.style.color = 'var(--text-muted)';
+        expBtn.className = 'py-2.5 rounded-xl text-sm font-black border-0 cursor-pointer bg-rose-500 text-white'; expBtn.style.color = '';
+        incBtn.className = 'py-2.5 rounded-xl text-sm font-black border-0 cursor-pointer bg-transparent'; incBtn.style.color = 'var(--text-muted)';
       }
 
-      document.getElementById('recurringHeaderIcon').innerHTML = renderIconBadge({ icon: '⚡', colorId: 'amber' }, 36);
+      document.getElementById('recurringHeaderIcon').innerHTML = renderIconBadge({ icon: 'bolt', colorId: 'amber' }, 38);
       document.getElementById('recurringChipsList').innerHTML = state.recurring.map(r => {
         const isInc = r.type === 'income';
-        return `<button onclick="haptic(15); applyRecurring('${r.id}')" class="px-3 py-2 rounded-xl text-xs font-extrabold border cursor-pointer flex items-center gap-1.5" style="background:${isInc ? 'rgba(16,185,129,0.14)' : 'var(--bg-surface-2)'};border-color:${isInc ? 'rgba(16,185,129,0.35)' : 'var(--border-soft)'};color:var(--text-main);">
+        return `<button onclick="haptic(15); applyRecurring('${r.id}')" class="px-3 py-2 rounded-xl text-xs font-black border cursor-pointer flex items-center gap-1.5" style="background:${isInc ? 'rgba(16,185,129,0.14)' : 'var(--bg-surface-2)'};border-color:${isInc ? 'rgba(16,185,129,0.35)' : 'var(--border-soft)'};color:var(--text-main);">
           <span class="${isInc ? 'text-emerald-400' : 'text-rose-400'}">${isInc ? '+' : '-'}</span><span>${escapeHtml(r.name)}</span>
           <span class="tabular-nums ${isInc ? 'text-emerald-400' : 'text-sky-400'}">(${formatCompactIQD(toIQD(r.amount, r.currency))})</span>
         </button>`;
@@ -3026,12 +3122,14 @@ ${incCatsList}
           const earnedIQD = f.byIncomeCat[cat.id] || 0;
           return `<div class="cat-card stagger-item" style="--i:${idx};" onclick="haptic(12); jumpToCategory('${cat.id}', 'income')">
             <div class="flex items-center justify-between mb-3">
-              ${renderIconBadge(cat, 42)}
-              <button onclick="event.stopPropagation(); openCategoryStudio('${cat.id}')" class="w-7 h-7 rounded-xl border-0 cursor-pointer flex items-center justify-center text-xs" style="background:var(--bg-surface-2);color:var(--text-muted);" title="تعديل الأيقونة واللون">✎</button>
+              ${renderIconBadge(cat, 52)}
+              <button onclick="event.stopPropagation(); openCategoryStudio('${cat.id}')" class="w-8 h-8 rounded-xl border-0 cursor-pointer flex items-center justify-center" style="background:var(--bg-surface-2);color:var(--text-muted);" title="تعديل">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              </button>
             </div>
-            <div class="text-sm font-black mb-0.5 truncate">${escapeHtml(cat.name)}</div>
-            <div class="text-xs font-black tabular-nums mb-2.5 text-emerald-400">+${formatMoney(fromIQD(earnedIQD, cur), cur)}</div>
-            <button onclick="event.stopPropagation(); openManualSheet('income', '${cat.id}')" class="w-full py-1.5 rounded-xl bg-emerald-500/15 text-emerald-400 text-[11px] font-black border-0 cursor-pointer">+ إضافة هنا</button>
+            <div class="text-base font-black mb-0.5 truncate">${escapeHtml(cat.name)}</div>
+            <div class="text-base font-black tabular-nums mb-2.5 text-emerald-400">+${formatMoney(fromIQD(earnedIQD, cur), cur)}</div>
+            <button onclick="event.stopPropagation(); openManualSheet('income', '${cat.id}')" class="w-full py-2 rounded-xl bg-emerald-500/15 text-emerald-400 text-xs font-black border-0 cursor-pointer">+ إضافة</button>
           </div>`;
         }
         const spentIQD = f.byCat[cat.id] || 0, limitIQD = Number(cat.limitIQD) || 0;
@@ -3039,16 +3137,18 @@ ${incCatsList}
         const barColor = pct >= 90 ? '#f43f5e' : pct >= 70 ? '#f59e0b' : palColor;
         return `<div class="cat-card stagger-item" style="--i:${idx};" onclick="haptic(12); jumpToCategory('${cat.id}', 'expense')">
           <div class="flex items-center justify-between mb-3">
-            ${renderIconBadge(cat, 42)}
+            ${renderIconBadge(cat, 52)}
             <div class="flex items-center gap-1.5">
-              <span class="text-xs font-black tabular-nums" style="color:${barColor};">${limitIQD > 0 ? toDisplayDigits(pct) + '%' : 'مفتوح'}</span>
-              <button onclick="event.stopPropagation(); openCategoryStudio('${cat.id}')" class="w-7 h-7 rounded-xl border-0 cursor-pointer flex items-center justify-center text-xs" style="background:var(--bg-surface-2);color:var(--text-muted);" title="تعديل الأيقونة واللون">✎</button>
+              <span class="text-sm font-black tabular-nums" style="color:${barColor};">${limitIQD > 0 ? toDisplayDigits(pct) + '%' : ''}</span>
+              <button onclick="event.stopPropagation(); openCategoryStudio('${cat.id}')" class="w-8 h-8 rounded-xl border-0 cursor-pointer flex items-center justify-center" style="background:var(--bg-surface-2);color:var(--text-muted);" title="تعديل">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              </button>
             </div>
           </div>
-          <div class="text-sm font-black mb-0.5 truncate">${escapeHtml(cat.name)}</div>
-          <div class="text-xs font-bold tabular-nums mb-2.5" style="color:var(--text-muted);">${formatMoney(fromIQD(spentIQD, cur), cur)}</div>
+          <div class="text-base font-black mb-0.5 truncate">${escapeHtml(cat.name)}</div>
+          <div class="text-base font-black tabular-nums mb-2.5">${formatMoney(fromIQD(spentIQD, cur), cur)}</div>
           <div class="progress-track"><div class="progress-fill" style="width:${limitIQD > 0 ? Math.max(4, pct) : (spentIQD > 0 ? 35 : 0)}%;background:${barColor};"></div></div>
-          ${limitIQD > 0 ? `<div class="text-[11px] mt-1.5 tabular-nums" style="color:var(--text-faint);">السقف: ${formatCompactIQD(limitIQD)}</div>` : ''}
+          ${limitIQD > 0 ? `<div class="text-xs font-bold mt-1.5 tabular-nums" style="color:var(--text-faint);">السقف ${formatCompactIQD(limitIQD)}</div>` : ''}
         </div>`;
       }).join('');
     }
@@ -3067,23 +3167,23 @@ ${incCatsList}
       const filtered = state.debts.filter(d => debtFilter === 'all' || d.dir === debtFilter);
       const container = document.getElementById('debtsList');
       if (!filtered.length) {
-        container.innerHTML = `<div class="surface-card p-6 text-center"><p class="text-sm font-bold mb-1">ماكو ديون هنا 🎉</p><p class="text-xs" style="color:var(--text-muted);">اضغط مطوّل عالمايك وكول «ديّنت مصطفى نص ورقة»</p></div>`;
+        container.innerHTML = `<div class="surface-card p-6 text-center"><p class="text-base font-black">لا توجد ديون</p></div>`;
         return;
       }
       container.innerHTML = filtered.map((d, idx) => {
         const rem = Math.max(0, Number(d.amount) - Number(d.paid || 0)), pct = d.amount > 0 ? Math.min(100, Math.round(((d.paid || 0) / d.amount) * 100)) : 100, isDone = rem <= 0;
         return `<div class="surface-card p-4 stagger-item ${isDone ? 'opacity-65' : ''}" style="--i:${idx};">
           <div class="flex items-start justify-between gap-2 mb-2.5">
-            <div class="flex items-center gap-2.5">
-              <div class="w-10 h-10 rounded-2xl flex items-center justify-center font-black text-white text-sm shrink-0" style="background:${d.dir === 'to_me' ? 'linear-gradient(135deg,#059669,#10b981)' : 'linear-gradient(135deg,#e11d48,#f43f5e)'};">${escapeHtml(d.person.charAt(0))}</div>
-              <div><div class="flex items-center gap-2"><span class="text-sm font-black">${escapeHtml(d.person)}</span><span class="px-2 py-0.5 rounded-lg text-[11px] font-bold ${d.dir === 'to_me' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}">${d.dir === 'to_me' ? 'إلك يمّه' : 'عليك إله'}</span></div><div class="text-xs mt-0.5" style="color:var(--text-muted);">${escapeHtml(d.note || 'بدون ملاحظة')} ${d.dueDate ? '• ' + toDisplayDigits(d.dueDate) : ''}</div></div>
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl flex items-center justify-center font-black text-white text-base shrink-0" style="background:${d.dir === 'to_me' ? 'linear-gradient(135deg,#059669,#10b981)' : 'linear-gradient(135deg,#e11d48,#f43f5e)'};">${escapeHtml(d.person.charAt(0))}</div>
+              <div><div class="flex items-center gap-2"><span class="text-base font-black">${escapeHtml(d.person)}</span><span class="px-2 py-0.5 rounded-lg text-xs font-black ${d.dir === 'to_me' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}">${d.dir === 'to_me' ? 'إلك' : 'عليك'}</span></div><div class="text-xs font-bold mt-0.5" style="color:var(--text-muted);">${escapeHtml(d.note || '')} ${d.dueDate ? '• ' + toDisplayDigits(d.dueDate) : ''}</div></div>
             </div>
-            <div class="text-left"><div class="text-sm font-black tabular-nums ${d.dir === 'to_me' ? 'text-emerald-400' : 'text-rose-400'}">${isDone ? 'تم السداد ✓' : formatMoney(rem, d.currency)}</div><div class="text-[11px] tabular-nums" style="color:var(--text-faint);">الأصل: ${formatMoney(d.amount, d.currency)}</div></div>
+            <div class="text-left"><div class="text-base font-black tabular-nums ${d.dir === 'to_me' ? 'text-emerald-400' : 'text-rose-400'}">${isDone ? 'تم السداد ✓' : formatMoney(rem, d.currency)}</div><div class="text-xs font-bold tabular-nums" style="color:var(--text-faint);">${formatMoney(d.amount, d.currency)}</div></div>
           </div>
           <div class="progress-track mb-3"><div class="progress-fill" style="width:${pct}%;background:${d.dir === 'to_me' ? '#10b981' : '#f43f5e'};"></div></div>
           <div class="flex items-center justify-between gap-2">
-            <div class="flex gap-1.5">${!isDone ? `<button onclick="payDebtPart('${d.id}')" class="px-3 py-1.5 rounded-xl bg-sky-500/15 text-sky-400 text-xs font-extrabold border-0 cursor-pointer">دفعة</button>` : ''}${!isDone ? `<button onclick="settleDebt('${d.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-400 text-xs font-extrabold border-0 cursor-pointer">تصفية</button>` : ''}</div>
-            <div class="flex gap-1.5"><button onclick="shareDebtStatement('${d.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border-0 cursor-pointer" style="background:var(--bg-surface-2);color:var(--text-main);">مشاركة</button><button onclick="deleteDebt('${d.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border-0 cursor-pointer text-rose-400" style="background:var(--bg-surface-2);">حذف</button></div>
+            <div class="flex gap-1.5">${!isDone ? `<button onclick="payDebtPart('${d.id}')" class="px-3 py-1.5 rounded-xl bg-sky-500/15 text-sky-400 text-xs font-black border-0 cursor-pointer">دفعة</button>` : ''}${!isDone ? `<button onclick="settleDebt('${d.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-400 text-xs font-black border-0 cursor-pointer">تصفية</button>` : ''}</div>
+            <div class="flex gap-1.5"><button onclick="shareDebtStatement('${d.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-black border-0 cursor-pointer" style="background:var(--bg-surface-2);color:var(--text-main);">مشاركة</button><button onclick="deleteDebt('${d.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-black border-0 cursor-pointer text-rose-400" style="background:var(--bg-surface-2);">حذف</button></div>
           </div>
         </div>`;
       }).join('');
@@ -3091,18 +3191,18 @@ ${incCatsList}
 
     function renderSettingsTab() {
       const setIcon = (id, bg, html) => { const el = document.getElementById(id); if (el) { el.style.background = bg; el.innerHTML = html; } };
-      setIcon('icon-ai-voice', 'linear-gradient(135deg,#0ea5e9,#10b981)', `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>`);
-      setIcon('icon-backup-export', 'linear-gradient(135deg,#10b981,#059669)', `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>`);
-      setIcon('icon-backup-import', 'linear-gradient(135deg,#0ea5e9,#0284c7)', `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>`);
-      setIcon('icon-snapshot', 'linear-gradient(135deg,#f59e0b,#d97706)', `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>`);
-      setIcon('icon-statement', 'linear-gradient(135deg,#14b8a6,#0d9488)', `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`);
-      setIcon('icon-salary-set', 'linear-gradient(135deg,#10b981,#047857)', `<span style="font-size:20px;line-height:1;">💼</span>`);
-      setIcon('icon-currency-set', 'linear-gradient(135deg,#0284c7,#0891b2)', `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>`);
-      setIcon('icon-audit-set', 'linear-gradient(135deg,#f97316,#ea580c)', `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>`);
-      setIcon('icon-lock-set', 'linear-gradient(135deg,#e11d48,#be123c)', `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`);
-      setIcon('icon-autosave-set', 'linear-gradient(135deg,#06b6d4,#0d9488)', `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>`);
-      setIcon('icon-theme-set', 'linear-gradient(135deg,#334155,#0f172a)', `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`);
-      setIcon('icon-digits-set', 'linear-gradient(135deg,#475569,#1e293b)', `<span style="color:#fff;font-size:12px;font-weight:900;font-family:monospace;letter-spacing:-0.5px;">123</span>`);
+      setIcon('icon-ai-voice', 'linear-gradient(135deg,#0ea5e9,#10b981)', `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>`);
+      setIcon('icon-backup-export', 'linear-gradient(135deg,#10b981,#059669)', `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>`);
+      setIcon('icon-backup-import', 'linear-gradient(135deg,#0ea5e9,#0284c7)', `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>`);
+      setIcon('icon-snapshot', 'linear-gradient(135deg,#f59e0b,#d97706)', `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>`);
+      setIcon('icon-statement', 'linear-gradient(135deg,#14b8a6,#0d9488)', `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`);
+      setIcon('icon-salary-set', 'linear-gradient(135deg,#10b981,#047857)', renderVectorSvg('briefcase', 22));
+      setIcon('icon-currency-set', 'linear-gradient(135deg,#0284c7,#0891b2)', `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>`);
+      setIcon('icon-audit-set', 'linear-gradient(135deg,#f97316,#ea580c)', `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>`);
+      setIcon('icon-lock-set', 'linear-gradient(135deg,#e11d48,#be123c)', `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`);
+      setIcon('icon-autosave-set', 'linear-gradient(135deg,#06b6d4,#0d9488)', `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>`);
+      setIcon('icon-theme-set', 'linear-gradient(135deg,#334155,#0f172a)', `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`);
+      setIcon('icon-digits-set', 'linear-gradient(135deg,#475569,#1e293b)', `<span style="color:#fff;font-size:13px;font-weight:900;">123</span>`);
 
       const f = computeFinancials();
       document.getElementById('settingsSalarySub').textContent = state.salary > 0
@@ -3376,7 +3476,8 @@ ${incCatsList}
         showToast('تم التعديل ✓', false);
       } else {
         state.transactions.unshift({ id: 'tx_' + Date.now(), type: manualType, amount, currency, desc, date, categoryId: finalCatId, source: 'manual' });
-        showToast(manualType === 'income' ? `تمت إضافة الإيراد بقسم «${selectedCat.name}» 💼✓` : `تمت إضافة المصروف بقسم «${selectedCat.name}» ✓`, false);
+        triggerSaveBurst(manualType === 'income');
+        showToast(manualType === 'income' ? `تمت إضافة الإيراد بقسم «${selectedCat.name}» ✓` : `تمت إضافة المصروف بقسم «${selectedCat.name}» ✓`, false);
       }
       haptic(22); saveState(); renderAll(); closeSheet('manualSheet');
     }
@@ -3387,7 +3488,7 @@ ${incCatsList}
       if (wrap) { wrap.classList.add('removing'); setTimeout(finish, 260); } else finish();
     }
 
-    // ==================== CATEGORY & 128+ ANDROID ICON STUDIO ====================
+    // ==================== 64-ICON DUOTONE VECTOR CATEGORY STUDIO ====================
     function openCategoryStudio(catId = null, defaultType = 'expense') {
       haptic(16);
       const existing = catId ? state.categories.find(c => c.id === catId) : null;
@@ -3396,14 +3497,13 @@ ${incCatsList}
       document.getElementById('newCatName').value = existing ? existing.name : '';
       document.getElementById('newCatKeywords').value = existing ? (existing.keywords || []).filter(k => k !== existing.name).join('، ') : '';
       document.getElementById('newCatLimit').value = existing ? (existing.limitIQD || 0) : (defaultType === 'income' ? 0 : 100000);
-      document.getElementById('customEmojiInput').value = '';
       document.getElementById('deleteCatBtn').classList.toggle('hidden', !existing || existing.id === 'other' || existing.id === 'inc_salary');
 
       studioCatType = existing ? (existing.type || 'expense') : (defaultType === 'income' ? 'income' : 'expense');
-      const leg = existing ? LEGACY_ICON_TO_ANDROID[existing.icon] : null;
-      studioIcon = existing ? (leg ? leg.emoji : (existing.icon || '🎯')) : (studioCatType === 'income' ? '💼' : '🎯');
-      studioColorId = existing ? (existing.colorId || (leg ? leg.colorId : 'sky')) : (studioCatType === 'income' ? 'emerald' : 'sky');
-      studioIconGroup = studioCatType === 'income' ? 'money' : 'food';
+      studioIcon = existing ? resolveVectorIconKey(existing.icon, existing.id) : (studioCatType === 'income' ? 'briefcase' : 'star');
+      studioColorId = existing ? (existing.colorId || 'sky') : (studioCatType === 'income' ? 'emerald' : 'sky');
+      const matchedGroup = VECTOR_ICON_GROUPS.find(g => g.icons.includes(studioIcon));
+      studioIconGroup = matchedGroup ? matchedGroup.id : (studioCatType === 'income' ? 'money' : 'food');
 
       setCatStudioType(studioCatType);
       renderCatColorGrid();
@@ -3434,48 +3534,32 @@ ${incCatsList}
     function renderCatColorGrid() {
       document.getElementById('catColorGrid').innerHTML = COLOR_PALETTES.map(p => {
         const active = studioColorId === p.id;
-        return `<button type="button" onclick="haptic(8); studioColorId='${p.id}'; renderCatColorGrid(); updateCatStudioPreview();" class="shrink-0 cursor-pointer flex items-center justify-center" style="width:34px;height:34px;border-radius:12px;background:${p.bg};border:${active ? '2.5px solid #fff' : '2px solid transparent'};box-shadow:${active ? '0 0 0 2px ' + p.color : 'none'};color:#fff;font-size:13px;font-weight:900;">${active ? '✓' : ''}</button>`;
+        return `<button type="button" onclick="haptic(8); studioColorId='${p.id}'; renderCatColorGrid(); renderIconChoiceGrid(); updateCatStudioPreview();" class="shrink-0 cursor-pointer flex items-center justify-center" style="width:36px;height:36px;border-radius:12px;background:${p.bg};border:${active ? '2.5px solid #fff' : '2px solid transparent'};box-shadow:${active ? '0 0 0 2px ' + p.color : 'none'};color:#fff;font-size:13px;font-weight:900;">${active ? '✓' : ''}</button>`;
       }).join('');
     }
 
     function renderIconGroupTabs() {
-      document.getElementById('iconGroupTabs').innerHTML = ANDROID_ICON_GROUPS.map(g => {
+      document.getElementById('iconGroupTabs').innerHTML = VECTOR_ICON_GROUPS.map(g => {
         const active = studioIconGroup === g.id;
-        return `<button type="button" onclick="haptic(8); studioIconGroup='${g.id}'; renderIconGroupTabs(); renderIconChoiceGrid();" class="px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold whitespace-nowrap border cursor-pointer" style="${active ? 'background:#0ea5e9;color:#fff;border-color:#0ea5e9;' : 'background:var(--bg-surface);border-color:var(--border-soft);color:var(--text-muted);'}">${g.label}</button>`;
+        return `<button type="button" onclick="haptic(8); studioIconGroup='${g.id}'; renderIconGroupTabs(); renderIconChoiceGrid();" class="px-3 py-1.5 rounded-xl text-xs font-black whitespace-nowrap border cursor-pointer" style="${active ? 'background:#0ea5e9;color:#fff;border-color:#0ea5e9;' : 'background:var(--bg-surface);border-color:var(--border-soft);color:var(--text-muted);'}">${g.label}</button>`;
       }).join('');
     }
 
     function renderIconChoiceGrid() {
-      const grp = ANDROID_ICON_GROUPS.find(g => g.id === studioIconGroup) || ANDROID_ICON_GROUPS[0];
+      const grp = VECTOR_ICON_GROUPS.find(g => g.id === studioIconGroup) || VECTOR_ICON_GROUPS[0];
       document.getElementById('iconChoiceGrid').innerHTML = grp.icons.map(ico => {
         const active = studioIcon === ico;
-        return `<button type="button" onclick="haptic(8); studioIcon='${ico}'; document.getElementById('customEmojiInput').value=''; renderIconChoiceGrid(); updateCatStudioPreview();" class="p-2 rounded-2xl border flex items-center justify-center cursor-pointer" style="height:48px;font-size:24px;line-height:1;background:${active ? 'rgba(14,165,233,0.22)' : 'var(--bg-surface)'};border-color:${active ? '#0ea5e9' : 'var(--border-soft)'};">${ico}</button>`;
+        return `<button type="button" onclick="haptic(8); studioIcon='${ico}'; renderIconChoiceGrid(); updateCatStudioPreview();" class="p-2 rounded-2xl border flex items-center justify-center cursor-pointer transition-transform active:scale-95" style="height:64px;background:${active ? 'rgba(14,165,233,0.18)' : 'var(--bg-surface)'};border-color:${active ? '#0ea5e9' : 'var(--border-soft)'};border-width:${active ? '2px' : '1px'};">${renderIconBadge(ico, 44, studioColorId)}</button>`;
       }).join('');
-    }
-
-    function onCustomAndroidEmojiInput() {
-      const raw = document.getElementById('customEmojiInput').value.trim();
-      if (!raw) return;
-      let picked = raw;
-      if (typeof Intl !== 'undefined' && Intl.Segmenter) {
-        const segs = Array.from(new Intl.Segmenter('ar', { granularity: 'grapheme' }).segment(raw));
-        if (segs.length) picked = segs[segs.length - 1].segment;
-      } else {
-        picked = Array.from(raw)[0] || raw;
-      }
-      studioIcon = picked;
-      document.getElementById('customEmojiInput').value = picked;
-      renderIconChoiceGrid();
-      updateCatStudioPreview();
     }
 
     function updateCatStudioPreview() {
       const name = document.getElementById('newCatName').value.trim() || (studioCatType === 'income' ? 'قسم إيراد جديد' : 'قسم مصروف جديد');
-      document.getElementById('catStudioLiveBadge').innerHTML = renderIconBadge(studioIcon, 46, studioColorId);
+      document.getElementById('catStudioLiveBadge').innerHTML = renderIconBadge(studioIcon, 54, studioColorId);
       document.getElementById('catStudioLiveName').textContent = name;
       const typeEl = document.getElementById('catStudioLiveType');
-      typeEl.textContent = studioCatType === 'income' ? '➕ قسم إيرادات / راتب' : '➖ قسم مصروفات';
-      typeEl.className = studioCatType === 'income' ? 'text-[11px] font-bold text-emerald-400' : 'text-[11px] font-bold text-rose-400';
+      typeEl.textContent = studioCatType === 'income' ? 'إيرادات / راتب' : 'مصروفات';
+      typeEl.className = studioCatType === 'income' ? 'text-xs font-extrabold text-emerald-400' : 'text-xs font-extrabold text-rose-400';
     }
 
     function saveCategoryStudio() {
@@ -3484,6 +3568,7 @@ ${incCatsList}
       const keywords = document.getElementById('newCatKeywords').value.split(/[،,]/).map(s => s.trim()).filter(Boolean);
       const limitIQD = studioCatType === 'income' ? 0 : (parseFloat(document.getElementById('newCatLimit').value) || 0);
       const editId = document.getElementById('editCatId').value;
+      const cleanIcon = resolveVectorIconKey(studioIcon);
 
       if (editId) {
         const idx = state.categories.findIndex(c => c.id === editId);
@@ -3492,26 +3577,26 @@ ${incCatsList}
             ...state.categories[idx],
             type: studioCatType,
             name,
-            icon: studioIcon,
+            icon: cleanIcon,
             colorId: studioColorId,
             limitIQD,
             keywords: Array.from(new Set([name, ...keywords]))
           };
         }
-        showToast(`تم تحديث قسم «${name}» ${studioIcon} ✓`, false);
+        showToast(`تم تحديث قسم «${name}» ✓`, false);
       } else {
         const prefix = studioCatType === 'income' ? 'inc_' : 'cat_';
         state.categories.push({
           id: prefix + Date.now(),
           type: studioCatType,
           name,
-          icon: studioIcon,
+          icon: cleanIcon,
           colorId: studioColorId,
           limitIQD,
           keywords: Array.from(new Set([name, ...keywords]))
         });
         activeCatTab = studioCatType;
-        showToast(`تمت إضافة قسم «${name}» ${studioIcon} ✓`, false);
+        showToast(`تمت إضافة قسم «${name}» ✓`, false);
       }
       haptic(22); saveState(); renderAll(); closeSheet('catSheet');
     }
@@ -3532,14 +3617,18 @@ ${incCatsList}
     function renderRecurringManager() {
       document.getElementById('recurringManagerList').innerHTML = state.recurring.map(r => {
         const isInc = r.type === 'income';
-        return `<div class="surface-card p-3 flex items-center justify-between gap-2">
-          <div>
-            <div class="text-xs font-extrabold">${isInc ? '💼 ' : ''}${escapeHtml(r.name)}</div>
-            <div class="text-[11px] tabular-nums ${isInc ? 'text-emerald-400' : ''}" style="${isInc ? '' : 'color:var(--text-muted);'}">${isInc ? '+' : '-'}${formatMoney(r.amount, r.currency)}</div>
+        const cat = getCategory(r.categoryId || (isInc ? 'inc_salary' : 'bills'));
+        return `<div class="surface-card p-3 flex items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2.5 min-w-0">
+            ${renderIconBadge(cat, 38)}
+            <div class="min-w-0">
+              <div class="text-sm font-extrabold truncate">${escapeHtml(r.name)}</div>
+              <div class="text-xs font-black tabular-nums ${isInc ? 'text-emerald-400' : ''}" style="${isInc ? '' : 'color:var(--text-muted);'}">${isInc ? '+' : '-'}${formatMoney(r.amount, r.currency)}</div>
+            </div>
           </div>
-          <div class="flex gap-1.5">
-            <button onclick="applyRecurring('${r.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-500 text-white text-xs font-bold border-0 cursor-pointer">تسجيل</button>
-            <button onclick="removeRecurring('${r.id}')" class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 text-rose-400 text-xs font-bold border-0 cursor-pointer">حذف</button>
+          <div class="flex gap-1.5 shrink-0">
+            <button onclick="applyRecurring('${r.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-500 text-white text-xs font-black border-0 cursor-pointer">تسجيل</button>
+            <button onclick="removeRecurring('${r.id}')" class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 text-rose-400 text-xs font-black border-0 cursor-pointer">حذف</button>
           </div>
         </div>`;
       }).join('');
@@ -3548,8 +3637,8 @@ ${incCatsList}
       const r = state.recurring.find(x => x.id === id); if (!r) return;
       const rType = r.type === 'income' ? 'income' : 'expense';
       state.transactions.unshift({ id: 'tx_' + Date.now(), type: rType, amount: r.amount, currency: r.currency, categoryId: r.categoryId || (rType === 'income' ? 'inc_salary' : 'bills'), desc: r.name, date: todayISO(0), source: 'manual' });
-      saveState(); renderAll();
-      showToast(rType === 'income' ? `نزل «${r.name}» بالإيرادات 💼✓` : `تم تسجيل «${r.name}» ✓`, false);
+      haptic(22); triggerSaveBurst(rType === 'income'); saveState(); renderAll();
+      showToast(rType === 'income' ? `نزل «${r.name}» بالإيرادات ✓` : `تم تسجيل «${r.name}» ✓`, false);
     }
     function addRecurringItem() {
       const name = document.getElementById('recNameInput').value.trim(), amount = parseFloat(document.getElementById('recAmountInput').value);
@@ -3654,6 +3743,5 @@ ${incCatsList}
     renderAll();
     if (state.pinEnabled) lockAppNow();
   </script>
-  <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});}</script>
 </body>
 </html>
