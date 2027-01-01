@@ -1161,8 +1161,11 @@
           <span class="spec-bar"></span>
         </div>
 
-        <p id="voiceStatusLabel" class="text-xs font-bold text-slate-200 mb-3">احجي بمصلاويك على راحتك — اضغط الدائرة من تخلص</p>
-        <textarea id="voiceTranscriptInput" rows="2" class="qal-input text-sm font-bold text-center" style="background:rgba(255,255,255,0.07);color:#fff;border-color:rgba(255,255,255,0.14);" placeholder="الكلام اللي تحجيه يطلع هنا مباشرة..." oninput="livePreviewVoiceParse()"></textarea>
+        <p id="voiceStatusLabel" class="text-xs font-bold text-slate-200 mb-2">احجي بمصلاويك على راحتك — يكتب كلامك قدامك</p>
+        <div id="voiceSilenceBarWrap" class="hidden mx-auto mb-2.5 overflow-hidden rounded-full" style="height:5px;max-width:200px;background:rgba(255,255,255,0.12);">
+          <div id="voiceSilenceBarFill" style="height:100%;width:100%;background:linear-gradient(90deg,#10b981,#38bdf8);border-radius:999px;transition:width 2.05s linear;"></div>
+        </div>
+        <textarea id="voiceTranscriptInput" rows="2" class="qal-input text-sm font-bold text-center" style="background:rgba(255,255,255,0.07);color:#fff;border-color:rgba(255,255,255,0.14);" placeholder="الكلام اللي تحجيه يطلع هنا مباشرة..." onfocus="cancelVoiceAutoCommit()" oninput="cancelVoiceAutoCommit(); livePreviewVoiceParse()"></textarea>
       </div>
 
       <div id="voiceParsePreview" class="hidden mb-3 space-y-2"></div>
@@ -1441,7 +1444,7 @@
 
   <script>
     const APP_NAME = 'جيبي';
-    const APP_VERSION = 'v4.1';
+    const APP_VERSION = 'v4.2';
     const APP_AUTHOR = 'تصميم وإعداد سيف محي الدين';
 
     // ==================== 12 VIBRANT GRADIENT COLOR PALETTES ====================
@@ -2879,24 +2882,135 @@ ${incCatsList}
       }
     }
 
-    // ==================== NATIVE ANDROID VOICE CALLBACKS ====================
+    // ==================== FAST TEXT-ONLY GEMINI POLISH (WHEN API KEY IS SET) ====================
+    async function parseTranscriptWithGeminiFast(transcript) {
+      const apiKey = (state.geminiApiKey || '').trim();
+      if (apiKey.length < 10 || !transcript || transcript.trim().length < 2) return null;
+      const expCats = state.categories.filter(c => (c.type || 'expense') === 'expense').map(c => `${c.id}: ${c.name}`).join('\n');
+      const incCats = state.categories.filter(c => c.type === 'income').map(c => `${c.id}: ${c.name}`).join('\n');
+      const prompt = `حلّل هذه العبارة العراقية/المصلاوية إلى مصروفات أو إيرادات أو ديون:
+"${transcript.trim()}"
+أقسام المصروفات (type="expense"):
+${expCats}
+أقسام الإيرادات (type="income"):
+${incCats}
+أرجع JSON فقط: {"items":[{"kind":"transaction","type":"expense","amount":4000,"currency":"IQD","categoryId":"bills","desc":"كهرباء"}]}`;
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: 'application/json', temperature: 0 }
+          })
+        });
+        if (!res.ok) return null;
+        const data = await res.json();
+        const parsed = JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
+        const validIds = new Set(state.categories.map(c => c.id));
+        const items = (parsed.items || []).filter(i => Number(i.amount) > 0).map(i => {
+          if (i.kind === 'debt') return i;
+          const t = i.type === 'income' ? 'income' : 'expense';
+          const cid = validIds.has(i.categoryId) ? i.categoryId : detectCategorySmart(i.desc || transcript, t);
+          return { kind: 'transaction', type: t, amount: Number(i.amount), currency: i.currency === 'USD' ? 'USD' : 'IQD', categoryId: cid, desc: i.desc || getCategory(cid).name, matched: cid !== 'other' && cid !== 'inc_other' };
+        });
+        return items.length ? items : null;
+      } catch {
+        return null;
+      }
+    }
+
+    // ==================== NATIVE ANDROID VOICE CALLBACKS (CONTINUOUS ATLAS-STYLE) ====================
+    let voiceAutoCommitTimer = null;
+    function cancelVoiceAutoCommit() {
+      if (voiceAutoCommitTimer) { clearTimeout(voiceAutoCommitTimer); voiceAutoCommitTimer = null; }
+    }
+    function startSilenceBarAnim() {
+      const wrap = document.getElementById('voiceSilenceBarWrap');
+      const fill = document.getElementById('voiceSilenceBarFill');
+      if (!wrap || !fill) return;
+      wrap.classList.remove('hidden');
+      fill.style.transition = 'none';
+      fill.style.width = '100%';
+      void fill.offsetWidth;
+      fill.style.transition = 'width 2.05s linear';
+      fill.style.width = '0%';
+    }
+    function hideSilenceBarAnim() {
+      const wrap = document.getElementById('voiceSilenceBarWrap');
+      const fill = document.getElementById('voiceSilenceBarFill');
+      if (wrap) wrap.classList.add('hidden');
+      if (fill) { fill.style.transition = 'none'; fill.style.width = '100%'; }
+    }
+
     window.onNativeVoiceState = function(st) {
-      if (st === 'listening') { startVoiceTimer(); setVoiceUiState('listening', 'أسمعك الآن... احجي بمصلاويك على راحتك'); }
-      else if (st === 'recording_ai') { startVoiceTimer(); setVoiceUiState('recording_ai', 'أسجّل صوتك لـ Gemini AI... اضغط الحمراء من تخلص'); }
-      else if (st === 'processing') { stopVoiceTimer(); setVoiceUiState('processing', 'جاري التحليل والتصنيف...'); }
+      cancelVoiceAutoCommit();
+      if (st === 'listening') {
+        hideSilenceBarAnim();
+        if (!voiceTimerInterval) startVoiceTimer();
+        const hasTxt = document.getElementById('voiceTranscriptInput').value.trim().length > 0;
+        setVoiceUiState('listening', hasTxt ? 'كمّل كلامك... أو اضغط الحمراء للتثبيت الفوري' : 'أسمعك الآن... احجي بمصلاويك على راحتك');
+      } else if (st === 'countdown') {
+        if (!voiceTimerInterval) startVoiceTimer();
+        setVoiceUiState('countdown', 'اسكت ثانيتين ويحلل ويثبّت — أو كمّل كلامك');
+        startSilenceBarAnim();
+      } else if (st === 'recording_ai') {
+        hideSilenceBarAnim();
+        startVoiceTimer();
+        setVoiceUiState('recording_ai', 'أسجّل صوتك لـ Gemini AI... اضغط الحمراء من تخلص');
+      } else if (st === 'processing') {
+        hideSilenceBarAnim();
+        stopVoiceTimer();
+        setVoiceUiState('processing', '⚡ جاري التحليل السريع وتوزيع الأصناف...');
+      }
     };
     window.onNativeVoiceRms = function(level) { animateVoiceSpectrum(Math.max(0.08, Math.min(1, Number(level) || 0.1))); };
-    window.onNativeVoicePartial = function(partial) { if (partial) { document.getElementById('voiceTranscriptInput').value = partial; livePreviewVoiceParse(); } };
-    window.onNativeSpeechHypotheses = function(hypotheses) {
-      stopVoiceTimer(); resetSpectrum();
+    window.onNativeVoicePartial = function(partial) {
+      if (partial) {
+        document.getElementById('voiceTranscriptInput').value = partial;
+        livePreviewVoiceParse();
+      }
+    };
+    window.onNativeSpeechHypotheses = async function(hypotheses) {
+      cancelVoiceAutoCommit();
+      hideSilenceBarAnim();
+      stopVoiceTimer();
+      resetSpectrum();
       const { bestText, bestDrafts } = pickBestHypothesis(hypotheses || []);
       document.getElementById('voiceTranscriptInput').value = bestText;
-      parsedVoiceDrafts = bestDrafts; renderVoicePreviewCards();
-      setVoiceUiState('idle', bestDrafts.length ? 'تم فهم كلامك وتصنيفه ✓' : 'تقدر تعدّل النص أو تجرب مرة ثانية');
-      if (state.autoSaveVoice && bestDrafts.length) setTimeout(() => commitVoiceParsed(), 350);
+      let finalDrafts = bestDrafts;
+      parsedVoiceDrafts = finalDrafts;
+      renderVoicePreviewCards();
+
+      // If Gemini key is configured and local parse missed anything or left an item unmatched, polish fast via text!
+      const needsAiPolish = (state.geminiApiKey || '').trim().length > 10 && bestText.trim().length >= 3 &&
+        (!finalDrafts.length || finalDrafts.some(d => d.kind === 'transaction' && !d.matched));
+      if (needsAiPolish) {
+        setVoiceUiState('processing', '✨ جاري تدقيق الأصناف بالذكاء الاصطناعي...');
+        const aiItems = await parseTranscriptWithGeminiFast(bestText);
+        if (aiItems && aiItems.length) {
+          finalDrafts = aiItems;
+          parsedVoiceDrafts = finalDrafts;
+          renderVoicePreviewCards();
+        }
+      }
+
+      if (finalDrafts.length) {
+        if (state.autoSaveVoice) {
+          setVoiceUiState('processing', `⚡ تم فهم ${toDisplayDigits(finalDrafts.length)} ${finalDrafts.length > 1 ? 'أصناف' : 'حركة'} — جاري التثبيت...`);
+          voiceAutoCommitTimer = setTimeout(() => {
+            voiceAutoCommitTimer = null;
+            commitVoiceParsed();
+          }, 420);
+        } else {
+          setVoiceUiState('idle', 'تم فهم كلامك وتوزيع الأصناف ✓ اضغط تسجيل');
+        }
+      } else {
+        setVoiceUiState('idle', 'ما لكيت مبلغ واضح — عدّل النص أو اضغط الدائرة واحجي');
+      }
     };
-    window.onNativeAudioReady = function(b64, mime) { stopVoiceTimer(); resetSpectrum(); processAudioWithGemini(b64, mime); };
-    window.onNativeVoiceError = function(msg) { stopVoiceTimer(); resetSpectrum(); setVoiceUiState('idle', msg || 'توقف التسجيل'); };
+    window.onNativeAudioReady = function(b64, mime) { hideSilenceBarAnim(); stopVoiceTimer(); resetSpectrum(); processAudioWithGemini(b64, mime); };
+    window.onNativeVoiceError = function(msg) { cancelVoiceAutoCommit(); hideSilenceBarAnim(); stopVoiceTimer(); resetSpectrum(); setVoiceUiState('idle', msg || 'توقف التسجيل'); };
 
     window.handleAndroidBack = function() {
       const bub = document.getElementById('quickBubbleOverlay');
@@ -2914,6 +3028,8 @@ ${incCatsList}
     // ==================== VOICE STUDIO CONTROLS ====================
     window.openVoiceSheet = function(autoStart = true) {
       haptic(20);
+      cancelVoiceAutoCommit();
+      hideSilenceBarAnim();
       openSheet('voiceSheet');
       document.getElementById('voiceTranscriptInput').value = '';
       document.getElementById('voiceParsePreview').classList.add('hidden');
@@ -2924,6 +3040,8 @@ ${incCatsList}
     };
 
     function closeVoiceStudio() {
+      cancelVoiceAutoCommit();
+      hideSilenceBarAnim();
       stopVoiceTimer(); resetSpectrum();
       if (window.QalAndroid && window.QalAndroid.cancelVoice) window.QalAndroid.cancelVoice();
       if (speechRec) { try { speechRec.stop(); } catch {} speechRec = null; }
@@ -2931,6 +3049,8 @@ ${incCatsList}
     }
 
     function startActiveVoiceEngine() {
+      cancelVoiceAutoCommit();
+      hideSilenceBarAnim();
       const useGemini = state.voiceEngine === 'gemini' && (state.geminiApiKey || '').trim().length > 10;
       if (window.QalAndroid) {
         if (useGemini && window.QalAndroid.startAudioRecording) { window.QalAndroid.startAudioRecording(); return; }
@@ -2939,11 +3059,26 @@ ${incCatsList}
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) { setVoiceUiState('idle', 'اكتب عبارتك أو جرّب الأمثلة بالأسفل'); return; }
       try {
-        speechRec = new SR(); speechRec.lang = 'ar-IQ'; speechRec.interimResults = true;
-        speechRec.onstart = () => { startVoiceTimer(); setVoiceUiState('listening', 'أسمعك الآن... احجي بمصلاويك'); startFakeSpectrumWave(); };
-        speechRec.onresult = (e) => { let t = ''; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; document.getElementById('voiceTranscriptInput').value = t; livePreviewVoiceParse(); };
-        speechRec.onerror = () => { stopVoiceTimer(); resetSpectrum(); setVoiceUiState('idle', 'اكتب كلامك أو اضغط الأمثلة بالأسفل'); };
-        speechRec.onend = () => { stopVoiceTimer(); resetSpectrum(); const t = document.getElementById('voiceTranscriptInput').value.trim(); setVoiceUiState('idle', t ? 'راجع واضغط تسجيل' : 'اضغط الدائرة'); if (t && state.autoSaveVoice && parsedVoiceDrafts.length) commitVoiceParsed(); };
+        speechRec = new SR(); speechRec.lang = 'ar-IQ'; speechRec.interimResults = true; speechRec.continuous = true;
+        let webSilenceTimer = null;
+        speechRec.onstart = () => { startVoiceTimer(); setVoiceUiState('listening', 'أسمعك الآن... احجي بمصلاويك على راحتك'); startFakeSpectrumWave(); };
+        speechRec.onresult = (e) => {
+          let t = '';
+          for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript + ' ';
+          document.getElementById('voiceTranscriptInput').value = t.trim();
+          livePreviewVoiceParse();
+          clearTimeout(webSilenceTimer);
+          setVoiceUiState('countdown', 'اسكت ثانيتين ويحلل ويثبّت — أو كمّل كلامك');
+          startSilenceBarAnim();
+          webSilenceTimer = setTimeout(() => { try { speechRec && speechRec.stop(); } catch {} }, 2100);
+        };
+        speechRec.onerror = () => { clearTimeout(webSilenceTimer); hideSilenceBarAnim(); stopVoiceTimer(); resetSpectrum(); setVoiceUiState('idle', 'اكتب كلامك أو اضغط الأمثلة بالأسفل'); };
+        speechRec.onend = () => {
+          clearTimeout(webSilenceTimer); hideSilenceBarAnim(); stopVoiceTimer(); resetSpectrum();
+          const t = document.getElementById('voiceTranscriptInput').value.trim();
+          if (t) window.onNativeSpeechHypotheses([t]);
+          else setVoiceUiState('idle', 'اضغط الدائرة واحجي');
+        };
         speechRec.start();
       } catch { setVoiceUiState('idle', 'اكتب كلامك أو جرّب الأمثلة بالأسفل'); }
     }
@@ -2951,7 +3086,11 @@ ${incCatsList}
     function onStudioOrbTap() {
       haptic(24);
       if (voiceActiveState === 'recording_ai') { window.QalAndroid && window.QalAndroid.stopAudioRecording && window.QalAndroid.stopAudioRecording(); return; }
-      if (voiceActiveState === 'listening') { if (window.QalAndroid && window.QalAndroid.stopHeadlessSpeech) window.QalAndroid.stopHeadlessSpeech(); else if (speechRec) try { speechRec.stop(); } catch {} return; }
+      if (voiceActiveState === 'listening' || voiceActiveState === 'countdown') {
+        if (window.QalAndroid && window.QalAndroid.stopHeadlessSpeech) window.QalAndroid.stopHeadlessSpeech();
+        else if (speechRec) try { speechRec.stop(); } catch {}
+        return;
+      }
       if (voiceActiveState === 'idle') startActiveVoiceEngine();
     }
 
@@ -2959,15 +3098,19 @@ ${incCatsList}
       voiceActiveState = st;
       const orb = document.getElementById('voiceStudioOrbBtn'), pill = document.getElementById('voiceLiveStatePill'), icon = document.getElementById('studioOrbIcon');
       document.getElementById('voiceStatusLabel').textContent = label;
-      const isActive = st === 'listening' || st === 'recording_ai';
+      const isActive = st === 'listening' || st === 'recording_ai' || st === 'countdown';
       orb.classList.toggle('recording', isActive);
       document.querySelectorAll('#voiceSpectrum .spec-bar').forEach(b => b.classList.toggle('rec-color', isActive));
-      if (isActive) {
-        pill.textContent = st === 'recording_ai' ? '● تسجيل AI' : '● يستمع الآن';
+      if (st === 'countdown') {
+        pill.textContent = '⏳ يثبّت بعد لحظة...';
+        pill.style.background = 'rgba(16,185,129,0.22)'; pill.style.color = '#6ee7b7';
+        icon.innerHTML = `<polyline points="20 6 9 17 4 12" stroke="#fff" stroke-width="3" fill="none"/>`;
+      } else if (isActive) {
+        pill.textContent = st === 'recording_ai' ? '● تسجيل AI' : '● يسجّل الآن';
         pill.style.background = 'rgba(244,63,94,0.22)'; pill.style.color = '#fda4af';
         icon.innerHTML = `<rect x="6" y="6" width="12" height="12" rx="3" fill="#fff"/>`;
       } else if (st === 'processing') {
-        pill.textContent = '✨ جاري الفهم...'; pill.style.background = 'rgba(16,185,129,0.22)'; pill.style.color = '#6ee7b7';
+        pill.textContent = '⚡ جاري التحليل...'; pill.style.background = 'rgba(16,185,129,0.22)'; pill.style.color = '#6ee7b7';
         icon.innerHTML = `<circle cx="12" cy="12" r="7" stroke="#fff" stroke-width="2.5" stroke-dasharray="28" stroke-dashoffset="10"/>`;
       } else {
         pill.textContent = 'جاهز'; pill.style.background = 'rgba(56,189,248,0.2)'; pill.style.color = '#7dd3fc';
@@ -2976,7 +3119,7 @@ ${incCatsList}
     }
 
     let fakeWaveTimer = null;
-    function startFakeSpectrumWave() { clearInterval(fakeWaveTimer); fakeWaveTimer = setInterval(() => { if (voiceActiveState !== 'listening') { clearInterval(fakeWaveTimer); return; } animateVoiceSpectrum(0.25 + Math.random() * 0.65); }, 90); }
+    function startFakeSpectrumWave() { clearInterval(fakeWaveTimer); fakeWaveTimer = setInterval(() => { if (voiceActiveState !== 'listening' && voiceActiveState !== 'countdown') { clearInterval(fakeWaveTimer); return; } animateVoiceSpectrum(0.25 + Math.random() * 0.65); }, 90); }
     function animateVoiceSpectrum(level) {
       const bars = document.querySelectorAll('#voiceSpectrum .spec-bar'), mid = Math.floor(bars.length / 2);
       bars.forEach((b, i) => { const dist = 1 - (Math.abs(i - mid) / (mid + 1)) * 0.65; b.style.height = Math.max(8, Math.min(42, Math.round(level * 40 * dist * (0.72 + Math.random() * 0.56)))) + 'px'; });
@@ -2991,7 +3134,7 @@ ${incCatsList}
     }
     function startVoiceTimer() { stopVoiceTimer(); voiceSeconds = 0; document.getElementById('voiceTimerText').textContent = '00:00'; voiceTimerInterval = setInterval(() => { voiceSeconds++; document.getElementById('voiceTimerText').textContent = `${String(Math.floor(voiceSeconds/60)).padStart(2,'0')}:${String(voiceSeconds%60).padStart(2,'0')}`; }, 1000); }
     function stopVoiceTimer() { clearInterval(voiceTimerInterval); voiceTimerInterval = null; }
-    function fillMoslawiDemo(phrase) { haptic(14); document.getElementById('voiceTranscriptInput').value = phrase; livePreviewVoiceParse(); }
+    function fillMoslawiDemo(phrase) { cancelVoiceAutoCommit(); haptic(14); document.getElementById('voiceTranscriptInput').value = phrase; livePreviewVoiceParse(); }
     function livePreviewVoiceParse() { parsedVoiceDrafts = parseMoslawiUtterance(document.getElementById('voiceTranscriptInput').value); renderVoicePreviewCards(); }
 
     function acceptVoiceSuggestedCategory(idx) {
@@ -3039,6 +3182,7 @@ ${incCatsList}
     }
 
     function commitVoiceParsed() {
+      cancelVoiceAutoCommit();
       const txt = document.getElementById('voiceTranscriptInput').value.trim();
       if (!parsedVoiceDrafts.length && txt) parsedVoiceDrafts = parseMoslawiUtterance(txt);
       if (!parsedVoiceDrafts.length) { showToast('اذكر المبلغ والغرض (مثلاً: صغفت 5 آلاف أكل أو نزل راتبي مليون)', false); return; }
@@ -3092,7 +3236,7 @@ ${incCatsList}
       const isGemini = state.voiceEngine === 'gemini' && (state.geminiApiKey || '').trim().length > 10;
       document.getElementById('aiBadgeStatus').textContent = isGemini ? 'Gemini AI مفعّل' : APP_VERSION;
       document.getElementById('aiBadgeStatus').style.color = isGemini ? '#34d399' : 'var(--text-muted)';
-      document.getElementById('voiceModeBadge').textContent = isGemini ? 'Gemini AI — صوتي مباشر' : 'المحرك الفوري المطور';
+      document.getElementById('voiceModeBadge').textContent = isGemini ? 'Gemini AI — صوتي مباشر' : 'التسجيل المتواصل الذكي';
       const sub = document.getElementById('settingsAiVoiceSub');
       if (sub) sub.textContent = isGemini ? 'Gemini 2.5 Flash مفعّل' : 'المحرك المدمج (أضف مفتاح Gemini للفواتير)';
     }

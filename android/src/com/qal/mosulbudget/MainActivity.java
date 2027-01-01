@@ -59,9 +59,16 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> filePathCallback = null;
     private File pendingCameraPhotoFile = null;
 
-    // Headless SpeechRecognizer (NO ugly 2000s popup)
+    // Continuous Live SpeechRecognizer (never cuts off mid-sentence; auto-finishes after real silence or tap!)
     private SpeechRecognizer speechRecognizer = null;
     private boolean isSpeechActive = false;
+    private boolean isContinuousSession = false;
+    private boolean hasSpokenAnyWord = false;
+    private int emptyBurstRetries = 0;
+    private final StringBuilder accumulatedTranscript = new StringBuilder();
+    private String latestPartial = "";
+    private static final long SILENCE_FINISH_MS = 2400L;
+    private static final long POST_BURST_SILENCE_MS = 2100L;
 
     // Raw Audio Recorder for Gemini AI Audio Mode
     private MediaRecorder mediaRecorder = null;
@@ -70,6 +77,8 @@ public class MainActivity extends Activity {
     private String pendingMicMode = null;
 
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private final Runnable silenceFinishRunnable = this::finishContinuousSpeechSession;
+    private final Runnable nextBurstRunnable = () -> { if (isContinuousSession) startNextRecognizerBurst(); };
     private final Runnable amplitudePoller = new Runnable() {
         @Override
         public void run() {
@@ -234,59 +243,147 @@ public class MainActivity extends Activity {
         }
     }
 
-    // ==================== 1. HEADLESS SPEECH RECOGNIZER ====================
+    // ==================== 1. CONTINUOUS LIVE SPEECH RECOGNIZER (ATLAS-STYLE) ====================
     private void startHeadlessSpeechInternal() {
-        destroySpeechRecognizer();
+        cancelContinuousSpeechSession();
         if (!SpeechRecognizer.isRecognitionAvailable(this)) {
             evalJs("window.onNativeVoiceError && window.onNativeVoiceError('خدمة التعرّف الصوتي غير مفعّلة — فعّل صوت Gemini الذكي من الإعدادات');");
             return;
         }
+        isContinuousSession = true;
+        hasSpokenAnyWord = false;
+        emptyBurstRetries = 0;
+        accumulatedTranscript.setLength(0);
+        latestPartial = "";
         vibratePulse(28);
+        evalJs("window.onNativeVoiceState && window.onNativeVoiceState('listening');");
+        startNextRecognizerBurst();
+    }
+
+    private String combineTranscript() {
+        String acc = accumulatedTranscript.toString().trim();
+        String part = latestPartial == null ? "" : latestPartial.trim();
+        if (acc.isEmpty()) return part;
+        if (part.isEmpty()) return acc;
+        if (acc.endsWith(part)) return acc;
+        return acc + " " + part;
+    }
+
+    private void appendTranscriptSegment(String segment) {
+        if (segment == null) return;
+        String clean = segment.trim();
+        if (clean.isEmpty()) return;
+        String existing = accumulatedTranscript.toString().trim();
+        if (existing.isEmpty()) {
+            accumulatedTranscript.append(clean);
+        } else if (!existing.endsWith(clean)) {
+            accumulatedTranscript.append(" ").append(clean);
+        }
+    }
+
+    private void startNextRecognizerBurst() {
+        if (!isContinuousSession) return;
+        destroySingleRecognizer();
+
         speechRecognizer = SpeechRecognizer.createSpeechRecognizer(this);
         speechRecognizer.setRecognitionListener(new RecognitionListener() {
             @Override public void onReadyForSpeech(Bundle params) {
+                if (!isContinuousSession) return;
                 isSpeechActive = true;
-                evalJs("window.onNativeVoiceState && window.onNativeVoiceState('listening');");
             }
-            @Override public void onBeginningOfSpeech() {}
+            @Override public void onBeginningOfSpeech() {
+                if (!isContinuousSession) return;
+                mainHandler.removeCallbacks(silenceFinishRunnable);
+                if (hasSpokenAnyWord) {
+                    evalJs("window.onNativeVoiceState && window.onNativeVoiceState('listening');");
+                }
+            }
             @Override public void onRmsChanged(float rmsdB) {
+                if (!isContinuousSession) return;
                 float norm = Math.max(0.05f, Math.min(1.0f, (rmsdB + 2.0f) / 12.0f));
                 evalJs("window.onNativeVoiceRms && window.onNativeVoiceRms(" + norm + ");");
+                if (hasSpokenAnyWord && rmsdB > 5.0f) {
+                    // Active speech detected — push back silence auto-finish so we NEVER cut off mid-sentence!
+                    mainHandler.removeCallbacks(silenceFinishRunnable);
+                    mainHandler.postDelayed(silenceFinishRunnable, SILENCE_FINISH_MS);
+                }
             }
             @Override public void onBufferReceived(byte[] buffer) {}
             @Override public void onEndOfSpeech() {
-                evalJs("window.onNativeVoiceState && window.onNativeVoiceState('processing');");
+                // Do NOT switch UI to processing yet — user might just be taking a breath between items!
             }
             @Override public void onError(int error) {
                 isSpeechActive = false;
-                String msg = (error == SpeechRecognizer.ERROR_NETWORK || error == SpeechRecognizer.ERROR_NETWORK_TIMEOUT)
-                    ? "تأكد من اتصال الإنترنت"
-                    : "ما التقطت الكلام واضح — اضغط الدائرة وجرّب مرة ثانية";
-                evalJs("window.onNativeVoiceError && window.onNativeVoiceError(" + escapeJs(msg) + ");");
-                destroySpeechRecognizer();
+                destroySingleRecognizer();
+                if (!isContinuousSession) return;
+
+                if (error == SpeechRecognizer.ERROR_NETWORK || error == SpeechRecognizer.ERROR_NETWORK_TIMEOUT) {
+                    if (hasSpokenAnyWord) {
+                        finishContinuousSpeechSession();
+                    } else {
+                        cancelContinuousSpeechSession();
+                        evalJs("window.onNativeVoiceError && window.onNativeVoiceError('تأكد من اتصال الإنترنت');");
+                    }
+                    return;
+                }
+
+                // If user already spoke words, treat timeout/no-match as natural end-of-speech and analyze immediately!
+                if (hasSpokenAnyWord) {
+                    finishContinuousSpeechSession();
+                    return;
+                }
+
+                // User hasn't started speaking yet — give them generous grace time by retrying up to 3 bursts!
+                if ((error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT || error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_CLIENT)
+                        && emptyBurstRetries < 3) {
+                    emptyBurstRetries++;
+                    mainHandler.postDelayed(nextBurstRunnable, 160);
+                    return;
+                }
+
+                cancelContinuousSpeechSession();
+                evalJs("window.onNativeVoiceError && window.onNativeVoiceError('ما سمعت كلام — اضغط الدائرة واحجي');");
             }
             @Override public void onResults(Bundle results) {
                 isSpeechActive = false;
+                destroySingleRecognizer();
+                if (!isContinuousSession) return;
+
                 ArrayList<String> matches = results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
-                if (matches != null && !matches.isEmpty()) {
-                    StringBuilder arr = new StringBuilder("[");
-                    int count = Math.min(matches.size(), 5);
-                    for (int i = 0; i < count; i++) {
-                        if (i > 0) arr.append(",");
-                        arr.append(escapeJs(matches.get(i)));
-                    }
-                    arr.append("]");
-                    vibratePulse(35);
-                    evalJs("window.onNativeSpeechHypotheses && window.onNativeSpeechHypotheses(" + arr + ");");
+                if (matches != null && !matches.isEmpty() && matches.get(0) != null && !matches.get(0).trim().isEmpty()) {
+                    hasSpokenAnyWord = true;
+                    emptyBurstRetries = 0;
+                    appendTranscriptSegment(matches.get(0));
+                    latestPartial = "";
+                    evalJs("window.onNativeVoicePartial && window.onNativeVoicePartial(" + escapeJs(accumulatedTranscript.toString()) + ");");
+                }
+
+                if (hasSpokenAnyWord) {
+                    // Wait 2.1s of real silence for a 2nd item, while keeping mic hot in the background!
+                    evalJs("window.onNativeVoiceState && window.onNativeVoiceState('countdown');");
+                    mainHandler.removeCallbacks(silenceFinishRunnable);
+                    mainHandler.postDelayed(silenceFinishRunnable, POST_BURST_SILENCE_MS);
+                    mainHandler.removeCallbacks(nextBurstRunnable);
+                    mainHandler.postDelayed(nextBurstRunnable, 140);
+                } else if (emptyBurstRetries < 3) {
+                    emptyBurstRetries++;
+                    mainHandler.postDelayed(nextBurstRunnable, 160);
                 } else {
+                    cancelContinuousSpeechSession();
                     evalJs("window.onNativeVoiceError && window.onNativeVoiceError('ما التقطت الكلام — جرّب مرة ثانية');");
                 }
-                destroySpeechRecognizer();
             }
             @Override public void onPartialResults(Bundle partialResults) {
+                if (!isContinuousSession) return;
                 ArrayList<String> partial = partialResults.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
-                if (partial != null && !partial.isEmpty()) {
-                    evalJs("window.onNativeVoicePartial && window.onNativeVoicePartial(" + escapeJs(partial.get(0)) + ");");
+                if (partial != null && !partial.isEmpty() && partial.get(0) != null && !partial.get(0).trim().isEmpty()) {
+                    hasSpokenAnyWord = true;
+                    emptyBurstRetries = 0;
+                    latestPartial = partial.get(0).trim();
+                    mainHandler.removeCallbacks(silenceFinishRunnable);
+                    mainHandler.postDelayed(silenceFinishRunnable, SILENCE_FINISH_MS);
+                    evalJs("window.onNativeVoiceState && window.onNativeVoiceState('listening');");
+                    evalJs("window.onNativeVoicePartial && window.onNativeVoicePartial(" + escapeJs(combineTranscript()) + ");");
                 }
             }
             @Override public void onEvent(int eventType, Bundle params) {}
@@ -305,23 +402,66 @@ public class MainActivity extends Activity {
         try {
             speechRecognizer.startListening(intent);
         } catch (Exception e) {
-            evalJs("window.onNativeVoiceError && window.onNativeVoiceError('تعذّر تشغيل المايك الآن');");
-            destroySpeechRecognizer();
+            if (hasSpokenAnyWord) {
+                finishContinuousSpeechSession();
+            } else {
+                cancelContinuousSpeechSession();
+                evalJs("window.onNativeVoiceError && window.onNativeVoiceError('تعذّر تشغيل المايك الآن');");
+            }
+        }
+    }
+
+    private void finishContinuousSpeechSession() {
+        if (!isContinuousSession) return;
+        isContinuousSession = false;
+        mainHandler.removeCallbacks(silenceFinishRunnable);
+        mainHandler.removeCallbacks(nextBurstRunnable);
+        destroySingleRecognizer();
+
+        String finalText = combineTranscript().trim();
+        accumulatedTranscript.setLength(0);
+        latestPartial = "";
+        hasSpokenAnyWord = false;
+
+        if (!finalText.isEmpty()) {
+            vibratePulse(35);
+            evalJs("window.onNativeVoiceState && window.onNativeVoiceState('processing');");
+            String arr = "[" + escapeJs(finalText) + "]";
+            mainHandler.postDelayed(() -> evalJs("window.onNativeSpeechHypotheses && window.onNativeSpeechHypotheses(" + arr + ");"), 60);
+        } else {
+            evalJs("window.onNativeVoiceError && window.onNativeVoiceError('ما التقطت الكلام — اضغط الدائرة واحجي');");
         }
     }
 
     private void stopHeadlessSpeechInternal() {
-        if (speechRecognizer != null) {
-            try { if (isSpeechActive) speechRecognizer.stopListening(); } catch (Exception ignored) {}
+        if (isContinuousSession) {
+            finishContinuousSpeechSession();
+        } else {
+            destroySingleRecognizer();
         }
     }
 
-    private void destroySpeechRecognizer() {
+    private void cancelContinuousSpeechSession() {
+        isContinuousSession = false;
+        hasSpokenAnyWord = false;
+        emptyBurstRetries = 0;
+        accumulatedTranscript.setLength(0);
+        latestPartial = "";
+        mainHandler.removeCallbacks(silenceFinishRunnable);
+        mainHandler.removeCallbacks(nextBurstRunnable);
+        destroySingleRecognizer();
+    }
+
+    private void destroySingleRecognizer() {
         if (speechRecognizer != null) {
             try { speechRecognizer.cancel(); speechRecognizer.destroy(); } catch (Exception ignored) {}
             speechRecognizer = null;
         }
         isSpeechActive = false;
+    }
+
+    private void destroySpeechRecognizer() {
+        cancelContinuousSpeechSession();
     }
 
     // ==================== 2. RAW AUDIO RECORDING FOR GEMINI AI ====================
