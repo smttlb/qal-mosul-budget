@@ -333,6 +333,41 @@
       display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 8px;
       font-size: 10px; font-weight: 800; white-space: nowrap; flex-shrink: 0;
     }
+
+    /* Monthly Salary-Cycle Switcher Bar (v5.0) */
+    .cycle-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      background: var(--bg-surface); border: 1px solid var(--border-soft);
+      border-radius: 18px; padding: 5px 6px;
+    }
+    .cycle-nav-btn {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 6px 10px; border-radius: 13px; border: 0; cursor: pointer;
+      background: var(--bg-surface-2); color: var(--text-main);
+      font-size: 11.5px; font-weight: 800; white-space: nowrap;
+      transition: transform 0.16s ease, opacity 0.2s ease, background 0.2s ease;
+    }
+    .cycle-nav-btn:active { transform: scale(0.94); }
+    .cycle-nav-btn:disabled { opacity: 0.34; cursor: default; pointer-events: none; }
+    .cycle-center-btn {
+      flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: transparent; border: 0; cursor: pointer; padding: 2px 4px; border-radius: 12px;
+      color: var(--text-main);
+    }
+    .cycle-title {
+      font-size: 13px; font-weight: 900; color: var(--text-main);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+    }
+    .cycle-sub {
+      font-size: 10.5px; font-weight: 800; margin-top: 1px;
+    }
+    .hero-rollover-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 10px; border-radius: 10px;
+      background: rgba(255,255,255,0.16); color: #ffffff;
+      font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums;
+      margin-top: 5px;
+    }
     .tx-card-inner:active .vec-badge { transform: scale(0.92) rotate(-4deg); }
     .tx-card-inner.dragging { transition: none; }
 
@@ -680,6 +715,11 @@
 
       <!-- ==================== TAB 1: HOME ==================== -->
       <section id="view-home" class="view-panel active">
+        <!-- Monthly Salary-Cycle Switcher (v5.0) -->
+        <div class="px-4 pt-2 pb-1">
+          <div id="homeCycleBar" class="cycle-bar"></div>
+        </div>
+
         <!-- 3D Parallax Swipeable Hero Cards -->
         <div class="pt-1">
           <div id="heroCarousel" class="hero-carousel">
@@ -690,6 +730,7 @@
                   <div class="text-xs text-white/80 font-extrabold">المتبقي</div>
                   <div id="heroRemainingMain" class="text-3xl font-black tracking-tight tabular-nums leading-tight mt-0.5">0 د.ع</div>
                   <div id="heroRemainingAlt" class="text-xs text-white/80 font-bold tabular-nums mt-0.5">$0</div>
+                  <div id="heroRolloverPill" class="hero-rollover-pill hidden"></div>
                 </div>
                 <div class="relative shrink-0" style="width:68px;height:68px;">
                   <svg width="68" height="68" viewBox="0 0 66 66" style="transform:rotate(-90deg);">
@@ -710,11 +751,11 @@
 
               <div class="grid grid-cols-3 gap-2 text-center">
                 <button onclick="openAddIncomeQuick()" class="rounded-2xl bg-black/20 p-2.5 border-0 cursor-pointer text-center text-white">
-                  <div class="text-[11px] text-emerald-200 font-extrabold">الإيرادات</div>
+                  <div class="text-[11px] text-emerald-200 font-extrabold">إيرادات الشهر</div>
                   <div id="heroTotalIncome" class="text-sm font-black tabular-nums mt-0.5">0</div>
                 </button>
                 <button onclick="setHomeTypeFilter('expense')" class="rounded-2xl bg-black/20 p-2.5 border-0 cursor-pointer text-center text-white">
-                  <div class="text-[11px] text-amber-200 font-extrabold">المصروفات</div>
+                  <div class="text-[11px] text-amber-200 font-extrabold">مصروفات الشهر</div>
                   <div id="heroTotalSpent" class="text-sm font-black tabular-nums mt-0.5 text-amber-200">0</div>
                 </button>
                 <div class="rounded-2xl bg-white/20 p-2.5">
@@ -728,7 +769,7 @@
             <div class="hero-card hero-pulse card-inactive" data-slide="1">
               <div class="flex items-center justify-between mb-3">
                 <div>
-                  <div class="text-xs text-white/80 font-extrabold">آخر 7 أيام</div>
+                  <div id="weeklyTitleLabel" class="text-xs text-white/80 font-extrabold">آخر 7 أيام</div>
                   <div id="weeklyTotalText" class="text-2xl font-black tabular-nums mt-0.5">0 د.ع</div>
                 </div>
                 <span class="px-3 py-1 rounded-xl bg-white/15 text-xs font-black">الأسبوع</span>
@@ -776,10 +817,12 @@
 
       <!-- ==================== TAB 2: CATEGORIES ==================== -->
       <section id="view-categories" class="view-panel px-4 pt-3">
-        <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center justify-between mb-2.5">
           <h2 class="text-xl font-black">الأقسام</h2>
           <button onclick="openCategoryStudio(null, activeCatTab)" class="px-3.5 py-2 rounded-2xl bg-sky-500 text-white text-xs font-black border-0 cursor-pointer">+ قسم جديد</button>
         </div>
+
+        <div id="catCycleBar" class="cycle-bar mb-3"></div>
 
         <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl mb-4" style="background:var(--bg-surface);">
           <button id="catTabBtn-expense" onclick="setActiveCatTab('expense')" class="py-2.5 rounded-xl text-sm font-black border-0 cursor-pointer bg-rose-500 text-white">المصروفات</button>
@@ -929,6 +972,17 @@
               </div>
               <span class="text-xs text-sky-400 font-extrabold">تعديل</span>
             </button>
+
+            <div class="p-3.5 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" id="icon-rollover-set"></span>
+                <div>
+                  <div class="text-sm font-bold" style="color: var(--text-main);">ترحيل الرصيد للشهر الجديد</div>
+                  <div class="text-xs" style="color: var(--text-muted);">يرحّل المتبقي من الشهر الفات، وتبدأ سقوف الأقسام من صفر</div>
+                </div>
+              </div>
+              <div id="switchRollover" class="qal-switch on" onclick="toggleRolloverBalance()"></div>
+            </div>
 
             <button onclick="openExchangeRateSheet()" class="w-full p-3.5 flex items-center justify-between gap-3 bg-transparent border-0 text-right cursor-pointer">
               <div class="flex items-center gap-3">
@@ -1473,7 +1527,7 @@
 
   <script>
     const APP_NAME = 'جيبي';
-    const APP_VERSION = 'v4.5';
+    const APP_VERSION = 'v5.0';
     const APP_AUTHOR = 'تصميم وإعداد سيف محي الدين';
 
     // ==================== 12 VIBRANT GRADIENT COLOR PALETTES ====================
@@ -1902,14 +1956,19 @@
       { id: 'inc_other',     type: 'income', name: 'إيراد آخر',      icon: 'coins',     colorId: 'lime',    limitIQD: 0, keywords: ['ايراد', 'إيراد', 'دخل', 'فلوس'] }
     ];
 
-    const STORAGE_KEY = 'qal_mosul_budget_v1'; // Preserved so v4.0 keeps all user data seamlessly!
-    function todayISO(offset = 0) { const d = new Date(); d.setDate(d.getDate() + offset); return d.toISOString().slice(0, 10); }
+    const STORAGE_KEY = 'qal_mosul_budget_v1'; // Preserved so upgrades keep all user data seamlessly!
+    const ARABIC_MONTHS = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
+    function formatLocalISO(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function todayISO(offset = 0) { const d = new Date(); d.setDate(d.getDate() + offset); return formatLocalISO(d); }
 
     const DEFAULT_STATE = {
       userName: 'سيف',
       salary: 0,
       salaryCurrency: 'IQD',
       salaryDay: 1,
+      rolloverBalance: true,
       displayCurrency: 'IQD',
       usdRatePer100: 150000,
       theme: 'dark',
@@ -1959,6 +2018,7 @@
 
     let state = loadState();
     let activeTab = 'home';
+    let selectedCycleOffset = 0; // 0 = current salary cycle, -1 = previous, -2 = two cycles ago...
     let homeTypeFilter = 'all';
     let homeCatFilter = 'all';
     let activeCatTab = 'expense';
@@ -2011,6 +2071,8 @@
           st.autoSaveVoice = false;
           st.voiceConfirmV43 = true;
         }
+        // v5.0 Monthly Salary-Cycle rollover default (preserves prior pocket balance across months)
+        st.rolloverBalance = parsedRaw.rolloverBalance !== undefined ? Boolean(parsedRaw.rolloverBalance) : true;
 
         // Seamless upgrade from v1/v2/v3/v3.2 emojis -> crisp Duotone Vector Icons!
         st.categories = (st.categories || []).map(c => ({
@@ -2295,6 +2357,7 @@
           addedTxIds.push(id);
         }
       }
+      if (addedTxIds.length) ensureVisibleCycleForDate(todayISO(0));
       haptic(28);
       triggerSaveBurst(!addedDebtIds.length && bubbleDrafts[0]?.type === 'income');
       saveState(); renderAll(); closeQuickBubblePop();
@@ -3166,6 +3229,7 @@ ${catsList}
         }
       }
 
+      ensureVisibleCycleForDate(receiptData.date || todayISO(0));
       haptic(34);
       triggerSaveBurst(false);
       saveState();
@@ -3614,6 +3678,7 @@ ${incCats}
           addedTxIds.push(id);
         }
       }
+      if (addedTxIds.length) ensureVisibleCycleForDate(todayISO(0));
       haptic(30); saveState(); renderAll(); closeVoiceStudio();
       triggerSaveBurst(validItems[0]?.type === 'income');
       const msg = addedDebtIds.length ? 'تم تسجيل الدين ✓'
@@ -3710,40 +3775,168 @@ ${incCats}
       document.getElementById('switchLatinDigits').classList.toggle('on', state.latinDigits);
       document.getElementById('switchAutoSave').classList.toggle('on', state.autoSaveVoice);
       document.getElementById('switchPinLock').classList.toggle('on', state.pinEnabled);
+      const swRoll = document.getElementById('switchRollover');
+      if (swRoll) swRoll.classList.toggle('on', state.rolloverBalance !== false);
     }
 
-    function computeFinancials() {
+    // ==================== MONTHLY SALARY-CYCLE ENGINE (v5.0) ====================
+    function getCycleInfo(offset = selectedCycleOffset, refDate = new Date()) {
+      const safeOffset = Math.min(0, Math.trunc(Number(offset) || 0));
+      const sDay = Math.max(1, Math.min(28, parseInt(state.salaryDay, 10) || 1));
+      const today = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate());
+      const baseYear = today.getFullYear();
+      const baseMonth = today.getMonth();
+      let start, end, label;
+
+      if (sDay === 1) {
+        start = new Date(baseYear, baseMonth + safeOffset, 1);
+        end = new Date(baseYear, baseMonth + safeOffset + 1, 0);
+        label = `${ARABIC_MONTHS[start.getMonth()]} ${toDisplayDigits(start.getFullYear())}`;
+      } else {
+        const anchorMonth = today.getDate() >= sDay ? baseMonth : baseMonth - 1;
+        start = new Date(baseYear, anchorMonth + safeOffset, sDay);
+        end = new Date(baseYear, anchorMonth + safeOffset + 1, sDay - 1);
+        const yearSuffix = end.getFullYear() !== baseYear ? ` ${toDisplayDigits(end.getFullYear())}` : '';
+        label = `${toDisplayDigits(start.getDate())} ${ARABIC_MONTHS[start.getMonth()]} – ${toDisplayDigits(end.getDate())} ${ARABIC_MONTHS[end.getMonth()]}${yearSuffix}`;
+      }
+
+      const startISO = formatLocalISO(start);
+      const endISO = formatLocalISO(end);
+      const totalDays = Math.max(1, Math.round((end.getTime() - start.getTime()) / 86400000) + 1);
+      const isCurrent = safeOffset === 0;
+      const daysLeft = isCurrent
+        ? Math.max(1, Math.round((end.getTime() - today.getTime()) / 86400000) + 1)
+        : totalDays;
+      return { offset: safeOffset, salaryDay: sDay, startISO, endISO, label, totalDays, daysLeft, isCurrent };
+    }
+
+    function shiftCycle(delta) {
+      const next = Math.min(0, selectedCycleOffset + delta);
+      if (next === selectedCycleOffset) return;
+      selectedCycleOffset = next;
+      haptic(10);
+      renderHome();
+      renderCategoriesTab();
+    }
+
+    function resetCycleToCurrent() {
+      if (selectedCycleOffset === 0) return;
+      selectedCycleOffset = 0;
+      haptic(12);
+      renderHome();
+      renderCategoriesTab();
+    }
+
+    function ensureVisibleCycleForDate(isoDate) {
+      if (selectedCycleOffset < 0) {
+        const cur = getCycleInfo(0);
+        if (isoDate >= cur.startISO && isoDate <= cur.endISO) selectedCycleOffset = 0;
+      }
+    }
+
+    function renderCycleBarHtml(cycle) {
+      const subText = cycle.isCurrent
+        ? (cycle.salaryDay > 1 ? `دورة الراتب · تبدأ يوم ${toDisplayDigits(cycle.salaryDay)}` : 'الشهر الحالي')
+        : 'أرشيف · اضغط للعودة للحالي';
+      const subColor = cycle.isCurrent ? '#38bdf8' : '#fbbf24';
+      return `<button onclick="shiftCycle(-1)" class="cycle-nav-btn" aria-label="الشهر السابق">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          <span>السابق</span>
+        </button>
+        <button onclick="${cycle.isCurrent ? '' : 'resetCycleToCurrent()'}" class="cycle-center-btn">
+          <div class="cycle-title">${cycle.label}</div>
+          <div class="cycle-sub" style="color:${subColor};">${subText}</div>
+        </button>
+        <button onclick="shiftCycle(1)" class="cycle-nav-btn" ${cycle.isCurrent ? 'disabled' : ''} aria-label="الشهر التالي">
+          <span>التالي</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>`;
+    }
+
+    function renderCycleBars(cycle) {
+      const html = renderCycleBarHtml(cycle);
+      const hb = document.getElementById('homeCycleBar');
+      const cb = document.getElementById('catCycleBar');
+      if (hb) hb.innerHTML = html;
+      if (cb) cb.innerHTML = html;
+    }
+
+    function computeFinancials(offset = selectedCycleOffset, refDate = new Date()) {
+      const cycle = getCycleInfo(offset, refDate);
+      const prevCycle = getCycleInfo(cycle.offset - 1, refDate);
       const baseSalaryIQD = toIQD(state.salary, state.salaryCurrency);
-      let extraIncomeIQD = 0, totalSpentIQD = 0;
-      const byCat = {}, byIncomeCat = {};
+      let extraIncomeIQD = 0, totalSpentIQD = 0, priorNetIQD = 0;
+      let prevCycleCount = 0, hasEarlierTx = false;
+      const byCat = {}, byIncomeCat = {}, cycleTransactions = [];
+
       for (const tx of state.transactions) {
+        const txDate = tx.date || todayISO(0);
         const iqd = toIQD(tx.amount, tx.currency);
-        if (tx.type === 'income') {
-          extraIncomeIQD += iqd;
-          const incId = tx.categoryId && tx.categoryId !== 'income' ? tx.categoryId : 'inc_salary';
-          byIncomeCat[incId] = (byIncomeCat[incId] || 0) + iqd;
-        } else {
-          totalSpentIQD += iqd;
-          byCat[tx.categoryId] = (byCat[tx.categoryId] || 0) + iqd;
+        if (txDate >= cycle.startISO && txDate <= cycle.endISO) {
+          cycleTransactions.push(tx);
+          if (tx.type === 'income') {
+            extraIncomeIQD += iqd;
+            const incId = tx.categoryId && tx.categoryId !== 'income' ? tx.categoryId : 'inc_salary';
+            byIncomeCat[incId] = (byIncomeCat[incId] || 0) + iqd;
+          } else {
+            totalSpentIQD += iqd;
+            byCat[tx.categoryId] = (byCat[tx.categoryId] || 0) + iqd;
+          }
+        } else if (txDate < cycle.startISO) {
+          hasEarlierTx = true;
+          priorNetIQD += tx.type === 'income' ? iqd : -iqd;
+          if (txDate >= prevCycle.startISO && txDate <= prevCycle.endISO) prevCycleCount++;
         }
       }
+
+      const rolloverIQD = state.rolloverBalance !== false ? priorNetIQD : 0;
       const totalIncomeIQD = baseSalaryIQD + extraIncomeIQD;
-      const remainingIQD = totalIncomeIQD - totalSpentIQD;
-      const now = new Date(), daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate(), curDay = now.getDate();
-      let daysLeft = state.salaryDay > 1 ? (curDay < state.salaryDay ? state.salaryDay - curDay : daysInMonth - curDay + state.salaryDay) : (daysInMonth - curDay + 1);
-      daysLeft = Math.max(1, daysLeft);
-      return { totalIncomeIQD, totalSpentIQD, remainingIQD, daysLeft, dailySafeIQD: Math.max(0, remainingIQD / daysLeft), byCat, byIncomeCat };
+      const availablePoolIQD = Math.max(0, rolloverIQD) + totalIncomeIQD;
+      const remainingIQD = rolloverIQD + totalIncomeIQD - totalSpentIQD;
+      const divisorDays = cycle.isCurrent ? cycle.daysLeft : cycle.totalDays;
+
+      return {
+        cycle,
+        rolloverIQD,
+        totalIncomeIQD,
+        totalSpentIQD,
+        availablePoolIQD,
+        remainingIQD,
+        daysLeft: cycle.daysLeft,
+        dailySafeIQD: Math.max(0, remainingIQD / Math.max(1, divisorDays)),
+        byCat,
+        byIncomeCat,
+        cycleTransactions,
+        prevCycleCount,
+        hasEarlierTx
+      };
     }
 
     function renderHome() {
       const f = computeFinancials(), cur = state.displayCurrency, altCur = cur === 'IQD' ? 'USD' : 'IQD';
-      document.getElementById('heroMonthBadge').textContent = `باقي ${toDisplayDigits(f.daysLeft)} يوم`;
+      renderCycleBars(f.cycle);
+
+      document.getElementById('heroMonthBadge').textContent = f.cycle.isCurrent
+        ? `باقي ${toDisplayDigits(f.daysLeft)} يوم`
+        : 'دورة مؤرشفة';
       const curRemDisplay = fromIQD(f.remainingIQD, cur);
       animateHeroAmount(document.getElementById('heroRemainingMain'), prevHeroRemaining, curRemDisplay, cur);
       prevHeroRemaining = curRemDisplay;
       document.getElementById('heroRemainingAlt').textContent = `≈ ${formatMoney(fromIQD(f.remainingIQD, altCur), altCur)}`;
 
-      const remPct = f.totalIncomeIQD > 0 ? Math.max(0, Math.min(100, Math.round((f.remainingIQD / f.totalIncomeIQD) * 100))) : 0;
+      const rollPill = document.getElementById('heroRolloverPill');
+      if (rollPill) {
+        if (state.rolloverBalance !== false && Math.abs(f.rolloverIQD) >= 1) {
+          rollPill.classList.remove('hidden');
+          rollPill.textContent = f.rolloverIQD > 0
+            ? `مدوّر من السابق: +${formatCompactIQD(f.rolloverIQD)}`
+            : `عجز مدوّر: -${formatCompactIQD(Math.abs(f.rolloverIQD))}`;
+        } else {
+          rollPill.classList.add('hidden');
+        }
+      }
+
+      const remPct = f.availablePoolIQD > 0 ? Math.max(0, Math.min(100, Math.round((f.remainingIQD / f.availablePoolIQD) * 100))) : 0;
       const circ = 2 * Math.PI * 27;
       document.getElementById('heroRingArc').setAttribute('stroke-dashoffset', String(circ * (1 - remPct / 100)));
       document.getElementById('heroRingPct').textContent = toDisplayDigits(remPct) + '%';
@@ -3752,19 +3945,23 @@ ${incCats}
       document.getElementById('heroDailySafe').textContent = formatCompactIQD(f.dailySafeIQD);
 
       const dayNames = ['أحد', 'اثن', 'ثلا', 'أرب', 'خمي', 'جمع', 'سبت'];
+      const weekEndDate = f.cycle.isCurrent ? new Date() : new Date(f.cycle.endISO + 'T12:00:00');
+      const weekLabelEl = document.getElementById('weeklyTitleLabel');
+      if (weekLabelEl) weekLabelEl.textContent = f.cycle.isCurrent ? 'آخر 7 أيام' : `آخر 7 أيام من ${f.cycle.label}`;
       const weekTotals = []; let weekSumIQD = 0;
       for (let i = 6; i >= 0; i--) {
-        const iso = todayISO(-i), d = new Date(iso + 'T12:00:00');
-        const sum = state.transactions.filter(t => t.type === 'expense' && t.date === iso).reduce((a, t) => a + toIQD(t.amount, t.currency), 0);
+        const d = new Date(weekEndDate.getFullYear(), weekEndDate.getMonth(), weekEndDate.getDate() - i);
+        const iso = formatLocalISO(d);
+        const sum = f.cycleTransactions.filter(t => t.type === 'expense' && t.date === iso).reduce((a, t) => a + toIQD(t.amount, t.currency), 0);
         weekSumIQD += sum; weekTotals.push({ label: dayNames[d.getDay()], sum });
       }
       document.getElementById('weeklyTotalText').textContent = formatMoney(fromIQD(weekSumIQD, cur), cur);
       const maxDay = Math.max(1, ...weekTotals.map(x => x.sum));
       document.getElementById('weeklyChartBars').innerHTML = weekTotals.map((day, idx) => {
-        const hPct = Math.max(12, Math.round((day.sum / maxDay) * 100)), isToday = idx === 6;
+        const hPct = Math.max(12, Math.round((day.sum / maxDay) * 100)), isLast = idx === 6;
         return `<button onclick="haptic(12); selectWeekDay('${day.label}', ${Math.round(day.sum)})" class="flex flex-col items-center justify-end h-full gap-1.5 bg-transparent border-0 cursor-pointer p-0">
-          <div class="w-full rounded-t-xl week-bar-col ${isToday ? 'bg-amber-300' : 'bg-white/20'}" style="--b:${idx};height:${hPct}%;${isToday ? 'box-shadow:0 0 14px rgba(252,211,77,0.45);' : ''}"></div>
-          <span class="text-xs font-extrabold ${isToday ? 'text-amber-200' : 'text-white/80'}">${day.label}</span>
+          <div class="w-full rounded-t-xl week-bar-col ${isLast ? 'bg-amber-300' : 'bg-white/20'}" style="--b:${idx};height:${hPct}%;${isLast ? 'box-shadow:0 0 14px rgba(252,211,77,0.45);' : ''}"></div>
+          <span class="text-xs font-extrabold ${isLast ? 'text-amber-200' : 'text-white/80'}">${day.label}</span>
         </button>`;
       }).join('');
 
@@ -3781,7 +3978,7 @@ ${incCats}
       document.getElementById('heroTopCatsList').innerHTML = sortedCats.length ? sortedCats.map(([cid, val], idx) => {
         const cat = getCategory(cid), pct = f.totalSpentIQD > 0 ? Math.round((val / f.totalSpentIQD) * 100) : 0;
         return `<div class="flex items-center justify-between gap-2 text-sm font-black"><div class="flex items-center gap-1.5 min-w-0"><span style="width:10px;height:10px;border-radius:50%;background:${donutColors[idx]};flex-shrink:0;"></span><span class="truncate">${cat.name}</span></div><span class="tabular-nums shrink-0">${toDisplayDigits(pct)}%</span></div>`;
-      }).join('') : `<p class="text-xs text-white/80 font-bold">لا توجد مصاريف بعد</p>`;
+      }).join('') : `<p class="text-xs text-white/80 font-bold">لا توجد مصاريف بهذا الشهر</p>`;
 
       ['all', 'expense', 'income'].forEach(k => {
         const btn = document.getElementById('homeTypeBtn-' + k);
@@ -3803,7 +4000,7 @@ ${incCats}
         return `<button onclick="haptic(10); setHomeCatFilter('${c.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-black whitespace-nowrap border cursor-pointer" style="${active ? 'background:#0ea5e9;color:#fff;border-color:#0ea5e9;' : 'background:var(--bg-surface);border-color:var(--border-soft);color:var(--text-muted);'}">${escapeHtml(c.name)}</button>`;
       }).join('');
 
-      const list = state.transactions.filter(t => {
+      const list = f.cycleTransactions.filter(t => {
         if (homeTypeFilter !== 'all' && t.type !== homeTypeFilter) return false;
         if (homeCatFilter !== 'all' && t.categoryId !== homeCatFilter) return false;
         return true;
@@ -3811,11 +4008,30 @@ ${incCats}
 
       const txContainer = document.getElementById('transactionsList');
       if (!list.length) {
-        txContainer.innerHTML = `<div class="surface-card p-6 text-center"><p class="text-base font-black mb-1">لا توجد حركات</p><button onclick="openManualSheet(homeTypeFilter === 'income' ? 'income' : 'expense')" class="mt-2 px-5 py-2.5 rounded-2xl bg-sky-500 text-white text-sm font-black border-0 cursor-pointer">+ إضافة حركة</button></div>`;
+        if (f.cycleTransactions.length > 0) {
+          txContainer.innerHTML = `<div class="surface-card p-6 text-center">
+            <p class="text-base font-black mb-1">لا توجد حركات بهذا الفلتر</p>
+            <div class="flex items-center justify-center gap-2 mt-3 flex-wrap">
+              <button onclick="setHomeTypeFilter('all')" class="px-4 py-2.5 rounded-2xl text-xs font-black border cursor-pointer" style="background:var(--bg-surface-2);border-color:var(--border-soft);color:var(--text-main);">عرض الكل</button>
+              <button onclick="openManualSheet(homeTypeFilter === 'income' ? 'income' : 'expense')" class="px-4 py-2.5 rounded-2xl bg-sky-500 text-white text-xs font-black border-0 cursor-pointer">+ إضافة حركة</button>
+            </div>
+          </div>`;
+        } else {
+          const prevBtnHtml = (f.prevCycleCount > 0 || f.hasEarlierTx)
+            ? `<button onclick="shiftCycle(-1)" class="px-4 py-2.5 rounded-2xl text-xs font-black border cursor-pointer" style="background:var(--bg-surface-2);border-color:var(--border-strong);color:#38bdf8;">عرض الشهر السابق${f.prevCycleCount > 0 ? ' (' + toDisplayDigits(f.prevCycleCount) + ')' : ''}</button>`
+            : '';
+          txContainer.innerHTML = `<div class="surface-card p-6 text-center">
+            <p class="text-base font-black mb-1">لا توجد حركات في ${f.cycle.label}</p>
+            ${f.rolloverIQD > 0 ? `<p class="text-xs font-bold mb-1" style="color:var(--text-muted);">رصيدك المدوّر (${formatCompactIQD(f.rolloverIQD)}) محفوظ وسقوف الأقسام جاهزة للشهر الجديد</p>` : ''}
+            <div class="flex items-center justify-center gap-2 mt-3 flex-wrap">
+              <button onclick="openManualSheet(homeTypeFilter === 'income' ? 'income' : 'expense')" class="px-5 py-2.5 rounded-2xl bg-sky-500 text-white text-xs font-black border-0 cursor-pointer">+ إضافة حركة</button>
+              ${prevBtnHtml}
+            </div>
+          </div>`;
+        }
         return;
       }
 
-      const ARABIC_MONTHS = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
       const formatDayHeading = (iso) => {
         if (!iso) return '';
         const t0 = todayISO(0), t1 = todayISO(-1);
@@ -3952,6 +4168,7 @@ ${incCats}
 
     function renderCategoriesTab() {
       const f = computeFinancials(), cur = state.displayCurrency;
+      renderCycleBars(f.cycle);
       const expBtn = document.getElementById('catTabBtn-expense');
       const incBtn = document.getElementById('catTabBtn-income');
       if (activeCatTab === 'income') {
@@ -3990,7 +4207,18 @@ ${incCats}
         }
         const spentIQD = f.byCat[cat.id] || 0, limitIQD = Number(cat.limitIQD) || 0;
         const pct = limitIQD > 0 ? Math.min(100, Math.round((spentIQD / limitIQD) * 100)) : 0;
-        const barColor = pct >= 90 ? '#f43f5e' : pct >= 70 ? '#f59e0b' : palColor;
+        const barColor = (limitIQD > 0 && spentIQD > limitIQD) || pct >= 90 ? '#f43f5e' : pct >= 70 ? '#f59e0b' : palColor;
+        const barWidth = limitIQD > 0 ? (spentIQD > 0 ? Math.max(4, pct) : 0) : (spentIQD > 0 ? 35 : 0);
+        let limitFooterHtml = '';
+        if (limitIQD > 0) {
+          if (spentIQD > limitIQD) {
+            limitFooterHtml = `<div class="text-xs font-extrabold mt-1.5 tabular-nums text-rose-400">تجاوز السقف بـ ${formatCompactIQD(spentIQD - limitIQD)}</div>`;
+          } else if (spentIQD > 0) {
+            limitFooterHtml = `<div class="text-xs font-bold mt-1.5 tabular-nums" style="color:var(--text-faint);">السقف ${formatCompactIQD(limitIQD)} · باقي ${formatCompactIQD(limitIQD - spentIQD)}</div>`;
+          } else {
+            limitFooterHtml = `<div class="text-xs font-bold mt-1.5 tabular-nums" style="color:var(--text-faint);">السقف الشهري ${formatCompactIQD(limitIQD)}</div>`;
+          }
+        }
         return `<div class="cat-card stagger-item" style="--i:${idx};" onclick="haptic(12); jumpToCategory('${cat.id}', 'expense')">
           <div class="flex items-center justify-between mb-3">
             ${renderIconBadge(cat, 52)}
@@ -4003,8 +4231,8 @@ ${incCats}
           </div>
           <div class="text-base font-black mb-0.5 truncate">${escapeHtml(cat.name)}</div>
           <div class="text-base font-black tabular-nums mb-2.5">${formatMoney(fromIQD(spentIQD, cur), cur)}</div>
-          <div class="progress-track"><div class="progress-fill" style="width:${limitIQD > 0 ? Math.max(4, pct) : (spentIQD > 0 ? 35 : 0)}%;background:${barColor};"></div></div>
-          ${limitIQD > 0 ? `<div class="text-xs font-bold mt-1.5 tabular-nums" style="color:var(--text-faint);">السقف ${formatCompactIQD(limitIQD)}</div>` : ''}
+          <div class="progress-track"><div class="progress-fill" style="width:${barWidth}%;background:${barColor};"></div></div>
+          ${limitFooterHtml}
         </div>`;
       }).join('');
     }
@@ -4053,6 +4281,7 @@ ${incCats}
       setIcon('icon-snapshot', 'linear-gradient(135deg,#f59e0b,#d97706)', `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>`);
       setIcon('icon-statement', 'linear-gradient(135deg,#14b8a6,#0d9488)', `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`);
       setIcon('icon-salary-set', 'linear-gradient(135deg,#10b981,#047857)', renderVectorSvg('briefcase', 22));
+      setIcon('icon-rollover-set', 'linear-gradient(135deg,#38bdf8,#6366f1)', `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>`);
       setIcon('icon-currency-set', 'linear-gradient(135deg,#0284c7,#0891b2)', `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>`);
       setIcon('icon-audit-set', 'linear-gradient(135deg,#f97316,#ea580c)', `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>`);
       setIcon('icon-lock-set', 'linear-gradient(135deg,#e11d48,#be123c)', `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`);
@@ -4060,10 +4289,10 @@ ${incCats}
       setIcon('icon-theme-set', 'linear-gradient(135deg,#334155,#0f172a)', `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`);
       setIcon('icon-digits-set', 'linear-gradient(135deg,#475569,#1e293b)', `<span style="color:#fff;font-size:13px;font-weight:900;">123</span>`);
 
-      const f = computeFinancials();
+      const f = computeFinancials(0);
       document.getElementById('settingsSalarySub').textContent = state.salary > 0
-        ? `الراتب الثابت: ${formatMoney(state.salary, state.salaryCurrency)} • يبدأ يوم ${toDisplayDigits(state.salaryDay)}`
-        : `إجمالي الإيرادات: ${formatCompactIQD(f.totalIncomeIQD)} • يبدأ الشهر يوم ${toDisplayDigits(state.salaryDay)}`;
+        ? `الراتب الثابت: ${formatMoney(state.salary, state.salaryCurrency)} • الدورة تبدأ يوم ${toDisplayDigits(state.salaryDay)}`
+        : `${f.cycle.label} • يبدأ الشهر يوم ${toDisplayDigits(state.salaryDay)}`;
       document.getElementById('settingsRateSub').textContent = `100$ = ${toDisplayDigits(Number(state.usdRatePer100).toLocaleString('en-US'))} د.ع`;
       document.getElementById('backupStatusText').textContent = state.lastBackupAt
         ? `كل شيء محفوظ • آخر باك أب: ${state.lastBackupAt}`
@@ -4412,6 +4641,7 @@ ${incCats}
         triggerSaveBurst(manualType === 'income');
         showToast(manualType === 'income' ? `تمت إضافة الإيراد بقسم «${selectedCat.name}» ✓` : `تمت إضافة المصروف بقسم «${selectedCat.name}» ✓`, false);
       }
+      ensureVisibleCycleForDate(date);
       hideManualSuggestionBar();
       haptic(22); saveState(); renderAll(); closeSheet('manualSheet');
     }
@@ -4625,6 +4855,7 @@ ${incCats}
       const r = state.recurring.find(x => x.id === id); if (!r) return;
       const rType = r.type === 'income' ? 'income' : 'expense';
       state.transactions.unshift({ id: 'tx_' + Date.now(), type: rType, amount: r.amount, currency: r.currency, categoryId: r.categoryId || (rType === 'income' ? 'inc_salary' : 'bills'), desc: r.name, date: todayISO(0), source: 'manual' });
+      ensureVisibleCycleForDate(todayISO(0));
       haptic(22); triggerSaveBurst(rType === 'income'); saveState(); renderAll();
       showToast(rType === 'income' ? `نزل «${r.name}» بالإيرادات ✓` : `تم تسجيل «${r.name}» ✓`, false);
     }
@@ -4685,13 +4916,14 @@ ${incCats}
     }
 
     function openSalarySheet() { document.getElementById('salaryAmountInput').value = state.salary; document.getElementById('salaryCurrencyInput').value = state.salaryCurrency; document.getElementById('salaryDayInput').value = state.salaryDay; openSheet('salarySheet'); }
-    function saveSalarySettings() { state.salary = parseFloat(document.getElementById('salaryAmountInput').value) || 0; state.salaryCurrency = document.getElementById('salaryCurrencyInput').value; state.salaryDay = Math.max(1, Math.min(28, parseInt(document.getElementById('salaryDayInput').value, 10) || 1)); saveState(); renderAll(); closeSheet('salarySheet'); showToast('تم تحديث الراتب الثابت ✓', false); }
+    function saveSalarySettings() { state.salary = parseFloat(document.getElementById('salaryAmountInput').value) || 0; state.salaryCurrency = document.getElementById('salaryCurrencyInput').value; state.salaryDay = Math.max(1, Math.min(28, parseInt(document.getElementById('salaryDayInput').value, 10) || 1)); selectedCycleOffset = 0; saveState(); renderAll(); closeSheet('salarySheet'); showToast('تم تحديث الراتب ودورة الشهر ✓', false); }
+    function toggleRolloverBalance() { haptic(12); state.rolloverBalance = !(state.rolloverBalance !== false); saveState(); renderAll(); showToast(state.rolloverBalance ? 'تم تفعيل ترحيل الرصيد للشهر الجديد ✓' : 'تم إيقاف الترحيل — كل شهر مستقل ✓', false); }
     function openExchangeRateSheet() { document.getElementById('defaultDisplayCurrency').value = state.displayCurrency; document.getElementById('usd100RateInput').value = state.usdRatePer100; openSheet('rateSheet'); }
     function saveRateSettings() { state.displayCurrency = document.getElementById('defaultDisplayCurrency').value; state.usdRatePer100 = parseFloat(document.getElementById('usd100RateInput').value) || 150000; saveState(); renderAll(); closeSheet('rateSheet'); showToast('تم تحديث العملة ✓', false); }
     function cycleDisplayCurrency() { haptic(12); state.displayCurrency = state.displayCurrency === 'IQD' ? 'USD' : 'IQD'; saveState(); renderAll(); showToast(state.displayCurrency === 'IQD' ? 'العرض بالدينار (د.ع)' : 'العرض بالدولار ($)', false); }
-    function openBalanceAuditSheet() { const f = computeFinancials(); document.getElementById('auditAppBalance').textContent = formatMoney(f.remainingIQD, 'IQD'); document.getElementById('auditActualInput').value = ''; document.getElementById('auditDiffBox').classList.add('hidden'); openSheet('auditSheet'); }
-    function previewAuditDiff() { const f = computeFinancials(), actual = parseFloat(document.getElementById('auditActualInput').value), box = document.getElementById('auditDiffBox'); if (isNaN(actual)) { box.classList.add('hidden'); return; } const diff = actual - f.remainingIQD; box.classList.remove('hidden'); if (Math.abs(diff) < 1) { box.style.background = 'rgba(16,185,129,0.14)'; box.style.color = '#34d399'; box.textContent = 'حسابك مضبوط 100% ✓'; } else if (diff < 0) { box.style.background = 'rgba(244,63,94,0.14)'; box.style.color = '#fb7185'; box.textContent = `فرق مصروف غير مسجّل: ${formatMoney(Math.abs(diff), 'IQD')}`; } else { box.style.background = 'rgba(14,165,233,0.14)'; box.style.color = '#38bdf8'; box.textContent = `زيادة بالكاش: ${formatMoney(diff, 'IQD')}`; } }
-    function applyAuditAdjustment() { const f = computeFinancials(), actual = parseFloat(document.getElementById('auditActualInput').value); if (isNaN(actual)) return; const diff = actual - f.remainingIQD; if (Math.abs(diff) >= 1) { state.transactions.unshift({ id: 'tx_audit_' + Date.now(), type: diff < 0 ? 'expense' : 'income', amount: Math.round(Math.abs(diff)), currency: 'IQD', categoryId: diff < 0 ? 'other' : 'inc_other', desc: 'تسوية تدقيق الرصيد', date: todayISO(0), source: 'manual' }); saveState(); renderAll(); } closeSheet('auditSheet'); showToast('تمت مطابقة الرصيد ✓', false); }
+    function openBalanceAuditSheet() { const f = computeFinancials(0); document.getElementById('auditAppBalance').textContent = formatMoney(f.remainingIQD, 'IQD'); document.getElementById('auditActualInput').value = ''; document.getElementById('auditDiffBox').classList.add('hidden'); openSheet('auditSheet'); }
+    function previewAuditDiff() { const f = computeFinancials(0), actual = parseFloat(document.getElementById('auditActualInput').value), box = document.getElementById('auditDiffBox'); if (isNaN(actual)) { box.classList.add('hidden'); return; } const diff = actual - f.remainingIQD; box.classList.remove('hidden'); if (Math.abs(diff) < 1) { box.style.background = 'rgba(16,185,129,0.14)'; box.style.color = '#34d399'; box.textContent = 'حسابك مضبوط 100% ✓'; } else if (diff < 0) { box.style.background = 'rgba(244,63,94,0.14)'; box.style.color = '#fb7185'; box.textContent = `فرق مصروف غير مسجّل: ${formatMoney(Math.abs(diff), 'IQD')}`; } else { box.style.background = 'rgba(14,165,233,0.14)'; box.style.color = '#38bdf8'; box.textContent = `زيادة بالكاش: ${formatMoney(diff, 'IQD')}`; } }
+    function applyAuditAdjustment() { const f = computeFinancials(0), actual = parseFloat(document.getElementById('auditActualInput').value); if (isNaN(actual)) return; const diff = actual - f.remainingIQD; if (Math.abs(diff) >= 1) { state.transactions.unshift({ id: 'tx_audit_' + Date.now(), type: diff < 0 ? 'expense' : 'income', amount: Math.round(Math.abs(diff)), currency: 'IQD', categoryId: diff < 0 ? 'other' : 'inc_other', desc: 'تسوية تدقيق الرصيد', date: todayISO(0), source: 'manual' }); ensureVisibleCycleForDate(todayISO(0)); saveState(); renderAll(); } closeSheet('auditSheet'); showToast('تمت مطابقة الرصيد ✓', false); }
     function openProfileEditSheet() { document.getElementById('profileNameInput').value = state.userName; openSheet('profileSheet'); }
     function saveProfileName() { const n = document.getElementById('profileNameInput').value.trim(); if (!n) return; state.userName = n; saveState(); renderAll(); closeSheet('profileSheet'); showToast('تم تحديث الاسم ✓', false); }
     function toggleAutoSave() { state.autoSaveVoice = !state.autoSaveVoice; saveState(); applyThemeAndMeta(); }
