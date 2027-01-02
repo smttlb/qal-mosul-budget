@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <!-- Perfect 1:1 Vibrant Sky-Blue Circle Badge -->
+    <path android:pathData="M32,2a30,30 0,1 0,0.01 0z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="8"
+                android:startY="8"
+                android:endX="56"
+                android:endY="56"
+                android:type="linear">
+                <item android:color="#38BDF8" android:offset="0.0" />
+                <item android:color="#0284C7" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Crisp Bold Microphone Icon (Large & Centered) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M32,35.5a6.5,6.5 0,0 0,6.5 -6.5V19a6.5,6.5 0,0 0,-13 0v10a6.5,6.5 0,0 0,6.5 6.5z" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M44,28.5v1.2a12,12 0,0 1,-24 0v-1.2M32,41.7v7.3M25,49h14"
+        android:strokeWidth="3.6"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

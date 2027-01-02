@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <!-- Perfect 1:1 Jaibi Brand Emerald-to-Sky Circle Badge -->
+    <path android:pathData="M32,2a30,30 0,1 0,0.01 0z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="6"
+                android:startY="6"
+                android:endX="58"
+                android:endY="58"
+                android:type="linear">
+                <item android:color="#10B981" android:offset="0.0" />
+                <item android:color="#0D9488" android:offset="0.5" />
+                <item android:color="#0284C7" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Golden Coin dropping into Wallet (Dead-centered!) -->
+    <path
+        android:fillColor="#FBBF24"
+        android:pathData="M31.5,12.5a6.4,6.4 0,1 0,0.01 0z" />
+    <path
+        android:fillColor="#FEF3C7"
+        android:pathData="M31.5,15.4a3.5,3.5 0,1 0,0.01 0z" />
+    <!-- Crisp Modern Wallet / Pocket Body -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M14.5,26.2c0,-2.9 2.3,-5.2 5.2,-5.2h23.6c2.9,0 5.2,2.3 5.2,5.2v4.1H38.2c-2.9,0 -5.2,2.3 -5.2,5.2s2.3,5.2 5.2,5.2h10.3v4.1c0,2.9 -2.3,5.2 -5.2,5.2H19.7c-2.9,0 -5.2,-2.3 -5.2,-5.2V26.2z" />
+    <!-- Wallet Clasp Tab -->
+    <path
+        android:fillColor="#E0F2FE"
+        android:pathData="M38.2,32h11c1.2,0 2.1,0.9 2.1,2.1v2.8c0,1.2 -0.9,2.1 -2.1,2.1h-11c-1.9,0 -3.5,-1.6 -3.5,-3.5s1.6,-3.5 3.5,-3.5z" />
+    <!-- Clasp Dot -->
+    <path
+        android:fillColor="#0284C7"
+        android:pathData="M38.8,33.9a1.6,1.6 0,1 0,0.01 0z" />
+</vector>

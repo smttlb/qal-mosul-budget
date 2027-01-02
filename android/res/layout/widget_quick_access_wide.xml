@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_pill_bg"
+    android:gravity="center"
+    android:orientation="horizontal"
+    android:padding="5dp"
+    android:weightSum="3">
+
+    <!-- 1. BIG Responsive Jaibi App Logo Button -->
+    <ImageButton
+        android:id="@+id/widget_btn_open"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:background="@android:color/transparent"
+        android:contentDescription="فتح تطبيق جيبي"
+        android:padding="3dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_widget_logo" />
+
+    <!-- 2. BIG Responsive Calculator Add (+) Button -->
+    <ImageButton
+        android:id="@+id/widget_btn_add"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:background="@android:color/transparent"
+        android:contentDescription="إضافة سريعة بالحاسبة"
+        android:padding="3dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_widget_add" />
+
+    <!-- 3. BIG Responsive Voice Button -->
+    <ImageButton
+        android:id="@+id/widget_btn_voice"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:background="@android:color/transparent"
+        android:contentDescription="تسجيل سريع بالصوت"
+        android:padding="3dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_widget_voice" />
+
+</LinearLayout>

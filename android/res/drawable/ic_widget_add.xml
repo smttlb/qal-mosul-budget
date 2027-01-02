@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <!-- Perfect 1:1 Modern Frosted Slate Circle Badge -->
+    <path
+        android:fillColor="#30FFFFFF"
+        android:strokeColor="#38FFFFFF"
+        android:strokeWidth="1.4"
+        android:pathData="M32,2.5a29.5,29.5 0,1 0,0.01 0z" />
+    <!-- Crisp Large Plus Icon -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M32,18v28M18,32h28"
+        android:strokeWidth="4.4"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
+</vector>
